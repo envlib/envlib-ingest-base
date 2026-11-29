@@ -3,10 +3,13 @@
 - ``resample``: source-agnostic time-series resampling (exact trapezoidal mean; accumulation sum).
 - ``tsortho``: build + idempotent commons-update of station (ts_ortho) datasets.
 - ``tsforecast``: build + append of point-forecast (ts_forecast) datasets, one run at a time.
-- ``stations``: station identity/altitude helpers shared by both builders.
+- ``stations``: station identity, altitude and text-field helpers shared by both builders.
+- ``intervals``: evidence for a station's logging interval (subhourly interval and start choices).
+- ``hilltop``, ``hilltop_assess``: a Hilltop source adapter and its site assessment. Behind the
+  ``[hilltop]`` extra and never imported here, so the core stays pandas-free.
 """
 
-from envlib_ingest_base.resample import resample
+from envlib_ingest_base.resample import mark_missing_slots, resample
 from envlib_ingest_base.tsforecast import build_and_push, merge_run, update_and_push
 from envlib_ingest_base.tsforecast import build_local as build_forecast_local
 from envlib_ingest_base.tsortho import (
@@ -19,7 +22,7 @@ from envlib_ingest_base.tsortho import (
     update_and_publish,
 )
 
-__version__ = '0.8.1'
+__version__ = '0.9.0'
 __all__ = [
     'build_and_publish',
     'build_and_push',
@@ -27,6 +30,7 @@ __all__ = [
     'build_local',
     'compare_datasets',
     'group_bytes_for',
+    'mark_missing_slots',
     'merge_dataset',
     'merge_run',
     'rechunk_copy',

@@ -1,7 +1,7 @@
 [project]
 name = "envlib-ingest-base"
 authors = [{ name = "mullenkamp", email = "mullenkamp1@gmail.com" }]
-description = "Shared toolkit for envlib data-ingest repos: source-agnostic time-series resampling and ts_ortho (station) dataset build + idempotent commons update."
+description = "Shared toolkit for envlib data-ingest repos: source-agnostic time-series resampling, ts_ortho (station) dataset build + idempotent commons update, and a Hilltop source adapter."
 readme = "README.md"
 license = "Apache-2.0"
 dynamic = ["version"]
@@ -42,12 +42,19 @@ dependencies = [
   "rechunkit>=0.6.0",
 ]
 
+[project.optional-dependencies]
+# The Hilltop source adapter (envlib_ingest_base.hilltop, .hilltop_assess). >=2.4.1 is a HARD floor:
+# the adapter reads SiteList values raw (convert=False) and needs get_data(raise_errors=True), and
+# 2.4.0 deletes non-ASCII text (macrons) from every value. hilltop-py brings pandas.
+hilltop = ["hilltop-py>=2.4.1"]
+
 [dependency-groups]
 dev = [
   "pytest",
   "ruff",
   "black",
   "pandas",  # dev-only: fixtures pin the pandas-input duck-typing promise
+  "hilltop-py>=2.4.1",  # the hilltop module's tests
   "tomli; python_version < '3.11'",
 ]
 
@@ -107,3 +114,7 @@ ban-relative-imports = "all"
 [tool.ruff.lint.per-file-ignores]
 # Tests can use magic values, assertions, and relative imports
 "envlib_ingest_base/tests/**/*" = ["PLR2004", "S101", "TID252"]
+# deliberate non-ASCII station text (macrons, en dashes) is what these tests check is stored exactly
+"envlib_ingest_base/tests/test_station_texts.py" = ["PLR2004", "S101", "TID252", "RUF001"]
+# the fake Hilltop server parses the repo's own recorded fixtures
+"envlib_ingest_base/tests/test_hilltop.py" = ["PLR2004", "S101", "TID252", "S314"]

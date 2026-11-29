@@ -4,10 +4,15 @@ Shared, tested toolkit for the envlib data-ingest family — and the Docker base
 the envlib stack pre-installed. Ingest repos depend on this package and build `FROM` its image, so
 the tricky, reusable machinery is written and tested **once** instead of copied per repo.
 
-Two modules:
+Modules:
 
 - **`resample`** — source-agnostic resampling of irregular / gappy station telemetry to a fixed cadence.
 - **`tsortho`** — build + idempotent commons-update of station (`ts_ortho`) datasets.
+- **`tsforecast`** — build + append of point-forecast (`ts_forecast`) datasets.
+- **`intervals`** — evidence for a station's logging interval, for choosing a subhourly product's
+  interval and each station's start (0.9.0).
+- **`hilltop`**, **`hilltop_assess`** — a Hilltop source adapter and its site assessment, behind the
+  optional `[hilltop]` extra (0.9.0; see "Hilltop sources" below).
 
 The package is deliberately **pandas-free** (numpy + shapely + the envlib stack only). Data flows
 through it as plain numpy arrays and dicts — the same shapes cfdb ingests — while pandas objects
@@ -58,8 +63,8 @@ them before producing a dataset.
 
 **The estimator spans beyond the aggregation interval and must be told where to stop
 (`max_gap`); once stopped, each interval is judged by how much of it remains covered
-(`min_coverage`).** The two rules are anchored to two different clocks and are NOT derivable
-from each other:
+(`min_coverage`).** These two rules are anchored to two different clocks and are NOT derivable
+from each other; the third is the sum's own:
 
 1. **The gap rule — the data's clock.** The mean treats the signal as piecewise-linear
    between consecutive readings, regardless of interval boundaries — so it needs a rule for
@@ -78,12 +83,54 @@ from each other:
    the **sum**, each reading covers its accumulation slot, capped at **one local native
    interval** — a reading after skipped slots covers only its own slot, so losses are never
    credited as measured. An hour holding 8 of its 12 five-minute rain slots is *missing*,
-   never published as a silent undercount, and a single-reading series has an unknowable
-   slot and contributes no coverage (kept only when `min_coverage=0`).
+   never published as a silent undercount. **The interval holding a series' first stamp (a reading
+   or a missing-slot marker) is never output** (0.9.0), whatever `min_coverage` is: the data
+   before that stamp is unknown, and when the series is one fetch window the interval is cut by
+   the window's start. Before 0.9.0 that partial total was published and overwrote the complete
+   stored one on merge; overlapping fetch windows now cover each other's first interval instead.
+   (A single-reading series is the same case.)
+3. **The straddle rule — sums only, unconditional** (0.9.0). A reading's accumulation slot is
+   the span it is credited with (back to the previous reading, capped at one local native
+   interval). If an interval boundary lies *strictly inside* that slot, the reading's total
+   belongs to more than one interval, so **every interval its slot touches is absent**. A 10-min
+   gauge resampled to 5 min, daily manual reads resampled to 1 h, or 3-hourly totals resampled
+   to 1 h therefore store nothing in those intervals instead of a misplaced total, and
+   `min_coverage=0` does not lift it. Unrounded timestamp jitter straddles too, so a jittery
+   feed must declare `round_to`. **Its limit is the slot estimate** (below).
 
 Sums assume **per-slot totals** (each reading is the accumulation over its own reporting
 slot). Feeds from totalizing gauges (since-last-report accumulations) must be differenced
-upstream, and resampling accumulations *finer* than their native interval is not meaningful.
+upstream, and resampling accumulations *finer* than their native interval is refused by the
+straddle rule.
+
+**The slot estimate, and what it cannot see.** The stamps alone don't say how long a stretch each
+total covers, so the sum takes a reading's slot to be the local median spacing (15 segments).
+Three consequences:
+
+- *A short coarse run is invisible.* Up to 7 coarser readings inside a finer era, or a few at a
+  series edge, are credited one fine slot, do not straddle, and are stored whole: wrong values. A
+  subhourly product's configured start keeps known coarse eras out, and `intervals.fit_report` is
+  how an update notices a station that starts logging coarser.
+- *Losses inflate the median.* Where many slots are left out, a reading after a lost slot is credited
+  it: an interval holding fewer slots than its coverage claims is published, or a real total is
+  refused (measured at ECan, 2026-11-28: 3 of 90 hourly rain gauges leave out enough hours to read
+  as 2-hourly).
+- *An accumulating logger* that puts a dropout's rain into its next reading looks like per-slot
+  totals and cannot be detected.
+
+**Missing-slot markers** (0.9.0) fix the second. A source that knows its slot calls
+`mark_missing_slots(times, values, slot, start=..., round_to=...)`, which inserts a NaN at every
+left-out slot. For the sum a NaN is a marker: the reading after it covers only its own slot, and the
+marker itself adds no value or coverage and makes no interval. (For `mean` and `point`, NaN is
+dropped as before.) **A marker is the source vouching for its slot: it switches the straddle rule
+off for the reading after it**, so a reading whose true slot is longer would be stored whole in one
+interval. So no marker is placed anywhere in the gap before a reading that is off the slot grid
+after rounding, or that the caller `protect`s. `intervals.subhourly_series` protects the readings
+that straddle in the unmarked series and those in a stretch whose *shortest* local spacing exceeds
+the slot: a coarse era never has two readings one slot apart, while a gauge that only leaves slots
+out does whenever it reports in a row. `start` is the fetch window's start, estimated never earlier than the true one:
+slots are marked from there, so the first reading after a dry spell or an outage inside the
+window keeps its interval (a gauge that sends only wet hours, such as ECan 217810, needs this).
 
 Common parameters:
 
@@ -143,11 +190,23 @@ double-count).
 
 ```python
 # hourly rain totals; note the 03:00–06:00 outage
-times = ['2024-06-01 01:00', '2024-06-01 02:00', '2024-06-01 07:00']
-t, v = resample(times, [0.0, 0.5, 1.0], statistic='sum')
-# t -> ['2024-06-01T00:00', '2024-06-01T01:00', '2024-06-01T06:00']
+times = ['2024-06-01 01:00', '2024-06-01 02:00', '2024-06-01 03:00', '2024-06-01 07:00']
+t, v = resample(times, [0.2, 0.0, 0.5, 1.0], statistic='sum')
+# t -> ['2024-06-01T01:00', '2024-06-01T02:00', '2024-06-01T06:00']
 # v -> [0.0, 0.5, 1.0]    # reported 0.0 kept (a confirmed dry hour);
-#                         # hours 02:00–05:00 ABSENT (no reading) — never fabricated as 0
+#                         # hours 03:00–05:00 ABSENT (no reading) — never fabricated as 0;
+#                         # 00:00 ABSENT: the first reading's slot start is unknowable
+```
+
+A total that would land in more than one interval is refused, not misplaced:
+
+```python
+import numpy as np
+
+# 10-min totals of 1.0 mm
+times = np.arange(np.datetime64('2024-06-01T00:10'), np.datetime64('2024-06-01T02:10'), np.timedelta64(10, 'm'))
+resample(times, np.ones(times.size), statistic='sum', freq='5min')   # -> empty: every slot straddles
+resample(times, np.ones(times.size), statistic='sum', freq='30min')  # -> 00:30, 01:00, 01:30, each 3.0
 ```
 
 #### `statistic='point'` — instantaneous samples published as-is
@@ -197,6 +256,14 @@ station data in envlib ts_ortho datasets:
 - `station_name` — the human-readable name.
 - `station_ref` — the **source's native identifier** (the stations-dict key, e.g. an ECan site
   number): the stable join key back to the provider's own records.
+- `station_alt_name`, `station_lawa_id`, `station_comment` — optional text (0.9.0): another name
+  the source gives the station (a former name or an archive number), its Land, Air, Water Aotearoa
+  site id, and the source's free-text notes (for example gauge-datum notes). Same rule as altitude:
+  a variable is created only when a source supplies a value under the stations-dict key
+  `alt_name`, `lawa_id` or `comment`; missing values (`None`, NaN, blank) are stored as missing;
+  the text is stored exactly (UTF-8); a non-text value raises. A merge writes new stations' values,
+  and warns when the dataset has no variable for a field the stations carry (rebuild to add it).
+  A consumer that already passed these keys starts writing them at its next build.
 - `station_altitude` — station elevation in metres (CF `standard_name = "altitude"`). **Optional**:
   created only when a source supplies a non-null `'altitude'` value in the stations dict (a source
   with none, e.g. ECan — or one whose altitude column is all-null — gets no such variable); NaN for
@@ -244,9 +311,10 @@ axis widens back to midnight — normal numpy semantics, worth knowing as a read
 
 Two inputs recur:
 
-- **`stations`** — a dict `{ref: {'lon': float, 'lat': float, 'name': str[, 'altitude': float]}}`.
-  From a pandas frame indexed by ref with those columns: `df.to_dict('index')`. `altitude` is
-  optional (metres); include it and the `station_altitude` variable is created automatically.
+- **`stations`** — a dict `{ref: {'lon': float, 'lat': float, 'name': str[, 'altitude': float,
+  'alt_name': str, 'lawa_id': str, 'comment': str]}}`. From a pandas frame indexed by ref with those
+  columns: `df.to_dict('index')`. The optional fields create their station variables
+  automatically (above).
 - **`series`** — a dict `{ref -> (times, values)}` of resampled tuples (the output of
   `resample_*` at the metadata's freq). Entries that are `None` or have `times.size == 0` are
   simply skipped.
@@ -505,6 +573,101 @@ publish).
 - ebooklet refuses a lease for per-key storage (`group_bytes=None`).
 - The commons catalogue's lock stays unleased: the catalogue is per-key (OPEN_WORK "Lease the
   commons catalogue").
+
+---
+
+## Hilltop sources (`hilltop`, `hilltop_assess`, `intervals`)
+
+Most New Zealand councils serve their telemetry from Hilltop. The adapter reads one council's
+server; the council's config, deployment and PROVENANCE live in the ingest repo that uses it.
+
+```bash
+pip install "envlib-ingest-base[hilltop]"   # brings hilltop-py >= 2.4.1 (and pandas)
+```
+
+```python
+from envlib_ingest_base import hilltop
+from envlib_ingest_base.intervals import subhourly_series, fit_report
+
+src = hilltop.HilltopSource('http://hilltop.gdc.govt.nz/', 'data.hts', utc_offset='+12:00')
+rows, no_coords = src.sites('Water Level')            # {SiteID: row}, one SiteList request
+stations = hilltop.stations(rows)                     # station_ref = SiteID, name = SiteName
+row = src.measurement(rows['423']['SiteName'], 'Flow', variable='streamflow', statistic='point')
+t, v, q, n_conflicts = src.fetch(rows['423']['SiteName'], row, start, end)   # UTC, converted units
+```
+
+- **Station identity.** `station_ref` is the council's **SiteID** (text). Hilltop fetches by
+  SiteName, which councils rename, so each run resolves SiteID → SiteName from one SiteList
+  request; a missing or shared SiteID refuses. SiteName, Altitude (`7m` parses), FirstSynonym,
+  LawaSiteID and Comment fill `station_name`, `station_altitude`, `station_alt_name`,
+  `station_lawa_id` and `station_comment`. DataLicense and RecordingAuthority1 stay in the rows
+  for the assessment and the config.
+- **Measurement checks.** A measurement is read only from a `SimpleTimeSeries` datasource (not a
+  check series) whose Interpolation fits the statistic (`Incremental` for a sum, `Instant` for a
+  mean or a point) and whose Units are in `hilltop.UNITS`; otherwise the site is refused
+  (`SiteRefused`). At GDC, `Flow` is the rated flow (`cumecs`), distinct from
+  `Flow [Gauging Results]`.
+- **Time.** The server's fixed local offset (NZST at the councils checked) converts both ways.
+- **Errors.** Only GDC's exact wording `No data from <date time> to <date time>` (or an empty
+  `<Hilltop>` reply) means "no data in this window"; every other server error, a nested `<Error>`,
+  and a reply that is not a Hilltop document raise `FetchError`, because the texts for an unknown
+  measurement vary between requests and a web server's error page must never be cached as empty. `fetch_many` reports failed sites and raises after
+  `max_consecutive_failures` in a row (each dead request costs hilltop-py over a minute of retries).
+- **The 100-year limit.** GDC serves only the last 100 years and silently clips a window that
+  straddles the limit, so `reachable_start()` is computed, never read from an error.
+
+**Subhourly products.** A subhourly dataset has one interval for all its stations (it is hashed
+into the dataset id), and each station joins from a start a human decides. `intervals` gives the
+evidence, measured by the resampler itself: `monthly_fit` counts, per month, the intervals the
+station's record could fill and those `resample` actually stores, with the series fed exactly as
+the build feeds it (`slot=`: marked at the station's interval, with the same guards), and
+`propose_start` turns that into a proposed start (the trailing run of months with
+`stored_frac >= threshold`, default 0.9; one month down to `floor`, default 0.5, is tolerated).
+For a sum, left-out slots count against neither the expected nor the stored intervals, so only
+readings that do not fit the interval lower the share. Nothing is decided at run time: the
+confirmed start (and the station's `slot`) go in the ingest repo's config, and
+`subhourly_series(..., start=, slot=, window_start=)` cuts each station's series there and marks
+it. `fit_report` measures one fetch window the same way: **every subhourly update should call it
+and raise an alarm when `straddled` is above zero or `stored_frac` falls**, because a station that
+starts logging coarser than its slot is not otherwise noticed (a short coarse run is stored, see
+"The slot estimate"). A station is never dropped by the toolkit.
+
+**The record cache.** `cache_record(src, site_id, row, measurement_row, cache_dir)` fetches a
+site's whole record in adaptive pieces (a month, doubling while small, halving while large) into
+`<cache>/<server>/<measurement>/<SiteID>/` (`server` is `HilltopSource.server`: host, path and hts
+file, so two councils serving `data.hts` never share a cache): one `.npz` per piece (UTC stamps,
+values, quality codes) and a `manifest.json`, written atomically. It resumes: the leading,
+contiguous run of pieces fetched at least 7 days after they ended is final and kept, and
+everything after it is fetched again (a final piece is never revisited, so a council's late edits
+to an old year need a deliberate refetch); a piece older than the 100-year limit is always kept,
+since the server no longer serves it. Piece files are written first, under names no manifest uses,
+and the manifest only once a span is complete, so a run that fails part-way keeps the record it had
+and can leave no hole; a file a crashed run left unnamed is harmless and never read. Use one
+`start` per site and one process at a time: a call with a later `start` or an earlier `end` drops
+the recent (non-final) pieces outside its window, which the next full call fetches again, and two
+processes on one site can overwrite each other's manifest. `read_record` returns
+the whole record; `save_sites` keeps each SiteList result beside it. **The cache is not
+disposable**: the 100-year limit moves forward daily, so a cached old year can become the only
+copy.
+
+**The site assessment** runs on a filled cache and makes no requests:
+
+```bash
+python -m envlib_ingest_base.hilltop_assess --cache ~/data/hilltop-cache --server hilltop.gdc.govt.nz_data.hts \
+    --out assessment/ --important important_sites.txt --as-of 2026-12-01
+```
+
+For each candidate interval (1, 5, 10, 15, 30 min) it lists the sites left out and why (no
+licence, no cached record, inactive, or the logging does not fit), per group of measurements that
+share an interval (flow and stage; rain). Rain is measured marked at each station's current
+interval, as its build will be. It writes `assessment.md`, `assessment.json` (the input to the
+config) and `sites.geojson`.
+
+**Known limits:** a server reply with an HTTP 5xx status and an empty `<Hilltop>` body would be
+cached as an empty, final piece, because hilltop-py does not check the status (no server has been
+seen doing this). Hilltop marks some gaps with `<Gap/>`, and hilltop-py drops the marker. A `'mean'`
+product then interpolates across a marked gap shorter than the gap rule's threshold, and a `'sum'`
+can credit coverage across one.
 
 ---
 

@@ -19,6 +19,7 @@ import cfdb
 import envlib
 import numpy as np
 import shapely
+from cfdb import dtypes
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +46,21 @@ STATION_NAME_VAR = 'station_name'
 STATION_REF_VAR = 'station_ref'
 
 STATION_ALTITUDE_VAR = 'station_altitude'
+
+# Optional station text fields: a source's stations dict carries them under these keys, and each is
+# written as a (point,) str variable. Like altitude, a variable exists only when a source supplies a
+# value at build; a merge writes new stations' values, and warns when the dataset lacks the variable.
+STATION_ALT_NAME_VAR = 'station_alt_name'
+
+STATION_LAWA_ID_VAR = 'station_lawa_id'
+
+STATION_COMMENT_VAR = 'station_comment'
+
+STATION_TEXT_FIELDS = {
+    'alt_name': STATION_ALT_NAME_VAR,
+    'lawa_id': STATION_LAWA_ID_VAR,
+    'comment': STATION_COMMENT_VAR,
+}
 
 # station_altitude plausibility band (metres): a UNIVERSAL physical range for a station's
 # elevation — above every surface station on Earth (highest AWS ~8,810 m; Everest summit 8,849)
@@ -80,6 +96,23 @@ _STATION_VAR_ATTRS = {
             "The data provider's own native station id (the source's site key); the stable "
             'join key back to the provider records.'
         ),
+    },
+    STATION_ALT_NAME_VAR: {
+        'long_name': 'alternative station name',
+        'comment': (
+            'Another name the source gives the station, such as a former name or an archive number, as reported.'
+        ),
+    },
+    STATION_LAWA_ID_VAR: {
+        'long_name': 'LAWA site identifier',
+        'comment': (
+            "The station's identifier at Land, Air, Water Aotearoa (LAWA), as the source reports it. "
+            'Not unique: one LAWA site can cover more than one source station.'
+        ),
+    },
+    STATION_COMMENT_VAR: {
+        'long_name': 'station comment',
+        'comment': 'Free-text notes the source keeps about the station (for example gauge-datum notes), as reported.',
     },
     STATION_ALTITUDE_VAR: {
         'long_name': 'station altitude',
@@ -207,6 +240,72 @@ def _altitudes(stations: dict) -> np.ndarray:
             shown,
         )
     return np.array(out, dtype='float32')
+
+
+def _station_texts(stations: dict) -> dict:
+    """Per-field object arrays of the optional station text fields, in ``stations`` order, with
+    None where a station lacks a value. ``None``, a float NaN (a pandas missing value) and an
+    empty or blank string are all missing: a NaN must never reach cfdb, which would store the
+    text ``'nan'``. Any other non-string RAISES naming the station: an adapter passes text.
+    """
+    out = {}
+    for field in STATION_TEXT_FIELDS:
+        vals = []
+        for ref, d in stations.items():
+            v = d.get(field)
+            if v is None or (isinstance(v, float) and np.isnan(v)):
+                vals.append(None)
+            elif isinstance(v, str):
+                vals.append(v if v.strip() else None)
+            else:
+                msg = f'station {ref!r}: {field} must be text, got {type(v).__name__} {v!r}'
+                raise ValueError(msg)
+        out[field] = np.array(vals, dtype=object)
+    return out
+
+
+def _create_station_texts(ds, texts: dict) -> None:
+    """At build: create each station text variable that at least one station has a value for."""
+    for field, var in STATION_TEXT_FIELDS.items():
+        vals = texts[field]
+        if any(x is not None for x in vals):
+            dv = ds.create.data_var.generic(var, ('point',), dtype=dtypes.dtype('str'))
+            dv[:] = vals
+
+
+def _append_station_texts(ds, texts: dict, new_mask, base: int, variable: str, rows=None, refs=None) -> None:
+    """At merge: write the new stations' text values into the variables the dataset has, and warn
+    when incoming stations carry a field the dataset has no variable for (rebuild to add it, as
+    for altitude). Station metadata is write-once: existing rows are never revised, and when the
+    source's text for an existing row (``rows``: each incoming station's stored row, or None if
+    new) differs from what is stored, that is logged rather than silent."""
+    n_new = int(np.sum(new_mask))
+    for field, var in STATION_TEXT_FIELDS.items():
+        vals = texts[field]
+        if var in ds:
+            if n_new:
+                ds[var][base : base + n_new] = vals[new_mask]
+            if rows is not None:
+                stored = ds[var].data
+                changed = [i for i, (r, x) in enumerate(zip(rows, vals, strict=True))
+                           if r is not None and x is not None and stored[r] != x]  # fmt: skip
+                if changed:
+                    shown = [str(refs[i]) for i in changed[:_MAX_WARN_REFS]] if refs is not None else []
+                    logger.warning(
+                        'merge %s: the source now gives a different %s for %d existing station(s) %s; stored '
+                        'text is not revised (station metadata is write-once; rebuild to take it)',
+                        variable,
+                        field,
+                        len(changed),
+                        shown,
+                    )
+        elif any(x is not None for x in vals):
+            logger.warning(
+                'merge %s: incoming stations carry %s but the dataset has no %s var; rebuild to add it',
+                variable,
+                field,
+                var,
+            )
 
 
 def _apply_station_attrs(ds) -> None:

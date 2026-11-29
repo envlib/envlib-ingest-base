@@ -72,12 +72,15 @@ from envlib_ingest_base.stations import (
     STATION_NAME_VAR,
     STATION_REF_VAR,
     _altitudes,
+    _append_station_texts,
     _apply_station_attrs,
     _check_refs,
+    _create_station_texts,
     _nan_safe,
     _points_ids_names,
     _qc_bounds,
     _require_fixed_cfdb,
+    _station_texts,
 )
 
 logger = logging.getLogger(__name__)
@@ -277,6 +280,7 @@ def build_local(
     values = _qc(values, float(min_value), float(max_value), variable)
     points, ids, names, refs = _points_ids_names(stations)
     alts = _altitudes(stations)
+    texts = _station_texts(stations)
     if chunk_shape is None:
         chunk_shape = (max(int(point_headroom), len(stations)), 1, int(leads.size))
 
@@ -308,6 +312,7 @@ def build_local(
         if bool((~np.isnan(alts)).any()):
             salt = ds.create.data_var.generic(STATION_ALTITUDE_VAR, ('point',), dtype=dtypes.dtype('float32'))
             salt[:] = alts
+        _create_station_texts(ds, texts)
 
         _apply_station_attrs(ds)
         ds.attrs.update(meta.to_dict())
@@ -366,6 +371,7 @@ def merge_run(ds, stations: dict, run: dict, *, variable: str, overwrite: bool =
     # --- new stations ----------------------------------------------------------------------
     points, ids, names, refs = _points_ids_names(stations)
     alts = _altitudes(stations)
+    texts = _station_texts(stations)
     stored_ids = [str(v) for v in ds[STATION_ID_VAR].data]
     id_to_row = {sid: i for i, sid in enumerate(stored_ids)}
     new_mask = np.array([sid not in id_to_row for sid in ids])
@@ -380,6 +386,8 @@ def merge_run(ds, stations: dict, run: dict, *, variable: str, overwrite: bool =
             ds[STATION_ALTITUDE_VAR][base : base + n_new] = alts[new_mask]
         for k, sid in enumerate(ids[new_mask]):
             id_to_row[sid] = base + k
+    rows = [None if m else id_to_row[sid] for sid, m in zip(ids, new_mask, strict=True)]
+    _append_station_texts(ds, texts, new_mask, len(stored_ids), variable, rows=rows, refs=refs)
     if STATION_ALTITUDE_VAR not in ds and bool((~np.isnan(alts)).any()):
         logger.warning(
             'merge %s: incoming stations carry altitude but the dataset has no %s var; rebuild to add it',
