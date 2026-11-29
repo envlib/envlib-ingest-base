@@ -1,0 +1,287 @@
+<?xml version='1.0' encoding='utf-8'?>
+<HilltopServer><Agency>Gisborne District Council</Agency><DataSource Name="Water Level" Site="Waipaoa River at Kanakanaia">
+<NumItems>1</NumItems>
+<TSType>StdSeries</TSType>
+<DataType>SimpleTimeSeries</DataType>
+<Interpolation>Instant</Interpolation>
+<ItemFormat>1</ItemFormat>
+<From>1916-01-01T00:00:00</From>
+<To>2026-11-28T15:30:00</To>
+<IndentMeasurements>1</IndentMeasurements>
+<SensorGroup>Physical</SensorGroup>
+<Measurement Name="Water Level">
+<Item>1</Item>
+<DefaultMeasurement />
+<RequestAs>Water Level</RequestAs>
+<Units>m</Units>
+<Format>##.###</Format>
+</Measurement>
+<Measurement Name="Flow">
+<Item>1</Item>
+<DefaultMeasurement />
+<RequestAs>Flow</RequestAs>
+<Units>cumecs</Units>
+<Format>#.###</Format>
+<Ratset1>1</Ratset1>
+<FirstRating>1876-01-01T00:00:00</FirstRating>
+<LastRating>2026-04-13T01:00:00</LastRating>
+</Measurement>
+<Measurement Name="Sediment Concentration">
+<Item>1</Item>
+<DefaultMeasurement />
+<RequestAs>Sediment Concentration</RequestAs>
+<Units>g/m3</Units>
+<Format>#.#</Format>
+<Ratset1>1</Ratset1>
+<Ratset2>2</Ratset2>
+<FirstRating>1950-01-01T00:00:00</FirstRating>
+<LastRating>1950-01-01T00:00:00</LastRating>
+</Measurement>
+<Measurement Name="Flow Velocity">
+<Item>1</Item>
+<RequestAs>Flow Velocity [Water Level]</RequestAs>
+<Units>m/sec</Units>
+<Format>#.##</Format>
+<Ratset1>5</Ratset1>
+<FirstRating>1900-01-01T09:00:00</FirstRating>
+<LastRating>1997-03-12T00:00:00</LastRating>
+</Measurement>
+<Measurement Name="Sediment Yield">
+<Item>1</Item>
+<DefaultMeasurement />
+<RequestAs>Sediment Yield</RequestAs>
+<Units>g/sec</Units>
+<Format>#.#</Format>
+<VM>1</VM>
+<VMStart>1950-01-01T00:00:00</VMStart>
+<VMFinish>2026-11-28T15:30:00</VMFinish>
+</Measurement>
+<Measurement Name="Specific Sediment Yield">
+<Item>1</Item>
+<DefaultMeasurement />
+<RequestAs>Specific Sediment Yield</RequestAs>
+<Units>g/sec/ha</Units>
+<Format>#.##</Format>
+<VM>1</VM>
+<VMStart>1950-01-01T00:00:00</VMStart>
+<VMFinish>2026-11-28T15:30:00</VMFinish>
+</Measurement>
+<Measurement Name="Water Level/Staff Gauge Check Deviation">
+<Item>1</Item>
+<DefaultMeasurement />
+<RequestAs>Water Level/Staff Gauge Check Deviation</RequestAs>
+<Format>#.##</Format>
+<VM>1</VM>
+<VMStart>1993-04-22T09:44:00</VMStart>
+<VMFinish>2026-11-11T11:30:00</VMFinish>
+</Measurement>
+</DataSource>
+<DataSource Name="Gauging Results" Site="Waipaoa River at Kanakanaia">
+<NumItems>15</NumItems>
+<TSType>StdSeries</TSType>
+<DataType>GaugingResults</DataType>
+<Interpolation>Discrete</Interpolation>
+<ItemFormat>1398101</ItemFormat>
+<From>1950-11-04T00:00:00</From>
+<To>2026-11-05T10:20:00</To>
+<IndentMeasurements>1</IndentMeasurements>
+<SensorGroup>Gaugings</SensorGroup>
+<Measurement Name="Stage">
+<Item>1</Item>
+<RequestAs>Stage [Gauging Results]</RequestAs>
+<Units>metres</Units>
+<Format>$$$</Format>
+</Measurement>
+<Measurement Name="Flow">
+<Item>2</Item>
+<RequestAs>Flow [Gauging Results]</RequestAs>
+<Units>m3/sec</Units>
+<Format>###.###</Format>
+</Measurement>
+<Measurement Name="Area">
+<Item>3</Item>
+<DefaultMeasurement />
+<RequestAs>Area</RequestAs>
+<Units>sq m</Units>
+<Format>###.#</Format>
+</Measurement>
+<Measurement Name="Velocity">
+<Item>4</Item>
+<DefaultMeasurement />
+<RequestAs>Velocity</RequestAs>
+<Units>m/sec</Units>
+<Format>##.###</Format>
+</Measurement>
+<Measurement Name="Maximum Depth">
+<Item>5</Item>
+<DefaultMeasurement />
+<RequestAs>Maximum Depth</RequestAs>
+<Units>m</Units>
+<Format>#.###</Format>
+</Measurement>
+<Measurement Name="Slope">
+<Item>6</Item>
+<DefaultMeasurement />
+<RequestAs>Slope</RequestAs>
+<Units>m/m</Units>
+<Format>#.##</Format>
+</Measurement>
+<Measurement Name="Width">
+<Item>7</Item>
+<DefaultMeasurement />
+<RequestAs>Width</RequestAs>
+<Units>m</Units>
+<Format>#.##</Format>
+</Measurement>
+<Measurement Name="Hydraulic Radius">
+<Item>8</Item>
+<DefaultMeasurement />
+<RequestAs>Hydraulic Radius</RequestAs>
+<Units>m</Units>
+<Format>#.##</Format>
+</Measurement>
+<Measurement Name="Wetted Perimeter">
+<Item>9</Item>
+<DefaultMeasurement />
+<RequestAs>Wetted Perimeter</RequestAs>
+<Units>m</Units>
+<Format>#.##</Format>
+</Measurement>
+<Measurement Name="Sediment Concentration">
+<Item>10</Item>
+<RequestAs>Sediment Concentration [Gauging Results]</RequestAs>
+<Units>mg/l</Units>
+<Format>#.##</Format>
+</Measurement>
+<Measurement Name="Water Temperature">
+<Item>11</Item>
+<RequestAs>Water Temperature [Gauging Results]</RequestAs>
+<Divisor>1000</Divisor>
+<Units>C</Units>
+<Format>#.##</Format>
+</Measurement>
+<Measurement Name="Stage Change">
+<Item>12</Item>
+<DefaultMeasurement />
+<RequestAs>Stage Change</RequestAs>
+<Units>m</Units>
+<Format>###.###</Format>
+</Measurement>
+<Measurement Name="Methods and Verticals Code">
+<Item>13</Item>
+<DefaultMeasurement />
+<RequestAs>Methods and Verticals Code</RequestAs>
+<Format>#</Format>
+</Measurement>
+<Measurement Name="Verticals and Samples Code">
+<Item>14</Item>
+<DefaultMeasurement />
+<RequestAs>Verticals and Samples Code</RequestAs>
+<Format>#.##</Format>
+</Measurement>
+<Measurement Name="Gauging Number">
+<Item>15</Item>
+<DefaultMeasurement />
+<RequestAs>Gauging Number</RequestAs>
+<Format>#</Format>
+</Measurement>
+<Measurement Name="Flow Difference">
+<Item>1</Item>
+<DefaultMeasurement />
+<RequestAs>Flow Difference</RequestAs>
+<Units>%</Units>
+<Format>#.##</Format>
+<VM>1</VM>
+<VMStart>1950-11-04T00:00:00</VMStart>
+<VMFinish>2026-11-05T10:20:00</VMFinish>
+</Measurement>
+<Measurement Name="Sed Conc when Measured">
+<Item>1</Item>
+<DefaultMeasurement />
+<RequestAs>Sed Conc when Measured</RequestAs>
+<Units>mg/l</Units>
+<Format>#.##</Format>
+<VM>1</VM>
+<VMStart>1950-11-04T00:00:00</VMStart>
+<VMFinish>2026-11-05T10:20:00</VMFinish>
+</Measurement>
+<Measurement Name="Stage Difference">
+<Item>1</Item>
+<DefaultMeasurement />
+<RequestAs>Stage Difference</RequestAs>
+<Units>m</Units>
+<Format>##.##</Format>
+<VM>1</VM>
+<VMStart>1950-11-04T00:00:00</VMStart>
+<VMFinish>2026-11-05T10:20:00</VMFinish>
+</Measurement>
+</DataSource>
+<DataSource Name="Water Level" Site="Waipaoa River at Kanakanaia">
+<NumItems>1</NumItems>
+<TSType>StdQualSeries</TSType>
+<DataType>SimpleTimeSeries</DataType>
+<Interpolation>Instant</Interpolation>
+<ItemFormat>1</ItemFormat>
+<From>1916-01-01T00:00:00</From>
+<To>2026-11-28T15:30:00</To>
+<IndentMeasurements>1</IndentMeasurements>
+<SensorGroup>Physical</SensorGroup>
+</DataSource>
+<DataSource Name="Gauging Results" Site="Waipaoa River at Kanakanaia">
+<NumItems>15</NumItems>
+<TSType>StdQualSeries</TSType>
+<DataType>GaugingResults</DataType>
+<Interpolation>Discrete</Interpolation>
+<ItemFormat>1398101</ItemFormat>
+<From>1950-11-04T00:00:00</From>
+<To>2026-11-05T10:20:00</To>
+<IndentMeasurements>1</IndentMeasurements>
+<SensorGroup>Gaugings</SensorGroup>
+</DataSource>
+<DataSource Name="Water Level" Site="Waipaoa River at Kanakanaia">
+<NumItems>4</NumItems>
+<TSType>CheckSeries</TSType>
+<DataType>SimpleTimeSeries</DataType>
+<Interpolation>Discrete</Interpolation>
+<ItemFormat>157</ItemFormat>
+<From>1993-04-22T09:44:00</From>
+<To>2026-11-11T11:30:00</To>
+<IndentMeasurements>1</IndentMeasurements>
+<SensorGroup>Physical</SensorGroup>
+<Measurement Name="External S.G.">
+<Item>1</Item>
+<DefaultMeasurement />
+<RequestAs>External S.G.</RequestAs>
+<Units>m</Units>
+<Format>###.###</Format>
+</Measurement>
+<Measurement Name="Recorder Time">
+<Item>2</Item>
+<DefaultMeasurement />
+<RequestAs>Recorder Time</RequestAs>
+<Format>###</Format>
+</Measurement>
+<Measurement Name="Internal S.G.">
+<Item>3</Item>
+<DefaultMeasurement />
+<RequestAs>Internal S.G.</RequestAs>
+<Format>###</Format>
+</Measurement>
+<Measurement Name="Comment">
+<Item>4</Item>
+<RequestAs>Comment [Water Level]</RequestAs>
+<Format>###</Format>
+</Measurement>
+</DataSource>
+<DataSource Name="Water Level" Site="Waipaoa River at Kanakanaia">
+<NumItems>4</NumItems>
+<TSType>CheckQualSeries</TSType>
+<DataType>SimpleTimeSeries</DataType>
+<Interpolation>Discrete</Interpolation>
+<ItemFormat>157</ItemFormat>
+<From>1993-04-22T09:44:00</From>
+<To>2026-11-11T11:30:00</To>
+<IndentMeasurements>1</IndentMeasurements>
+<SensorGroup>Physical</SensorGroup>
+</DataSource>
+</HilltopServer>

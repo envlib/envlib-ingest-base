@@ -1,0 +1,282 @@
+"""Evidence for a station's logging interval, measured by the resampler itself.
+
+A subhourly product has one interval for all its stations (``frequency_interval`` is hashed into
+the dataset id), and each station joins it from a start a human decides. This module supplies
+the evidence for both decisions, and nothing here decides anything at run time.
+
+The measure is **what the real resampler stores**. For each calendar month (UTC), ``monthly_fit``
+counts the intervals the station's covered time could fill and the intervals
+``resample(statistic=..., freq=...)`` actually outputs. A station whose logging fits the
+interval stores nearly all of them. A station that does not fit stores few, because the sum's
+straddle rule refuses intervals its readings would misplace, and a point product keeps only
+on-grid readings. Because the measure calls the production code path, there is no second
+definition of "fits" to drift from the first.
+
+``propose_start`` turns the months into a proposed start for the assessment; plan 2 records the
+confirmed start in config. ``fit_report`` gives the same measure for one fetch window, for a
+caller that wants to raise an alarm. ``subhourly_series`` cuts a series at its configured start.
+
+Statistics: ``'point'`` (subhourly flow and stage) and ``'sum'`` (subhourly rain). Holes are
+judged by the resampler's own gap rule (``gap_multiplier`` x the local median interval), so an
+outage is neutral rather than a misfit: its time is not "covered", so its intervals are not
+expected.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+from envlib_ingest_base.resample import (
+    _first_label,
+    _freq_us,
+    _gap_thresholds,
+    _local_minimums,
+    _prep,
+    _straddling_stamps,
+    _sum_parts,
+    mark_missing_slots,
+    resample,
+)
+
+_STATISTICS = ('point', 'sum')
+_MONTH = 'datetime64[M]'
+
+
+def _check_statistic(statistic) -> None:
+    if statistic not in _STATISTICS:
+        msg = f'statistic must be one of {_STATISTICS} (the subhourly products), got {statistic!r}'
+        raise ValueError(msg)
+
+
+def _modal_diff(t: np.ndarray):
+    """The most common gap between readings (int64 us), or None with fewer than 2 readings."""
+    if t.size < 2:  # noqa: PLR2004 - a gap needs two readings
+        return None
+    d, counts = np.unique(np.diff(t), return_counts=True)
+    return int(d[np.argmax(counts)])
+
+
+def _covered_runs(t: np.ndarray, gap_multiplier: float, max_gap) -> tuple[np.ndarray, np.ndarray]:
+    """Covered time as maximal runs of consecutive non-hole segments, by the resampler's gap
+    rule: (run starts, run ends) in int64 us."""
+    if t.size < 2:  # noqa: PLR2004 - a segment needs two readings
+        return np.empty(0, 'int64'), np.empty(0, 'int64')
+    diffs = np.diff(t)
+    _med, thr = _gap_thresholds(diffs, max_gap, gap_multiplier)
+    ok = np.concatenate([[False], diffs <= thr, [False]])
+    edges = np.flatnonzero(np.diff(ok.astype('int8')))
+    first_seg, past_seg = edges[0::2], edges[1::2]  # run k covers segments [first_seg, past_seg)
+    return t[first_seg], t[past_seg]
+
+
+def _expected(starts, ends, freq_us: int, lo: int, hi: int) -> int:
+    """How many grid instants the covered runs hold inside ``[lo, hi)`` (a point product; a sum's
+    expected count comes from the coverage rule itself, in ``_measure``)."""
+    if starts.size == 0:
+        return 0
+    first = -(-starts // freq_us) * freq_us  # first grid instant >= run start
+    last = (ends // freq_us) * freq_us  # last grid instant <= run end
+    first = np.maximum(first, -(-lo // freq_us) * freq_us)
+    last = np.minimum(last, ((hi - 1) // freq_us) * freq_us)
+    return int(np.where(last >= first, (last - first) // freq_us + 1, 0).sum())
+
+
+def _build_input(t, v, statistic, freq_us, *, slot, round_to, gap_multiplier, max_gap, start=None):
+    """The series exactly as a subhourly build feeds it to ``resample``: for a sum with a known
+    ``slot``, left-out slots are marked, except before a reading no marker may vouch for: one off
+    the slot grid, one that straddles in the unmarked series, or one in a stretch whose shortest
+    local spacing exceeds ``slot`` (a coarse era never has two readings one slot apart, while a
+    gauge that only leaves slots out does whenever it reports in a row). Shared by
+    ``subhourly_series`` and the measures, so they cannot disagree."""
+    if statistic != 'sum' or slot is None or t.size == 0:
+        return t, v
+    pt, pv = _prep(t, v, round_to, keep_nan=True)
+    protect = _straddling_stamps(pt, pv, freq_us, max_gap, gap_multiplier)
+    rt = pt[np.isfinite(pv)]
+    if rt.size > 1:
+        lm = _local_minimums(np.diff(rt))  # segment i ends at reading i + 1
+        protect = np.union1d(protect, rt[np.r_[lm[0], lm] > _freq_us(slot)])
+    return mark_missing_slots(t, v, slot, start=start, round_to=round_to, protect=protect.astype('datetime64[us]'))
+
+
+def _measure(t, v, statistic, freq_us, lo, hi, *, gap_multiplier, max_gap, min_coverage, round_to) -> dict:
+    """The fit measure over ``[lo, hi)``. ``t``/``v`` (as the build feeds them) may hold one reading
+    past ``hi``, which closes the last interval and lets a slot straddling ``hi`` be judged.
+
+    ``stored`` is what ``resample`` outputs in the range. ``expected`` is, for a point product, the
+    grid instants inside covered time (holes by the gap rule excluded); for a sum, the intervals
+    the coverage rule would keep if no reading straddled (so left-out slots are not counted as a
+    misfit, only readings that do not fit the interval are)."""
+    kw = {'max_gap': max_gap, 'gap_multiplier': gap_multiplier}
+    pt, pv = _prep(t, v, round_to, keep_nan=(statistic == 'sum'))
+    real = np.isfinite(pv)
+    rt = pt[real]
+    inside = (rt >= lo) & (rt < hi)
+    n = int(inside.sum())
+    modal = _modal_diff(rt[inside])
+    on_grid = float(np.mean(rt[inside] % modal == 0)) if modal else None
+    st, _sv = resample(pt.astype('datetime64[us]'), pv, statistic=statistic, freq=np.timedelta64(freq_us, 'us'),
+                       min_coverage=min_coverage, **kw)  # fmt: skip
+    st = st.astype('int64')
+    stored = int(((st >= lo) & (st < hi)).sum())
+    straddled = None
+    if statistic == 'sum':
+        if real.any():
+            ul, _sums, cov, tainted = _sum_parts(pt, pv, freq_us, max_gap, gap_multiplier)
+            in_range = (ul >= lo) & (ul < hi) & (ul != _first_label(pt, freq_us))
+            expected = int((in_range & (cov >= min_coverage * freq_us)).sum())
+            straddled = int(((tainted >= lo) & (tainted < hi)).sum())
+        else:
+            expected, straddled = 0, 0
+    else:
+        starts, ends = _covered_runs(rt, gap_multiplier, max_gap)
+        expected = _expected(starts, ends, freq_us, lo, hi)
+    return {
+        'n': n,
+        'modal_interval_s': None if modal is None else modal / 1e6,
+        'on_grid_frac': on_grid,
+        'expected': expected,
+        'stored': stored,
+        'straddled': straddled,
+        'stored_frac': (stored / expected) if expected else None,
+    }
+
+
+def _prepared(times, values, statistic, round_to):
+    """Sorted, rounded int64-us stamps and float values as the resampler prepares them (a sum keeps
+    NaN missing-slot markers), plus the stamps that were served more than once before collapsing (a
+    point build raises on those), one entry per extra copy."""
+    dt = np.asarray(times).astype('datetime64[us]')
+    raw, _ = _prep(dt, np.zeros(dt.size), round_to, collapse=False)
+    dups = raw[1:][np.diff(raw) == 0] if raw.size > 1 else raw[:0]
+    t, v = _prep(dt, values, round_to, keep_nan=(statistic == 'sum'))
+    return t, v, dups
+
+
+def monthly_fit(times, values, *, statistic, freq, slot=None, gap_multiplier=3.0, max_gap=None, min_coverage=0.75,
+                round_to=None) -> list:  # fmt: skip
+    """Per calendar month (UTC), how much of the station's record the real resampler stores at
+    ``freq``, with the series fed exactly as a subhourly build feeds it (``slot``: the station's
+    logging interval, for a sum; see ``subhourly_series``). Returns one dict per month that holds
+    readings:
+
+    ``month`` ('YYYY-MM'), ``n`` (readings), ``modal_interval_s``, ``on_grid_frac`` (share of
+    readings on the epoch grid of the modal interval; low under clock drift), ``expected``,
+    ``stored`` (outputs the resampler emits), ``straddled`` (sum only: intervals refused by the
+    straddle rule), ``duplicates`` (stamps served twice; a point build raises on them) and
+    ``stored_frac`` (``stored / expected``, None when nothing is expected). For a point product
+    ``expected`` counts the grid instants inside covered time; for a sum, the intervals the
+    coverage rule would keep if no reading straddled, so left-out slots lower neither count and
+    only readings that do not fit the interval lower the share.
+
+    The series is measured one month at a time (plus the first reading after it). ``stored_frac``
+    is a share to compare with a threshold, not an exact count: the month's first interval is
+    the series' first and is never output.
+    """
+    _check_statistic(statistic)
+    freq_us = _freq_us(freq)
+    t, v, dups = _prepared(times, values, statistic, round_to)
+    if t.size == 0:
+        return []
+    kw = {'gap_multiplier': gap_multiplier, 'max_gap': max_gap}
+    months = np.unique(t.astype('datetime64[us]').astype(_MONTH))
+    out = []
+    for m in months:
+        lo = int(m.astype('datetime64[us]').astype('int64'))
+        hi = int((m + np.timedelta64(1, 'M')).astype('datetime64[us]').astype('int64'))
+        i0 = int(np.searchsorted(t, lo, side='left'))
+        # one reading past the month too: it closes the month's last interval, and a reading
+        # straddling the month's end is judged
+        i1 = min(int(np.searchsorted(t, hi, side='left')) + 1, t.size)
+        ct, cv = _build_input(t[i0:i1].astype('datetime64[us]'), v[i0:i1], statistic, freq_us, slot=slot,
+                              round_to=None, **kw)  # fmt: skip
+        row = _measure(ct, cv, statistic, freq_us, lo, hi, min_coverage=min_coverage, round_to=None, **kw)
+        row['duplicates'] = int(np.searchsorted(dups, hi) - np.searchsorted(dups, lo))
+        row['month'] = str(m)
+        out.append(row)
+    return out
+
+
+def propose_start(monthly: list, *, threshold: float = 0.9, floor: float = 0.5):
+    """The start (first day of a month, as ``datetime64[D]``) of the trailing run of months
+    whose ``stored_frac`` reaches ``threshold``, or None if the latest judged month does not.
+
+    Months with nothing expected (outages) are neutral. One month at or above ``floor`` but
+    below ``threshold`` is tolerated inside the run (a comms patch); a second one in a row, or
+    any month below ``floor``, ends it. A human confirms every start, so the month resolution
+    and the tolerance cost a review line, not data.
+    """
+    start = None
+    weak = False  # a tolerated weak month sits between `start` and the months still to be read
+    for row in reversed(monthly):
+        frac = row['stored_frac']
+        if frac is None:
+            continue  # nothing expected (an outage): neutral
+        if frac >= threshold:
+            start, weak = row['month'], False
+            continue
+        if start is not None and frac >= floor and not weak:
+            weak = True  # tolerated once; the start moves past it only if an earlier strong month follows
+            continue
+        break
+    return None if start is None else np.datetime64(start, 'D')
+
+
+def current_interval(times, *, days: int = 30):
+    """The modal gap between readings over the last ``days`` before the last reading, in
+    seconds (None with fewer than 2 readings there)."""
+    t, _v = _prep(times, np.zeros(len(np.asarray(times))), None)
+    if t.size == 0:
+        return None
+    t = t[t >= t[-1] - days * 86_400_000_000]
+    modal = _modal_diff(t)
+    return None if modal is None else modal / 1e6
+
+
+def fit_report(times, values, *, statistic, freq, slot=None, gap_multiplier=3.0, max_gap=None, min_coverage=0.75,
+               round_to=None, window_start=None) -> dict:  # fmt: skip
+    """The fit measure over one fetch window, with the series fed as ``subhourly_series`` feeds it
+    (same keys as a ``monthly_fit`` row, without ``month``). With fewer than 2 readings every
+    measure is None: too little to judge, which is not the same as a misfit. For an update run,
+    a ``straddled`` count above zero or a fall in ``stored_frac`` is the signal that a station's
+    logging changed."""
+    _check_statistic(statistic)
+    freq_us = _freq_us(freq)
+    t, v, dups = _prepared(times, values, statistic, round_to)
+    n_dup = int(dups.size)
+    if np.isfinite(v).sum() < 2:  # noqa: PLR2004
+        return {'n': int(np.isfinite(v).sum()), 'modal_interval_s': None, 'on_grid_frac': None, 'expected': None,
+                'stored': None, 'straddled': None, 'duplicates': n_dup, 'stored_frac': None}  # fmt: skip
+    kw = {'gap_multiplier': gap_multiplier, 'max_gap': max_gap}
+    ct, cv = _build_input(t.astype('datetime64[us]'), v, statistic, freq_us, slot=slot, round_to=None,
+                          start=window_start, **kw)  # fmt: skip
+    lo = int(t[0])
+    if window_start is not None:  # the window covers from its start, so the measure does too
+        lo = min(lo, int(np.datetime64(window_start, 'us').astype('int64')))
+    row = _measure(ct, cv, statistic, freq_us, lo, int(t[-1]) + 1, min_coverage=min_coverage, round_to=None, **kw)
+    row['duplicates'] = n_dup
+    return row
+
+
+def subhourly_series(times, values, *, statistic, freq, start, slot=None, round_to=None, window_start=None):
+    """A station's subhourly series: readings from its configured ``start`` (inclusive), through
+    the resampler. ``start`` comes from config (the assessment proposes it, a human confirms
+    it); the first-stamp rule keeps the boundary safe for a sum.
+
+    ``slot`` is the station's logging interval from the same config. For a sum, each left-out slot
+    is then marked, so the reading after it is judged as its own slot, except where the reading
+    straddles in the unmarked series or sits off the slot grid: no marker may vouch for a reading
+    coarser than ``slot`` (it would be stored whole in one interval), so those are judged by their
+    own spacing and refused. ``window_start`` is the fetch window's start for an update run (never
+    earlier than the true one): slots are marked from there, so the first reading after a dry spell
+    or an outage inside the window is kept."""
+    _check_statistic(statistic)
+    t = np.asarray(times).astype('datetime64[us]')
+    v = np.asarray(values, dtype='float64')
+    keep = t >= np.datetime64(start, 'us')
+    t, v = t[keep], v[keep]
+    if window_start is not None:
+        window_start = max(np.datetime64(window_start, 'us'), np.datetime64(start, 'us'))
+    t, v = _build_input(t, v, statistic, _freq_us(freq), slot=slot, round_to=round_to, gap_multiplier=3.0,
+                        max_gap=None, start=window_start)  # fmt: skip
+    return resample(t, v, statistic=statistic, freq=freq, round_to=round_to)

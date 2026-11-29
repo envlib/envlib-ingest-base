@@ -1,7 +1,7 @@
 [project]
 name = "envlib-ingest-base"
 authors = [{ name = "mullenkamp", email = "mullenkamp1@gmail.com" }]
-description = "Shared toolkit for envlib data-ingest repos: source-agnostic time-series resampling and ts_ortho (station) dataset build + idempotent commons update."
+description = "Shared toolkit for envlib data-ingest repos: source-agnostic time-series resampling, ts_ortho (station) dataset build + idempotent commons update, and a Hilltop source adapter."
 readme = "README.md"
 license = "Apache-2.0"
 dynamic = ["version"]
@@ -13,15 +13,40 @@ dependencies = [
   # Released PyPI stack only - ingest repos are arm's-length consumers.
   # Deliberately pandas-free: the API is numpy tuples/dicts (pandas objects still
   # work as *inputs* by duck-typing).
-  "envlib>=0.1.3",
+  # >=0.1.4 is a HARD floor, not hygiene: tsortho calls envlib.canonical_station_point,
+  # which does not exist before 0.1.4 — an older envlib makes EVERY ts_ortho build and
+  # merge die with AttributeError in _points_ids_names.
+  # >=0.1.6 is a HARD floor: tsforecast calls envlib.validate_dataset, the public catalogue-free
+  # validation entry point, which does not exist before it. Raised in the SAME commit as the code
+  # that needs it -- 0.1.5 satisfies the old ">=0.1.5" floor, so an in-place upgrade would keep it
+  # and the failure would surface as an AttributeError far from its cause.
+  # >=0.1.8 (with cfdb/ebooklet >=0.11): publish() and open_edataset take group_bytes, which
+  # build_and_publish/build_and_push now pass; num_groups is gone.
+  "envlib>=0.1.8",
   # >=0.9.4 is a HARD floor: older cfdb fabricates values when its packed encoder meets
   # NaN/out-of-range data (cfdb changelog 0.9.4); tsortho also enforces this at runtime.
-  "cfdb>=0.9.4",
-  "ebooklet>=0.10.3",
+  # >=0.10.0: cfdb 0.10 writes byte-shuffled compression (zstd_shuffle) by default, which an older
+  # cfdb cannot open. The toolkit also READS existing datasets (update/merge paths pull the remote),
+  # so it must be able to open whatever another producer on 0.10 published. Existing datasets keep
+  # their recorded compression when updated; only newly built ones are shuffled.
+  "cfdb>=0.11.0",
+  # >=0.11.1: the commit prunes the remote index it uploads, and an open refused by the uuid check
+  # closes its local file. (0.6.0 shipped with >=0.11.0; this takes effect at the next release.)
+  "ebooklet>=0.12.0",
   "numpy",
   "shapely>=2.0",
   "sentry-sdk",
+  "booklet>=0.12.10",
+  # the default ts_ortho time chunk is picked from rechunkit's highly composite list
+  # (tsortho._default_time_chunk), so later rechunks have small common multiples
+  "rechunkit>=0.6.0",
 ]
+
+[project.optional-dependencies]
+# The Hilltop source adapter (envlib_ingest_base.hilltop, .hilltop_assess). >=2.4.1 is a HARD floor:
+# the adapter reads SiteList values raw (convert=False) and needs get_data(raise_errors=True), and
+# 2.4.0 deletes non-ASCII text (macrons) from every value. hilltop-py brings pandas.
+hilltop = ["hilltop-py>=2.4.1"]
 
 [dependency-groups]
 dev = [
@@ -29,6 +54,7 @@ dev = [
   "ruff",
   "black",
   "pandas",  # dev-only: fixtures pin the pandas-input duck-typing promise
+  "hilltop-py>=2.4.1",  # the hilltop module's tests
   "tomli; python_version < '3.11'",
 ]
 
@@ -88,3 +114,7 @@ ban-relative-imports = "all"
 [tool.ruff.lint.per-file-ignores]
 # Tests can use magic values, assertions, and relative imports
 "envlib_ingest_base/tests/**/*" = ["PLR2004", "S101", "TID252"]
+# deliberate non-ASCII station text (macrons, en dashes) is what these tests check is stored exactly
+"envlib_ingest_base/tests/test_station_texts.py" = ["PLR2004", "S101", "TID252", "RUF001"]
+# the fake Hilltop server parses the repo's own recorded fixtures
+"envlib_ingest_base/tests/test_hilltop.py" = ["PLR2004", "S101", "TID252", "S314"]

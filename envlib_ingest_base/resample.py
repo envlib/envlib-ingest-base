@@ -1,6 +1,6 @@
 """Source-agnostic resampling of irregular / gappy station telemetry to a fixed cadence.
 
-Two aggregation kinds, matching the two physical measurement types:
+Three statistics, matching the physical measurement types:
 
 - ``'mean'`` (instantaneous signals: river stage, flow) -> an **exact trapezoidal
   time-weighted mean**. The signal is treated as piecewise-linear between consecutive
@@ -15,7 +15,26 @@ Two aggregation kinds, matching the two physical measurement types:
   genuinely-reported ``0.0`` is kept. **Values must be per-slot totals** (each reading is
   the accumulation over its own reporting slot) — NOT since-last-report accumulations from
   a totalizing gauge; such feeds must be differenced upstream. Resampling accumulations to
-  a cadence FINER than the native reporting interval is not meaningful.
+  a cadence FINER than the native reporting interval is not meaningful, and the sum refuses
+  to do it: a reading whose accumulation slot (the span it is credited with, below) has an
+  output boundary strictly inside it holds rain that belongs partly to two or more output
+  intervals, so **every interval its slot touches is absent** (the *straddle* rule). A 10-min
+  gauge resampled to 5 min, or daily manual reads resampled to 1 h, therefore store nothing
+  in the intervals they would misplace. Unrounded jitter straddles the same way, so a jittery feed
+  must declare ``round_to``. The rule is unconditional: ``min_coverage=0`` does not lift it.
+  **Its limit is the slot estimate.** A reading's slot is guessed from the local median spacing
+  (15 segments), so the rule cannot see a coarse run too short to move the median: up to 7
+  coarser readings inside a finer era, or a few at a series edge, are credited one fine slot and
+  stored whole. Where losses push the median up, a reading after a lost slot is credited it, and
+  an interval holding fewer slots than its coverage says is published. A source that knows its
+  slot marks its left-out slots (``mark_missing_slots``), which fixes the second case; nothing in
+  the stamps can fix the first, so a subhourly product watches each station's logging
+  (``intervals.fit_report``).
+
+- ``'point'`` (instantaneous samples published as-is) -> an **identity pass-through**: a
+  reading exactly on the ``freq`` grid is kept with its value untouched, an off-grid reading
+  is absent, and two readings on one stamp raise. No interval is estimated, so the
+  missing-data rules below do not apply to it.
 
 Missing data is handled by a two-rule pipeline — the two rules are anchored to two
 different clocks and are NOT derivable from each other:
@@ -38,10 +57,15 @@ different clocks and are NOT derivable from each other:
    practice) the interval is absent rather than summarized from too little data. For the
    mean, coverage is the non-hole time fraction; for the sum, each reading covers its
    accumulation slot (the span back to the previous reading, capped at **one local native
-   interval** — a reading after skipped slots covers only its own slot, so losses are never
-   credited as measured), and an under-covered interval is absent rather than published as
-   a silent undercount. A single-reading series has an unknowable slot and contributes no
-   coverage (kept only when ``min_coverage=0``). Missingness in telemetry is not random —
+   interval** — a reading after skipped slots covers only its own slot, so a skipped slot is
+   not credited as measured while the local median still reads the true slot), and an
+   under-covered interval is absent rather than published as a silent undercount. The
+   interval holding a series' **first** stamp (a reading or a marker) is never output:
+   the data before it is unknown, and when the series is one fetch window the interval
+   is cut by the window's start, so publishing it would overwrite a complete stored total
+   with a partial one. Overlapping fetch windows cover each other's first interval. (A
+   single-reading series is the same case: it contributes no coverage, kept only when
+   ``min_coverage=0``.) Missingness in telemetry is not random —
    outages correlate with extreme events — so the default is deliberately conservative. Set
    ``min_coverage=0`` to disable. The threshold comparison is float-based; prefer
    binary-friendly fractions (0.75, 0.5) for exact behavior at the boundary.
@@ -61,7 +85,11 @@ Input/output contract:
   arrays of any unit, python ``datetime`` objects, or pandas DatetimeIndex/Series (tz-aware
   input is converted to UTC-naive). ``None``/``NaT`` entries are dropped. Timezone handling
   is otherwise the caller's job (pass UTC).
-- ``values``: numeric array-like; ``None``/``NaN`` entries are dropped, non-numeric raises.
+- ``values``: numeric array-like; ``None``/``NaN`` entries are dropped, non-numeric raises. The
+  one exception is ``'sum'``, where a NaN is a **missing-slot marker** (0.9.0): it counts in the
+  spacing, so the reading after it covers only its own slot, but it adds no value or coverage and
+  makes no interval. A source that knows its slot inserts them with ``mark_missing_slots``;
+  without them the sum judges a reading's slot by the local median spacing.
 - Returns are plain ``(times, values)`` tuples: ascending ``datetime64[us]`` interval-start
   labels (envlib convention) + ``float64`` values. **Empty means ``times.size == 0``** —
   never test the pair itself with ``len()``/truthiness; unpack immediately
@@ -139,12 +167,15 @@ def _empty() -> tuple[np.ndarray, np.ndarray]:
     return np.empty(0, dtype='datetime64[us]'), np.empty(0, dtype='float64')
 
 
-def _prep(times, values, round_to=None) -> tuple[np.ndarray, np.ndarray]:
+def _prep(times, values, round_to=None, *, collapse=True, keep_nan=False) -> tuple[np.ndarray, np.ndarray]:
     """Drop NaT/NaN/±inf, round to the declared precision, sort, and collapse duplicate timestamps
-    (by mean — rounding runs first, so jittery duplicates collide and merge). Returns int64-us t, float v."""
+    (by mean — rounding runs first, so jittery duplicates collide and merge). Returns int64-us t, float v.
+    ``collapse=False`` leaves duplicates in place (sorted, stable) for the caller to judge.
+    ``keep_nan=True`` keeps NaN values as missing-slot markers (the sum's): a stamp with both a
+    marker and a reading keeps the reading, and a stamp holding only markers stays a marker."""
     dt = _to_dt64us(times)
     v = np.asarray(values, dtype='float64')
-    ok = ~np.isnat(dt) & np.isfinite(v)
+    ok = ~np.isnat(dt) & (~np.isinf(v) if keep_nan else np.isfinite(v))
     t = dt[ok].astype('int64')
     v = v[ok]
     if t.size == 0:
@@ -154,9 +185,13 @@ def _prep(times, values, round_to=None) -> tuple[np.ndarray, np.ndarray]:
         t = ((t + r // 2) // r) * r  # round half up; floor-division-correct pre-1970 too
     order = np.argsort(t, kind='stable')
     t, v = t[order], v[order]
-    if t.size > 1 and np.any(np.diff(t) == 0):
+    if collapse and t.size > 1 and np.any(np.diff(t) == 0):
         ut, inv = np.unique(t, return_inverse=True)
-        v = np.bincount(inv, weights=v) / np.bincount(inv)
+        real = np.isfinite(v)
+        n_real = np.bincount(inv, weights=real.astype('float64'))
+        total = np.bincount(inv, weights=np.where(real, v, 0.0))
+        with np.errstate(invalid='ignore', divide='ignore'):
+            v = np.where(n_real > 0, total / n_real, np.nan)  # a marker never averages into a reading
         t = ut
     return t, v
 
@@ -185,6 +220,21 @@ def _local_medians(diffs: np.ndarray) -> np.ndarray:
         med[i] = np.median(diffs[: i + pad + 1])
         med[n - 1 - i] = np.median(diffs[n - 1 - i - pad :])
     return med
+
+
+def _local_minimums(diffs: np.ndarray) -> np.ndarray:
+    """Per-segment local MINIMUM spacing, over the median's centered, edge-shrinking window. Used
+    to tell a coarse era (no two readings one slot apart) from a gauge that only leaves slots out."""
+    if diffs.size < _GAP_WINDOW:
+        return np.full(diffs.shape, float(diffs.min())) if diffs.size else diffs.astype('float64')
+    pad = _GAP_WINDOW // 2
+    out = np.empty(diffs.shape, dtype='float64')
+    out[pad : pad + diffs.size - 2 * pad] = np.lib.stride_tricks.sliding_window_view(diffs, _GAP_WINDOW).min(axis=1)
+    n = diffs.size
+    for i in range(pad):
+        out[i] = diffs[: i + pad + 1].min()
+        out[n - 1 - i] = diffs[n - 1 - i - pad :].min()
+    return out
 
 
 def _gap_thresholds(diffs: np.ndarray, max_gap, gap_multiplier: float) -> tuple[np.ndarray, np.ndarray]:
@@ -264,13 +314,18 @@ def _resample_sum(
 
     Coverage: each reading covers its accumulation slot — the span back to the previous
     reading, capped at ONE local native interval (values are per-slot totals: a reading
-    after skipped slots covers only its own slot, so losses are never credited as measured;
+    after skipped slots covers only its own slot while the local median reads the true slot;
     see the module docstring). An interval covered below ``min_coverage`` is absent rather
     than published as a silent undercount (an hour holding 8 of its 12 five-minute slots is
-    not an hourly total). A single-reading series has an unknowable slot and contributes no
-    coverage (kept only when ``min_coverage=0``). An interval with no reading at all is
-    absent — never a fabricated ``0`` — while a reported ``0.0`` counts as full coverage
-    of its slot and is kept.
+    not an hourly total). The interval holding the first stamp is never output, whatever
+    ``min_coverage`` is (its start is unknowable; a fetch window's first interval is cut by
+    the window) — a single-reading series is the same case. An
+    interval with no reading at all is absent — never a fabricated ``0`` — while a reported
+    ``0.0`` counts as full coverage of its slot and is kept.
+
+    Straddle: a reading whose slot ``(t - span, t]`` has an interval boundary strictly inside
+    it holds rain belonging to more than one interval, so every interval the slot touches is
+    absent, whatever its coverage and whatever ``min_coverage`` is (module docstring).
 
     Duplicate timestamps collapse **by mean** before summing (the web-service-retry
     failure mode: the same reading served twice must not double-count); with ``round_to``,
@@ -278,15 +333,35 @@ def _resample_sum(
     Bins are epoch-anchored (see the module docstring).
     """
     freq_us = _freq_us(freq)
-    t, v = _prep(times, values, round_to)
-    if t.size == 0:
+    t, v = _prep(times, values, round_to, keep_nan=True)
+    if not np.isfinite(v).any():
         return _empty()
-    lab = ((t - 1) // freq_us) * freq_us  # right-closed, left-labeled
+    ul, sums, cov, tainted = _sum_parts(t, v, freq_us, max_gap, gap_multiplier)
+    keep = (cov >= min_coverage * freq_us) & (ul != _first_label(t, freq_us))
+    if tainted.size:
+        keep &= ~np.isin(ul, tainted)
+    return ul[keep].astype('datetime64[us]'), sums[keep]
 
+
+def _first_label(t, freq_us: int) -> int:
+    """The interval holding a series' first stamp (a reading or a marker), which is never output:
+    the data before that stamp is unknown, and when the series is one fetch window the interval is
+    cut by the window's start. Unconditional — ``min_coverage=0`` does not lift it."""
+    return int(((t[0] - 1) // freq_us) * freq_us)
+
+
+def _sum_parts(t, v, freq_us: int, max_gap, gap_multiplier: float):
+    """The sum engine before the keep decision, on prepared (sorted, unique) int64-us stamps:
+    interval labels, their sums, their coverage in us, and the straddled labels. Shared with
+    ``intervals``, so the assessment measures exactly what a build stores.
+
+    A NaN value is a missing-slot marker: it counts in the spacing (so the next reading's slot
+    starts at it) but adds no value, no coverage and no straddle, and makes no interval itself."""
+    lab = ((t - 1) // freq_us) * freq_us  # right-closed, left-labeled
+    real = np.isfinite(v)
+
+    tainted = np.empty(0, dtype='int64')
     if t.size == 1:
-        # a lone reading's slot is unknowable: it contributes NO coverage (kept only when
-        # min_coverage == 0) — assuming a full interval would fabricate completeness while
-        # a two-reading series gets honestly judged
         spans = np.array([0.0])
     else:
         diffs = np.diff(t)
@@ -295,16 +370,151 @@ def _resample_sum(
         # each reading covers AT MOST one local native slot: crediting the full gap back
         # would count skipped slots as measured (an hour missing every third rain slot
         # would publish as complete). min(d, med) also caps post-hole readings for free.
-        spans = np.concatenate([[float(med[0])], np.minimum(d, med)])
+        s = np.minimum(d, med)
+        # the FIRST reading's slot is unknowable, and in a fetch window its interval is cut
+        # by the window start: it credits nothing (and its interval is zeroed below)
+        spans = np.concatenate([[0.0], s])
+        r = real[1:]
+        tainted = _straddled_labels(t[1:][r], lab[1:][r], s[r], freq_us)
 
-    ul, inv = np.unique(lab, return_inverse=True)
-    sums = np.bincount(inv, weights=v)
-    cov = np.minimum(np.bincount(inv, weights=spans), float(freq_us))
-    keep = cov >= min_coverage * freq_us
-    return ul[keep].astype('datetime64[us]'), sums[keep]
+    ul, inv = np.unique(lab[real], return_inverse=True)
+    sums = np.bincount(inv, weights=v[real])
+    cov = np.minimum(np.bincount(inv, weights=spans[real]), float(freq_us))
+    return ul, sums, cov, tainted
 
 
-_STATISTICS = {'mean': _resample_mean, 'sum': _resample_sum}
+def _straddling_stamps(t, v, freq_us: int, max_gap, gap_multiplier: float) -> np.ndarray:
+    """The stamps of the readings whose credited slot straddles an interval boundary, on prepared
+    stamps (markers included). Used to keep a marker from vouching for such a reading."""
+    if t.size < 2:  # noqa: PLR2004 - a slot needs a previous stamp
+        return np.empty(0, dtype='int64')
+    diffs = np.diff(t)
+    med, _thr = _gap_thresholds(diffs, max_gap, gap_multiplier)
+    s = np.minimum(diffs.astype('float64'), med)
+    lab = ((t[1:] - 1) // freq_us) * freq_us
+    hit = (lab.astype('float64') > t[1:].astype('float64') - s) & np.isfinite(v[1:])
+    return t[1:][hit]
+
+
+def _straddled_labels(t, lab, span, freq_us: int) -> np.ndarray:
+    """Labels of every interval touched by a reading whose slot ``(t - span, t]`` has an
+    interval boundary strictly inside it (the straddle rule, module docstring).
+
+    ``t``/``lab``: int64 us stamps and their right-closed labels; ``span``: each reading's
+    credited slot length in us (float — a local median can be fractional). A reading's slot
+    starts at ``t - span``; a boundary lies strictly inside it exactly when its own label is
+    later than that start.
+    """
+    start = t.astype('float64') - span
+    hit = lab.astype('float64') > start
+    if not hit.any():
+        return np.empty(0, dtype='int64')
+    first = np.floor(start[hit] / freq_us).astype('int64') * freq_us  # interval holding the slot start
+    last = lab[hit]
+    n = (last - first) // freq_us + 1
+    offsets = np.arange(int(n.sum()), dtype='int64') - np.repeat(np.cumsum(n) - n, n)
+    return np.unique(np.repeat(first, n) + offsets * freq_us)
+
+
+def _resample_point(
+    times,
+    values,
+    *,
+    freq='1h',
+    max_gap=None,  # noqa: ARG001 - accepted for API symmetry; a point has no gaps to bridge
+    gap_multiplier=3.0,  # noqa: ARG001 - as above
+    min_coverage=0.75,  # noqa: ARG001 - as above; no interval is estimated
+    round_to=None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Identity pass-through of instantaneous samples at their native cadence.
+
+    No estimation of any kind: after rounding to ``round_to``, a reading is kept only if it
+    lies exactly on the epoch-anchored ``freq`` grid, with its value untouched; off-grid
+    readings are absent (a point dataset never interpolates to an instant it did not
+    observe). Two readings on one stamp raise rather than merge — averaging them would
+    publish a value nobody measured, so the producer must dedupe upstream. A producer that
+    wants jittered stamps snapped onto the grid declares ``round_to=freq``. ``max_gap``,
+    ``gap_multiplier`` and ``min_coverage`` are accepted for API symmetry and unused (there
+    are no intervals to cover).
+    """
+    freq_us = _freq_us(freq)
+    t, v = _prep(times, values, round_to, collapse=False)
+    if t.size == 0:
+        return _empty()
+    dup = np.flatnonzero(np.diff(t) == 0)
+    if dup.size:
+        first = t[dup[0]].astype('datetime64[us]')
+        msg = (
+            f"statistic='point': {dup.size} duplicate timestamp(s) after round_to (first at {first}); "
+            'a point dataset never merges readings — dedupe upstream'
+        )
+        raise ValueError(msg)
+    on_grid = (t % freq_us) == 0  # np.remainder takes the divisor's sign, so pre-1970 stamps work too
+    return t[on_grid].astype('datetime64[us]'), v[on_grid]
+
+
+def mark_missing_slots(
+    times, values, slot, *, start=None, round_to=None, protect=None
+) -> tuple[np.ndarray, np.ndarray]:
+    """Insert a NaN reading at the end of every ``slot`` (epoch-anchored, right-closed) that holds
+    no reading, for a per-slot-total source that KNOWS its slot. A slot holding any reading is
+    present, so a total stamped 10:59 for the hour ending 11:00 leaves that hour unmarked.
+
+    For ``resample(statistic='sum')`` a NaN is a missing-slot marker: the reading after it covers
+    only its own slot, which the resampler cannot tell from a coarser slot by the stamps alone (an
+    hourly gauge that left out an hour looks 2-hourly there). **A marker is the source vouching for
+    its slot: it switches the straddle rule off for the reading after it**, so a reading whose true
+    slot is longer than ``slot`` would be stored whole in one interval. Three guards:
+
+    - ``round_to`` (the same value passed to ``resample``): slots are judged on rounded stamps, and
+      no marker is placed immediately before a reading that is off the ``slot`` grid after rounding
+      (a late or drifting stamp), so the resampler judges that reading by its own spacing.
+    - ``protect``: stamps (as rounded by ``round_to``) of readings no marker may vouch for
+      (``intervals.subhourly_series`` passes the readings that straddle in the unmarked series,
+      i.e. readings coarser than ``slot``).
+    - ``start``: the earliest instant the series is known to cover (a fetch window's start,
+      estimated so it is never earlier than the true one). Slots are marked from the first slot
+      boundary at or after it, so the first reading after a long dry spell or an outage inside the
+      window has a marker before it and its interval is kept. Without ``start``, marking begins at
+      the first reading.
+
+    Without markers the sum judges each reading's slot by the local median spacing; see the module
+    docstring for what that can and cannot see. Returns ``(times, values)`` in ``datetime64[us]`` /
+    ``float64``, sorted; readings keep their own stamps.
+    """
+    slot_us = _freq_us(slot)
+    t = _to_dt64us(times).astype('int64')
+    v = np.asarray(values, dtype='float64')
+    if t.size == 0:
+        return t.astype('datetime64[us]'), v
+    r = t
+    if round_to is not None:
+        rr = _freq_us(round_to)
+        r = ((t + rr // 2) // rr) * rr
+    order = np.argsort(r, kind='stable')
+    t, v, r = t[order], v[order], r[order]
+    lo = int(r[0]) if start is None else min(int(_to_dt64us([start]).astype('int64')[0]), int(r[0]))
+    hi = int(r[-1])
+    grid = np.arange(-(-lo // slot_us) * slot_us, (hi // slot_us) * slot_us + 1, slot_us, dtype='int64')
+    present = ((r - 1) // slot_us) * slot_us + slot_us  # the end of the slot each reading closes
+    missing = grid[~np.isin(grid, present)]
+    if missing.size:
+        # readings no marker may vouch for: off the slot grid after rounding, or protected
+        guarded = r % slot_us != 0
+        if protect is not None:
+            guarded |= np.isin(r, _to_dt64us(protect).astype('int64'))
+        nxt = np.searchsorted(r, missing, side='right')  # the first reading after each marker
+        # every marker back to the reading before: a single surviving marker would still vouch
+        # (round hilltop-code-2: a 15-min total kept the marker 10 min before it)
+        drop = (nxt < r.size) & guarded[np.minimum(nxt, r.size - 1)]
+        missing = missing[~drop]
+    tt = np.concatenate([t, missing])
+    vv = np.concatenate([v, np.full(missing.size, np.nan)])
+    o = np.argsort(tt, kind='stable')
+    return tt[o].astype('datetime64[us]'), vv[o]
+
+
+_STATISTICS = {'mean': _resample_mean, 'sum': _resample_sum, 'point': _resample_point}
 
 
 def resample(
@@ -319,11 +529,14 @@ def resample(
     - ``'mean'`` — instantaneous signals (river stage, flow): the exact trapezoidal
       time-weighted mean of the piecewise-linear signal.
     - ``'sum'`` — accumulations (rainfall): the right-closed per-slot-total sum.
+    - ``'point'`` — instantaneous samples published at their native cadence: on-grid
+      readings pass through untouched, off-grid readings are absent, duplicates raise.
 
     Future statistics of the instantaneous signal (median/min/max share its whole segment
     machinery, differing only in the final reduction) will slot in here without an API
-    change. The two-rule missing-data pipeline (module docstring) applies to every
-    statistic. Returns the standard ``(times, values)`` tuple.
+    change. The two-rule missing-data pipeline (module docstring) applies to ``'mean'``
+    and ``'sum'``; ``'point'`` estimates nothing, so it has none. Returns the standard
+    ``(times, values)`` tuple.
     """
     try:
         fn = _STATISTICS[statistic]

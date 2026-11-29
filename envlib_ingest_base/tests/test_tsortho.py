@@ -7,7 +7,9 @@ cross-checks, and legacy-[us]-axis compatibility.
 
 import hashlib
 import logging
+import tracemalloc
 
+import booklet
 import cfdb as cfdb_module
 import envlib
 import numpy as np
@@ -660,6 +662,7 @@ def test_merge_heals_on_empty_window(tmp_path):
         'qc_rejected': 0,
         'anc_qc_rejected': 0,
         'dropped_before_axis': 0,
+        'new_rows_for_existing_refs': 0,
     }
     with open_dataset(str(p)) as ds:
         assert ds['station_id'].attrs['cf_role'] == 'timeseries_id'
@@ -981,3 +984,279 @@ def test_ancillary_repeat_merge_is_value_stable_not_byte_stable(tmp_path):
     np.testing.assert_array_equal(np.nan_to_num(v1, nan=-1), np.nan_to_num(v2, nan=-1))
     np.testing.assert_array_equal(np.nan_to_num(c1, nan=-1), np.nan_to_num(c2, nan=-1))
     assert h1 != h2  # documents the append-growth; flip this if cfdb ever becomes write-eliding
+
+
+# --- chunked writes: build_local must never materialise a whole plane --------------------------
+# These lock in the 2026-08-06 refactor (dual-blind reviewed, round `chunked-1`). Before it,
+# build_local allocated np.full((n_stations, n_times)) per plane and assigned it in one statement,
+# which is what a chunked array database exists to avoid: memory scaled with the DIMENSIONS rather
+# than with how much data there actually was. Measured on the real ECan streamflow build: 4.5 GB
+# peak for a 51 MB, 20%-dense file.
+
+
+def test_build_local_peak_allocation_is_bounded_by_one_row(tmp_path):
+    """The PROPERTY, not the implementation: peak allocation must track a ROW, not a PLANE.
+
+    Fails hard on the pre-refactor code — the dense plane alone is 240 MB here against ~4 MB of
+    real data. `tracemalloc` is used rather than RSS because it captures numpy allocations
+    deterministically and does not vary with the machine or the allocator's high-water mark.
+    """
+    n_stations, n_steps = 200, 150_000
+    plane_bytes = n_stations * n_steps * 8          # 240 MB
+    row_bytes = n_steps * 8                         # 1.2 MB
+
+    rng = np.random.default_rng(0)
+    stns = stations_dict({f'S{i:03d}': (171.0 + i * 0.01, -43.0 - i * 0.01, f's{i}') for i in range(n_stations)})
+    series = {}
+    for i, ref in enumerate(stns):
+        if i % 5 == 0:
+            continue                                # no data: still gets an all-NaN row
+        idx = np.sort(rng.choice(n_steps, size=400, replace=False))
+        series[ref] = (BASE + HOUR * idx, np.abs(rng.normal(10, 3, idx.size)))
+
+    p = tmp_path / 'bounded.cfdb'
+    tracemalloc.start()
+    build_local(p, make_meta(), stns, series, **ENC)
+    _cur, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+
+    # generous: 20 rows of headroom for cfdb's per-call chunk buffer and encode copies, but still
+    # an order of magnitude below a single plane. Pre-refactor this measured >6x the plane.
+    assert peak < 20 * row_bytes, (
+        f'peak {peak / 1e6:.1f} MB exceeds 20 rows ({20 * row_bytes / 1e6:.1f} MB); '
+        f'a whole plane would be {plane_bytes / 1e6:.1f} MB — the build is materialising again'
+    )
+
+
+def test_rows_align_to_stations_not_to_series(tmp_path):
+    """Stations WITHOUT data must not shift the rows of the stations after them.
+
+    The point coord and the station_id/ref/name vars are built in `stations` order, so row i must
+    be the i-th entry of `stations`. Driving the row loop from `series` instead maps the i-th
+    station-that-has-data to point i and silently mislabels every station after the first
+    data-less one — producing a file that validates cleanly and is wrong.
+
+    A fixture where stations == series cannot catch this, which is exactly why this one has gaps
+    at the START, MIDDLE and END of the station order.
+    """
+    order = ['A', 'B', 'C', 'D', 'E']
+    stns = stations_dict({r: (171.0 + i, -43.0 - i, f'name-{r}') for i, r in enumerate(order)})
+    # A (first), C (middle) and E (last) have no data
+    series = _series({'B': [1.0, 2.0, 3.0, 4.0], 'D': [10.0, 20.0, 30.0, 40.0]})
+
+    p = tmp_path / 'align.cfdb'
+    build_local(p, make_meta(), stns, series, **ENC)
+
+    with open_dataset(str(p)) as ds:
+        refs = [str(x) for x in np.asarray(ds['station_ref'].data)]
+        names = [str(x) for x in np.asarray(ds['station_name'].data)]
+        vals = np.asarray(ds['streamflow'][:])
+
+    assert refs == order, f'station_ref order changed: {refs}'
+    assert names == [f'name-{r}' for r in order]
+    # the data must sit on B (row 1) and D (row 3) — NOT rows 0 and 1
+    assert np.isnan(vals[0]).all(), 'row 0 (A, no data) should be all-NaN'
+    assert np.isnan(vals[2]).all(), 'row 2 (C, no data) should be all-NaN'
+    assert np.isnan(vals[4]).all(), 'row 4 (E, no data) should be all-NaN'
+    np.testing.assert_allclose(vals[1, :4], [1.0, 2.0, 3.0, 4.0])
+    np.testing.assert_allclose(vals[3, :4], [10.0, 20.0, 30.0, 40.0])
+
+
+def test_each_chunk_written_exactly_once(tmp_path):
+    """Revisiting a chunk is invisible in the output but costs real money.
+
+    A rewritten chunk means a full decompress+recompress, orphans the previous block (the store is
+    log-structured, so the file GROWS until pruned), and can force a synchronous buffer flush. The
+    resulting file is still correct — so only a write counter catches a regression here.
+    """
+    n_steps = 60_000                                  # spans 24 chunks at the 2520 hourly default
+    stns = stations_dict(STNS_AB)
+    rng = np.random.default_rng(1)
+    series = {r: (BASE + HOUR * np.sort(rng.choice(n_steps, 300, replace=False)),
+                  np.abs(rng.normal(5, 1, 300)))
+              for r in stns}
+
+    p = tmp_path / 'once.cfdb'
+    writes = {'n': 0}
+    # cfdb writes chunks through booklet's VariableLengthValue.set (there is no `Booklet` class)
+    real_set = booklet.VariableLengthValue.set
+
+    def counting_set(self, key, value, *a, **kw):
+        writes['n'] += 1
+        return real_set(self, key, value, *a, **kw)
+
+    booklet.VariableLengthValue.set = counting_set
+    try:
+        build_local(p, make_meta(), stns, series, **ENC)
+    finally:
+        booklet.VariableLengthValue.set = real_set
+
+    with booklet.open(str(p)) as f:
+        n_keys = len(list(f.keys()))
+    # every stored key written once; a small allowance for metadata keys rewritten at close
+    assert writes['n'] <= n_keys + 5, (
+        f'{writes["n"]} writes for {n_keys} stored keys — chunks are being revisited'
+    )
+
+
+def test_merge_peak_does_not_scale_with_a_backdated_station(tmp_path):
+    """One stale timestamp must not widen the read for EVERY station.
+
+    `merge_dataset` used to read `dv[:, w_lo:w_hi+1]` across the full point dimension, with the
+    bounds taken from the GLOBAL min/max incoming timestamp — so a single station carrying one
+    backdated value stretched the block across all of them. Measured before the per-station
+    rewrite: a routine 48-step merge went from 6 MB to 552 MB on a 150 x 60,000 dataset, and at
+    production scale that is gigabytes inside an hourly cron.
+
+    Per-station, only the offending station reads a wide row, so the peak is unchanged.
+    """
+    # enough stations that a whole-point-dim block is an order of magnitude above one row —
+    # otherwise the assertion cannot discriminate between the two implementations
+    n_stations, n_steps = 200, 20_000
+    stns = stations_dict({f'S{i:03d}': (171.0 + i * 0.01, -43.0 - i * 0.01, f's{i}') for i in range(n_stations)})
+    rng = np.random.default_rng(0)
+    initial = {r: (BASE + HOUR * np.arange(n_steps), np.abs(rng.normal(10, 2, n_steps)))
+               for r in stns}
+    p = tmp_path / 'wide.cfdb'
+    build_local(p, make_meta(), stns, initial, **ENC)
+
+    # a routine window at the END of the axis, except ONE station also reports near the START
+    tail = BASE + HOUR * np.arange(n_steps - 48, n_steps)
+    window = {}
+    for i, r in enumerate(stns):
+        t, v = tail, np.abs(rng.normal(10, 2, 48))
+        if i == 0:
+            t = np.concatenate([[BASE + HOUR * 5], t])
+            v = np.concatenate([[1.0], v])
+        window[r] = (t, v)
+
+    tracemalloc.start()
+    with open_dataset(str(p), flag='w') as ds:
+        merge_dataset(ds, stns, window, variable='streamflow')
+    _cur, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+
+    # The old code held ~6-7 arrays of (n_point x width); the new one holds a handful of ROWS.
+    # Assert against a quarter of ONE whole-point-dim block: comfortably above the per-station
+    # cost (which includes cfdb's per-call chunk buffer) and far below even a single block.
+    whole_block = n_stations * n_steps * 8
+    assert peak < whole_block / 4, (
+        f'merge peak {peak / 1e6:.1f} MB exceeds a quarter of one whole-point-dim block '
+        f'({whole_block / 4e6:.1f} MB; the full block is {whole_block / 1e6:.1f} MB, and the old '
+        f'code held ~6-7 of them) — a single backdated station is widening the read for every '
+        f'station again'
+    )
+
+
+def test_merge_does_not_rewrite_stations_that_reported_nothing(tmp_path):
+    """A station absent from the window must not have its chunks rewritten.
+
+    The old whole-block merge wrote `existing` back over every station in the block, including
+    ones that supplied nothing — identical bytes, but a rewrite all the same. In a log-structured
+    store that orphans the previous block (the file grows), and because the remote pushes changed
+    keys it also uploads those chunks on every run.
+    """
+    stns = stations_dict({'A': (172.5, -43.5, 'Alpha'), 'B': (171.9, -43.1, 'Bravo')})
+    p = tmp_path / 'quiet.cfdb'
+    build_local(p, make_meta(), stns, _series({'A': [1.0, 2.0, 3.0, 4.0], 'B': [10.0, 11.0, 12.0, 13.0]}), **ENC)
+
+    writes = []
+    real_set = booklet.VariableLengthValue.set
+
+    def counting_set(self, key, value, *a, **kw):
+        writes.append(key)
+        return real_set(self, key, value, *a, **kw)
+
+    booklet.VariableLengthValue.set = counting_set
+    try:
+        with open_dataset(str(p), flag='w') as ds:
+            # n=2 is REQUIRED: _series defaults to n=4 and would build 4 timestamps for 2 values
+            merge_dataset(ds, stns, _series({'A': [5.0, 6.0]}, start=BASE + 2 * HOUR, n=2),
+                          variable='streamflow')
+    finally:
+        booklet.VariableLengthValue.set = real_set
+
+    # booklet keys are `str`, formatted '{var}!{start0}.{start1}' — so B (row 1) is 'streamflow!1.*'.
+    # NOTE the type: an earlier version of this test filtered on `bytes` and therefore matched
+    # NOTHING, passing identically on the old and new code. A filter that never fires is not a test.
+    assert all(isinstance(k, str) for k in writes), 'key type changed; this filter is now vacuous'
+    a_row_writes = [k for k in writes if k.startswith('streamflow!0.')]
+    b_row_writes = [k for k in writes if k.startswith('streamflow!1.')]
+    assert a_row_writes, (
+        'station A reported data but no chunk of its row was written — the filter is wrong, '
+        'not the code'
+    )
+    assert not b_row_writes, f'station B reported nothing but its chunks were rewritten: {b_row_writes}'
+
+
+# --- station geometry canonicalisation (cfdb 5-dp WKT round-trip) ---
+#
+# THE 0.3.1 REGRESSION SUITE. cfdb encodes a point coordinate with
+# shapely.to_wkt(..., rounding_precision=5), whose trim=True default rounds the shortest
+# decimal STRING half-to-even; envlib's compute_station_id rounds the underlying BINARY value
+# via wkt.dumps(trim=False). They disagree on ~9% of coordinates given to 6 decimal places, so
+# storing the raw point produced a geometry that no longer derived the station_id stored beside
+# it, and Catalogue.validate rejected the dataset. A live ECan publish failed this way on
+# 2026-08-24. Every other station fixture in this file is 1-dp and blind to it.
+
+SIXDP = (171.1091, -43.631905, 'Lake Emma at East Lake')  # real ECan site 68839
+SIXDP_ID = 'a6394786abaf8a79753b9e64'
+
+
+def _through_a_5dp_store(pt):
+    """What cfdb's Geometry.encode/decode does to a point."""
+    return shapely.from_wkt(shapely.to_wkt(pt, rounding_precision=5))
+
+
+def test_six_dp_station_builds_and_validates(tmp_path):
+    stns = stations_dict({'A': (172.5, -43.5, 'Alpha'), '68839': SIXDP})
+    h = _series({'A': [1.0, 2.0, 3.0, 4.0], '68839': [5.0, 6.0, 7.0, 8.0]})
+    p = tmp_path / 'sf.cfdb'
+    build_local(p, make_meta(), stns, h, **ENC)
+
+    with open_dataset(str(p)) as ds:
+        stored_points = list(ds['point'].data)
+        stored_ids = [str(v) for v in ds['station_id'].data]
+        # the id is the one derived from the SOURCE coordinate — canonicalising must not move it
+        assert stored_ids[1] == SIXDP_ID == envlib.compute_station_id(shapely.Point(*SIXDP[:2]))
+        # ...and every stored geometry still derives its own stored id
+        assert [envlib.compute_station_id(q) for q in stored_points] == stored_ids
+        # the stored point is canonical (5 dp), not the raw 6-dp coordinate
+        assert stored_points[1].y == pytest.approx(-43.63191, abs=1e-9)
+
+    Catalogue(remotes=[], cache=str(tmp_path / 'cache')).validate(str(p))
+
+
+def test_six_dp_station_appended_by_merge_validates(tmp_path):
+    """The production path: an existing dataset gains a 6-dp station on a later run."""
+    stns = stations_dict(STNS_AB)
+    p = tmp_path / 'sf.cfdb'
+    build_local(p, make_meta(), stns, _series({'A': [1.0, 2.0, 3.0, 4.0], 'B': [5.0, 6.0, 7.0, 8.0]}), **ENC)
+
+    with_new = stations_dict({**STNS_AB, '68839': SIXDP})
+    with open_dataset(str(p), flag='w') as ds:
+        report = merge_dataset(ds, with_new, _series({'68839': [9.0, 10.0, 11.0, 12.0]}), variable='streamflow')
+    assert report['new_stations'] == 1
+
+    with open_dataset(str(p)) as ds:
+        stored_ids = [str(v) for v in ds['station_id'].data]
+        assert stored_ids[2] == SIXDP_ID
+        assert [envlib.compute_station_id(q) for q in ds['point'].data] == stored_ids
+
+    Catalogue(remotes=[], cache=str(tmp_path / 'cache')).validate(str(p))
+
+
+def test_raw_six_dp_point_would_not_survive_the_store():
+    """Guards the guard: if this ever passes, the defect is back and the tests above are vacuous."""
+    raw = shapely.Point(*SIXDP[:2])
+    assert envlib.compute_station_id(_through_a_5dp_store(raw)) != SIXDP_ID
+    canonical = envlib.canonical_station_point(raw)
+    assert envlib.compute_station_id(_through_a_5dp_store(canonical)) == SIXDP_ID
+
+
+def test_stations_colliding_at_5dp_are_named(tmp_path):
+    """Two stations in the same ~1 m cell are ONE station_id — say so, don't die in cfdb."""
+    stns = stations_dict({'X': (171.1091, -43.631905, 'One'), 'Y': (171.1091, -43.63191, 'Two')})
+    with pytest.raises(ValueError, match='collapse to the same station_id') as exc:
+        build_local(tmp_path / 'sf.cfdb', make_meta(), stns, _series({'X': [1.0], 'Y': [2.0]}, n=1), **ENC)
+    assert "'X'" in str(exc.value) and "'Y'" in str(exc.value)
