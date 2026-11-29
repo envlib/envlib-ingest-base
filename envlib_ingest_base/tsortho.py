@@ -103,12 +103,15 @@ from envlib_ingest_base.stations import (
     STATION_NAME_VAR,
     STATION_REF_VAR,
     _altitudes,
+    _append_station_texts,
     _apply_station_attrs,
     _check_refs,
+    _create_station_texts,
     _nan_safe,
     _points_ids_names,
     _qc_bounds,
     _require_fixed_cfdb,
+    _station_texts,
 )
 
 logger = logging.getLogger(__name__)
@@ -575,6 +578,7 @@ def build_local(
     step_us, unit = _freq_step(meta.frequency_interval)
     attrs = meta.to_dict()
     _check_phase(attrs.get('envlib_utc_offset'), meta.frequency_interval)
+    _station_texts(stations)  # validated before any data is written: a streamed build can take hours
     ancillary = ancillary or {}
     if decoded_dtype not in _DECODED_DTYPES:
         msg = f'decoded_dtype must be one of {_DECODED_DTYPES}, got {decoded_dtype!r}'
@@ -719,6 +723,8 @@ def _build_file(
         if bool((~np.isnan(alts)).any()):
             salt = ds.create.data_var.generic(STATION_ALTITUDE_VAR, ('point',), dtype=dtypes.dtype('float32'))
             salt[:] = alts
+        # optional station text fields (alt_name, lawa_id, comment): same rule as altitude
+        _create_station_texts(ds, _station_texts(stations))  # validated in build_local
 
         _apply_station_attrs(ds)
         ds.attrs.update(attrs)
@@ -826,6 +832,7 @@ def merge_dataset(ds, stations: dict, series: dict, *, variable: str):
     # pre-append (never leaving a half-written station row), and the check is uniform — merge
     # is as loud on bad altitude as build, regardless of new-vs-existing or var presence.
     alts = _altitudes(sub)
+    texts = _station_texts(sub)  # validated pre-append too
     id_to_row = {sid: i for i, sid in enumerate(cur_ids)}
     new_mask = np.array([sid not in id_to_row for sid in ids])
     n_new = int(new_mask.sum())
@@ -853,6 +860,8 @@ def merge_dataset(ds, stations: dict, series: dict, *, variable: str):
             ds[STATION_ALTITUDE_VAR][base : base + n_new] = alts[new_mask]
         for k, sid in enumerate(ids[new_mask]):
             id_to_row[sid] = base + k
+    _append_station_texts(ds, texts, new_mask, len(cur_ids), variable,
+                          rows=[None if m else id_to_row[sid] for sid, m in zip(ids, new_mask, strict=True)], refs=refs)
     # incoming altitude with no var to hold it = silent omission until a rebuild. Warn once per
     # merge, independent of n_new (a source may start supplying altitude for EXISTING stations).
     # Station metadata is write-once: existing rows' altitude is not revised here (as with name/ref).

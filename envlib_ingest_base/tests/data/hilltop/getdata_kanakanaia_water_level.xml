@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Hilltop>
+<Agency>Gisborne District Council</Agency>
+<Measurement SiteName="Waipaoa River at Kanakanaia">
+<DataSource Name="Water Level" NumItems="1">
+<TSType>StdSeries</TSType>
+<DataType>SimpleTimeSeries</DataType>
+<Interpolation>Instant</Interpolation>
+<ItemInfo ItemNumber="1">
+<ItemName>Water Level</ItemName><ItemFormat>F</ItemFormat><Units>m</Units><Format>##.###</Format>
+</ItemInfo>
+</DataSource>
+<Data DateFormat="Calendar" NumItems="1">
+<E><T>2026-11-20T00:00:00</T><I1>2.2367873</I1></E>
+<E><T>2026-11-20T00:05:00</T><I1>2.2347798</I1></E>
+<E><T>2026-11-20T00:10:00</T><I1>2.232711</I1></E>
+<E><T>2026-11-20T00:15:00</T><I1>2.2317796</I1></E>
+<E><T>2026-11-20T00:20:00</T><I1>2.2303276</I1></E>
+<E><T>2026-11-20T00:25:00</T><I1>2.2296553</I1></E>
+<E><T>2026-11-20T00:30:00</T><I1>2.2287471</I1></E>
+<E><T>2026-11-20T00:35:00</T><I1>2.227126</I1></E>
+<E><T>2026-11-20T00:40:00</T><I1>2.2256503</I1></E>
+<E><T>2026-11-20T00:45:00</T><I1>2.2242534</I1></E>
+<E><T>2026-11-20T00:50:00</T><I1>2.2228787</I1></E>
+<E><T>2026-11-20T00:55:00</T><I1>2.2217457</I1></E>
+<E><T>2026-11-20T01:00:00</T><I1>2.2207084</I1></E>
+<E><T>2026-11-20T01:05:00</T><I1>2.2191944</I1></E>
+<E><T>2026-11-20T01:10:00</T><I1>2.2184641</I1></E>
+<E><T>2026-11-20T01:15:00</T><I1>2.21709</I1></E>
+<E><T>2026-11-20T01:20:00</T><I1>2.2156937</I1></E>
+<E><T>2026-11-20T01:25:00</T><I1>2.2142794</I1></E>
+<E><T>2026-11-20T01:30:00</T><I1>2.212938</I1></E>
+<E><T>2026-11-20T01:35:00</T><I1>2.2118177</I1></E>
+<E><T>2026-11-20T01:40:00</T><I1>2.211386</I1></E>
+<E><T>2026-11-20T01:45:00</T><I1>2.2099552</I1></E>
+<E><T>2026-11-20T01:50:00</T><I1>2.209067</I1></E>
+<E><T>2026-11-20T01:55:00</T><I1>2.2076485</I1></E>
+<E><T>2026-11-20T02:00:00</T><I1>2.2066069</I1></E>
+</Data>
+</Measurement>
+</Hilltop>

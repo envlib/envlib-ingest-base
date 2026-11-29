@@ -1,0 +1,502 @@
+"""Hilltop sources: station discovery, measurement checks, fetch and a resumable record cache.
+
+Install with the extra: ``pip install envlib-ingest-base[hilltop]`` (it brings hilltop-py, which
+brings pandas). The core toolkit stays pandas-free; this module is imported explicitly
+(``from envlib_ingest_base import hilltop``) and never by the package ``__init__``.
+
+What the adapter decides, and why:
+
+- **Station identity.** ``station_ref`` is the council's ``SiteID``, stored as text. Hilltop
+  fetches by ``SiteName``, which councils rename, so every run resolves SiteID to SiteName from
+  one SiteList request. A site without a SiteID, or two sites sharing one, is refused: mixed or
+  duplicate refs would break the join back to the council's records.
+- **Raw text.** SiteList values are read with ``convert=False`` (hilltop-py >= 2.4.1), so
+  identifiers keep their exact form and an Altitude such as ``7m`` is parsed here, not turned
+  into a time of day.
+- **Measurement checks.** A measurement is used only from a ``SimpleTimeSeries`` datasource whose
+  ``Interpolation`` matches the statistic (``Incremental`` for a sum, ``Instant`` for a mean or a
+  point) and whose ``Units`` are in the unit table. Anything else refuses the site rather than
+  storing values of the wrong kind or scale. At GDC, ``Flow`` resolves to the rated flow
+  (``cumecs``), not ``Flow [Gauging Results]``.
+- **Time.** Hilltop serves local stamps at a fixed offset (NZST, ``+12:00``, at the councils
+  checked so far). Request windows are converted to that local time and the stamps back to UTC.
+  ``TimeInterval`` includes both ends.
+- **Errors.** With ``raise_errors=True`` hilltop-py raises the server's own text, for any
+  ``<Error>`` and for a reply that is not a Hilltop document. Only GDC's whole wording ``No data
+  from <date time> to <date time>`` means an empty window (an empty ``<Hilltop>`` reply too);
+  every other text raises, because the texts for an unknown measurement vary from call to call.
+- **The 100-year limit.** GDC serves only the last 100 years, and silently clips a window that
+  straddles the limit, so the reachable start is computed (today - 100 years + 1 day), never read
+  from an error.
+- **The cache is not disposable.** The 100-year limit moves forward daily, so a cached old year
+  can become the only copy. Pieces hold UTC stamps, values and quality codes.
+
+Known limit: Hilltop marks some gaps with ``<Gap/>``, and hilltop-py drops the marker. A
+``'mean'`` product then interpolates across a marked gap shorter than the gap rule's threshold.
+"""
+
+from __future__ import annotations
+
+import datetime
+import json
+import logging
+import os
+import pathlib
+import re
+import tempfile
+import urllib.parse
+
+import numpy as np
+import pandas as pd
+from hilltoppy import Hilltop
+
+logger = logging.getLogger(__name__)
+
+SITE_PARAMETERS = ('SiteID', 'FirstSynonym', 'LawaSiteID', 'Altitude', 'Comment', 'DataLicense', 'RecordingAuthority1')
+
+# Server unit strings -> factor to the envlib unit, per envlib variable. Built from the strings
+# GDC serves (m, cumecs) and those in the tethys Hilltop extractions (l/s, mm). An unknown unit
+# refuses the site.
+UNITS = {
+    'streamflow': {'cumecs': 1.0, 'm3/sec': 1.0, 'm3/s': 1.0, 'm^3/s': 1.0, 'm³/s': 1.0, 'l/s': 0.001},
+    'gage_height': {'m': 1.0, 'metres': 1.0, 'mm': 0.001},
+    'precipitation': {'mm': 1.0},
+}
+
+INTERPOLATION = {'sum': 'Incremental', 'mean': 'Instant', 'point': 'Instant'}
+
+# the only server text that means 'no data in this window' (GDC: 'No data from  1-Jan-2030 00:00:00 to  2-Jan-2030
+# 00:00:00'); matched whole, so 'No data from the database: ...' and every other text raise
+NO_DATA = re.compile(
+    r'No data from\s+\d{1,2}-[A-Za-z]{3}-\d{4} \d{2}:\d{2}:\d{2} to\s+\d{1,2}-[A-Za-z]{3}-\d{4} \d{2}:\d{2}:\d{2}'
+)
+
+REACHABLE_YEARS = 100
+
+# adaptive request pieces: start at a month, double while small, halve while large
+PIECE_START_DAYS = 31
+PIECE_MIN_DAYS = 1
+PIECE_MAX_DAYS = 366
+PIECE_GROW_BELOW = 50_000
+PIECE_SHRINK_ABOVE = 150_000
+
+# a cached piece is final once it was fetched this long after its end (late-arriving data)
+FINAL_AFTER = np.timedelta64(7, 'D')
+
+_US = 'datetime64[us]'
+
+
+class SiteRefused(ValueError):  # noqa: N818 - a refusal, not a generic error
+    """A site that cannot be used as configured (unknown unit, wrong datasource, ambiguous name)."""
+
+
+class FetchError(RuntimeError):
+    """A GetData request that failed with a server error other than 'no data in this window'."""
+
+
+def _offset(utc_offset: str) -> np.timedelta64:
+    sign = -1 if utc_offset.startswith('-') else 1
+    hh, mm = utc_offset.lstrip('+-').split(':')
+    return np.timedelta64(sign * (int(hh) * 60 + int(mm)), 'm')
+
+
+def _missing(v) -> bool:
+    return v is None or (isinstance(v, float) and np.isnan(v)) or (isinstance(v, str) and not v.strip())
+
+
+def _text(v):
+    return None if _missing(v) else str(v)
+
+
+def parse_altitude(v) -> float | None:
+    """A SiteList Altitude as metres: ``'15.62'`` and ``'7m'`` parse, anything else is None."""
+    if _missing(v):
+        return None
+    s = str(v).strip()
+    if s.endswith('m'):
+        s = s[:-1].strip()
+    try:
+        return float(s)
+    except ValueError:
+        logger.warning('altitude %r is not a number of metres; treated as missing', v)
+        return None
+
+
+def reachable_start(now=None) -> np.datetime64:
+    """The earliest instant a 100-year-limited server serves: today - 100 years + 1 day (UTC)."""
+    today = (np.datetime64('now', 's') if now is None else np.datetime64(now, 's')).astype(object).date()
+    try:
+        back = today.replace(year=today.year - REACHABLE_YEARS)
+    except ValueError:  # 29 February
+        back = today.replace(year=today.year - REACHABLE_YEARS, day=28)
+    return np.datetime64(back + datetime.timedelta(days=1)).astype(_US)
+
+
+class HilltopSource:
+    """One Hilltop server and hts file. Constructing it makes one SiteList request (hilltop-py
+    checks the server answers)."""
+
+    def __init__(
+        self, base_url, hts, *, utc_offset='+12:00', timeout=120, max_consecutive_failures=3, **requests_kwargs
+    ):
+        self.base_url = base_url
+        self.hts = hts
+        # the cache key: host, path and hts file, so two councils that both serve data.hts never share
+        u = urllib.parse.urlsplit(base_url)
+        self.server = f'{u.netloc}{u.path}'.strip('/').replace('/', '_') + f'_{hts}'
+        self.utc_offset = utc_offset
+        self._offset = _offset(utc_offset)
+        self.max_consecutive_failures = max_consecutive_failures
+        self.ht = Hilltop(base_url, hts, timeout=timeout, **requests_kwargs)
+
+    # --- discovery -----------------------------------------------------------------------------
+
+    def sites(self, measurement) -> tuple[dict, list]:
+        """The sites serving ``measurement``, keyed by SiteID (text), from one SiteList request.
+
+        Each row holds ``SiteName``, ``lat``/``lon`` (floats) and the raw text of every
+        ``SITE_PARAMETERS`` field (None when missing). Returns ``(rows, no_coordinates)``: sites
+        without coordinates are left out and named. Raises on a missing or duplicate SiteID.
+        """
+        df = self.ht.get_site_list(location='LatLong', measurement=measurement,
+                                   site_parameters=list(SITE_PARAMETERS), convert=False)  # fmt: skip
+        rows, no_coords = {}, []
+        for rec in df.to_dict('records'):
+            name = rec['SiteName']
+            sid = _text(rec.get('SiteID'))
+            if sid is None:
+                msg = f'site {name!r} has no SiteID: station_ref needs one at every site'
+                raise ValueError(msg)
+            if sid in rows:
+                msg = f'SiteID {sid!r} is shared by {rows[sid]["SiteName"]!r} and {name!r}'
+                raise ValueError(msg)
+            lat, lon = _text(rec.get('Latitude')), _text(rec.get('Longitude'))
+            if lat is None or lon is None:
+                no_coords.append(name)
+                continue
+            row = {'SiteName': name, 'lat': float(lat), 'lon': float(lon)}
+            row |= {k: _text(rec.get(k)) for k in SITE_PARAMETERS}
+            rows[sid] = row
+        if no_coords:
+            logger.info('%s: %d site(s) without coordinates left out: %s', measurement, len(no_coords), no_coords)
+        return rows, no_coords
+
+    def measurement(self, site_name, name, *, variable, statistic) -> dict:
+        """The MeasurementList row for ``name`` at ``site_name``, checked, plus ``factor`` (the
+        unit conversion to the envlib unit). Raises ``SiteRefused`` when the row is missing,
+        ambiguous, from the wrong kind of datasource, or in an unknown unit."""
+        ml = self.ht.get_measurement_list(site_name)
+        sel = ml[ml['MeasurementName'].str.lower() == name.lower()] if 'MeasurementName' in ml else ml.iloc[0:0]
+        if sel.empty:
+            msg = f'{site_name!r}: no measurement {name!r}'
+            raise SiteRefused(msg)
+        if len(sel) > 1:
+            msg = f'{site_name!r}: measurement {name!r} is ambiguous ({len(sel)} rows); name it by its RequestAs'
+            raise SiteRefused(msg)
+        row = {k: v for k, v in sel.iloc[0].to_dict().items() if not (isinstance(v, float) and np.isnan(v))}
+        if row.get('DataType') != 'SimpleTimeSeries' or row.get('TSType') == 'CheckSeries':
+            msg = f'{site_name!r}: {name!r} is {row.get("DataType")}/{row.get("TSType")}, not a standard time series'
+            raise SiteRefused(msg)
+        want = INTERPOLATION[statistic]
+        if row.get('Interpolation') != want:
+            msg = (
+                f'{site_name!r}: {name!r} has Interpolation {row.get("Interpolation")!r}; {statistic!r} needs {want!r}'
+            )
+            raise SiteRefused(msg)
+        units = row.get('Units')
+        factor = UNITS[variable].get(units)
+        if factor is None:
+            known = sorted(UNITS[variable])
+            msg = f'{site_name!r}: {name!r} is in unknown units {units!r} for {variable} (known: {known})'
+            raise SiteRefused(msg)
+        row['factor'] = factor
+        return row
+
+    # --- fetch ---------------------------------------------------------------------------------
+
+    def _local(self, t_utc) -> str:
+        return str((np.datetime64(t_utc, 's') + self._offset).astype('datetime64[s]'))
+
+    def fetch_piece(self, site_name, row, start, end, *, include_end=True) -> tuple:
+        """One GetData request over ``[start, end]`` (UTC). Returns ``(times, values, quality,
+        n_conflicts)``: UTC ``datetime64[us]`` stamps, converted values, quality codes (NaN where
+        the server sends none) and the number of stamps dropped because the server sent two
+        different values for them. ``include_end=False`` drops a stamp at ``end`` (the next piece
+        starts there)."""
+        try:
+            df = self.ht.get_data(site_name, row['MeasurementName'], from_date=self._local(start),
+                                  to_date=self._local(end), quality_codes=True, raise_errors=True)  # fmt: skip
+        except ValueError as e:
+            if NO_DATA.fullmatch(str(e).strip()):
+                return _empty_piece()
+            msg = f'{site_name!r} {row["MeasurementName"]!r} {start}..{end}: {e}'
+            raise FetchError(msg) from e
+        if df.empty or 'Value' not in df:
+            return _empty_piece()
+        t = df['Time'].to_numpy().astype(_US) - self._offset
+        v = pd.to_numeric(df['Value'], errors='coerce').to_numpy(dtype='float64') * float(row['factor'])
+        q = (pd.to_numeric(df['QualityCode'], errors='coerce').to_numpy(dtype='float64') if 'QualityCode' in df
+             else np.full(t.size, np.nan))  # fmt: skip
+        keep = np.isfinite(v)
+        if not include_end:
+            keep &= t < np.datetime64(end, 'us')
+        return _dedupe(t[keep], v[keep], q[keep])
+
+    def fetch(self, site_name, row, start, end) -> tuple:
+        """All readings in ``[start, end]`` (UTC), in adaptive pieces, clipped to the reachable
+        start. Returns ``(times, values, quality, n_conflicts)``."""
+        parts = list(self._pieces(site_name, row, start, end))
+        if not parts:
+            return _empty_piece()
+        t = np.concatenate([p[2] for p in parts])
+        v = np.concatenate([p[3] for p in parts])
+        q = np.concatenate([p[4] for p in parts])
+        return t, v, q, sum(p[5] for p in parts)
+
+    def _pieces(self, site_name, row, start, end, *, now=None):
+        """Yield ``(a, b, t, v, q, n_conflicts)`` per piece over ``[start, end]``, oldest first."""
+        # whole seconds: the request is sent in whole seconds, so a sub-second bound would serve a
+        # piece's end stamp twice
+        a = max(np.datetime64(start, 's'), reachable_start(now)).astype('datetime64[us]')
+        end = np.datetime64(end, 's').astype('datetime64[us]')
+        days = PIECE_START_DAYS
+        while a <= end:
+            b = min(a + np.timedelta64(days, 'D'), end)
+            last = b == end
+            t, v, q, nc = self.fetch_piece(site_name, row, a, b, include_end=last)
+            yield a, b, t, v, q, nc
+            if t.size < PIECE_GROW_BELOW:
+                days = min(days * 2, PIECE_MAX_DAYS)
+            elif t.size > PIECE_SHRINK_ABOVE:
+                days = max(days // 2, PIECE_MIN_DAYS)
+            if last:
+                break
+            a = b
+
+    def fetch_many(self, jobs, start, end):
+        """Fetch ``jobs`` (iterable of ``(site_name, row)``) over one window. Yields ``(job,
+        result, error)``: a failed site is reported, not raised, until
+        ``max_consecutive_failures`` sites fail in a row, which raises (a dead server costs
+        hilltop-py's retries, over a minute, per request)."""
+        failures = 0
+        for job in jobs:
+            try:
+                res = self.fetch(job[0], job[1], start, end)
+            except Exception as e:  # reported per site, counted below
+                failures += 1
+                logger.warning('fetch failed for %r: %s', job[0], e)
+                if failures >= self.max_consecutive_failures:
+                    msg = f'{failures} sites failed in a row; last: {job[0]!r}: {e}'
+                    raise FetchError(msg) from e
+                yield job, None, e
+                continue
+            failures = 0
+            yield job, res, None
+
+
+def _empty_piece():
+    return np.empty(0, _US), np.empty(0, 'float64'), np.empty(0, 'float64'), 0
+
+
+def _dedupe(t, v, q):
+    """Sort; collapse exact duplicate readings; drop every copy of a stamp served with two
+    different values (and count them), so a point product never sees a duplicate."""
+    order = np.argsort(t, kind='stable')
+    t, v, q = t[order], v[order], q[order]
+    if t.size < 2:  # noqa: PLR2004
+        return t, v, q, 0
+    same_t = np.concatenate([[False], t[1:] == t[:-1]])
+    if not same_t.any():
+        return t, v, q, 0
+    exact = same_t & np.concatenate([[False], v[1:] == v[:-1]])
+    t, v, q = t[~exact], v[~exact], q[~exact]
+    dup = np.concatenate([[False], t[1:] == t[:-1]])
+    bad = dup | np.concatenate([dup[1:], [False]])
+    n_conflicts = int(np.unique(t[bad]).size)
+    if n_conflicts:
+        logger.warning('%d stamp(s) served with conflicting values dropped (first %s)', n_conflicts, t[bad][0])
+    return t[~bad], v[~bad], q[~bad], n_conflicts
+
+
+def stations(rows: dict) -> dict:
+    """The toolkit stations dict from ``HilltopSource.sites`` rows: keyed by SiteID, with
+    ``lon``, ``lat``, ``name`` (SiteName), ``altitude`` (metres or None), ``alt_name``
+    (FirstSynonym), ``lawa_id`` (LawaSiteID) and ``comment`` (Comment)."""
+    return {
+        sid: {
+            'lon': r['lon'],
+            'lat': r['lat'],
+            'name': r['SiteName'],
+            'altitude': parse_altitude(r.get('Altitude')),
+            'alt_name': r.get('FirstSynonym'),
+            'lawa_id': r.get('LawaSiteID'),
+            'comment': r.get('Comment'),
+        }
+        for sid, r in rows.items()
+    }
+
+
+# --- the record cache ---------------------------------------------------------------------------
+
+
+def _slug(name: str) -> str:
+    return urllib.parse.quote(str(name), safe='')
+
+
+def _json_safe(row: dict) -> dict:
+    out = {}
+    for k, v in row.items():
+        if isinstance(v, (pd.Timestamp, datetime.datetime, np.datetime64)):
+            out[k] = str(pd.Timestamp(v).isoformat())
+        elif isinstance(v, np.generic):
+            out[k] = v.item()
+        else:
+            out[k] = v
+    return out
+
+
+def _atomic_write(path: pathlib.Path, write) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f'.{path.name}.', suffix='.tmp')
+    try:
+        with os.fdopen(fd, 'wb') as f:
+            write(f)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        raise
+
+
+def site_dir(cache_dir, server, measurement, site_id) -> pathlib.Path:
+    """A site's cache directory; ``server`` is ``HilltopSource.server`` (host, path and hts file).
+    The measurement name is matched regardless of case (Hilltop's own matching is case-insensitive)."""
+    return pathlib.Path(cache_dir).expanduser() / _slug(server) / _slug(measurement.lower()) / _slug(site_id)
+
+
+def save_sites(rows: dict, cache_dir, server, measurement, *, now=None) -> pathlib.Path:
+    """Save one SiteList result (the rows from ``HilltopSource.sites``) beside the cache."""
+    stamp = str(np.datetime64('now', 's') if now is None else np.datetime64(now, 's')).replace(':', '')
+    path = pathlib.Path(cache_dir).expanduser() / _slug(server) / _slug(measurement.lower()) / f'sites-{stamp}.json'
+    _atomic_write(path, lambda f: f.write(json.dumps(rows, indent=1, ensure_ascii=False).encode('utf-8')))
+    return path
+
+
+def _read_manifest(d: pathlib.Path):
+    p = d / 'manifest.json'
+    return json.loads(p.read_text(encoding='utf-8')) if p.exists() else None
+
+
+def cache_record(source: HilltopSource, site_id, site_row: dict, measurement_row: dict, cache_dir, *,
+                 start=None, end=None, now=None) -> dict:  # fmt: skip
+    """Fetch a site's record into the cache, resuming: the leading contiguous run of pieces
+    fetched at least ``FINAL_AFTER`` after their end is kept (and every piece older than the
+    100-year limit, which the server no longer serves), and fetching restarts after it.
+
+    The window defaults to the measurement's ``From``/``To``, clipped to the reachable start.
+    Each piece is one ``.npz`` (``t`` int64 us UTC, ``v``, ``q``) under a name no manifest uses,
+    written atomically; the manifest is written once a span is complete, so a failed call leaves
+    the previous record in place. Returns the manifest.
+
+    Use one ``start`` per site and one process at a time. A call with a later ``start`` or an earlier
+    ``end`` than the cache holds drops the non-final (recent) pieces outside its window; they are
+    fetched again by the next full call. Two processes caching one site at once can overwrite each
+    other's manifest.
+    """
+    now = np.datetime64('now', 'us') if now is None else np.datetime64(now, 'us')
+    mname = measurement_row['MeasurementName']
+    d = site_dir(cache_dir, source.server, mname, site_id)
+    # the MeasurementList's From/To are the server's local time
+    if start is None:
+        start = pd.Timestamp(measurement_row['From']).to_datetime64().astype(_US) - source._offset
+    if end is None:
+        end = min(pd.Timestamp(measurement_row['To']).to_datetime64().astype(_US) - source._offset, now)
+    start = max(np.datetime64(start, 'us'), reachable_start(now))
+    end = np.datetime64(end, 'us')
+    old = _read_manifest(d) or {}
+    old_pieces = old.get('pieces', [])
+    named = {p['file'] for p in old_pieces}
+    # (A crashed call can leave piece files the manifest never names. They are left alone: they are
+    # harmless, read_record reads only named pieces, and sweeping them is unsafe when another
+    # process is caching the same site.)
+    reach = reachable_start(now)
+    # kept: the leading run of FINAL pieces that is contiguous (each starts where the last ended).
+    # Anything after a non-final piece or a hole is refetched. A piece the server no longer serves
+    # (older than the 100-year limit) is always kept: the cache holds its only copy.
+    kept = []
+    for p in old_pieces:
+        final = np.datetime64(p['fetched_at'], 'us') >= np.datetime64(p['end'], 'us') + FINAL_AFTER
+        unreachable = np.datetime64(p['end'], 'us') <= reach
+        if not unreachable and (not final or (kept and p['start'] != kept[-1]['end'])):
+            break
+        kept.append(p)
+    stale = old_pieces[len(kept) :]
+    manifest = {
+        'site_id': str(site_id),
+        'site_name': site_row['SiteName'],
+        'measurement': _json_safe(measurement_row),
+        'utc_offset': source.utc_offset,
+        'reachable_start': str(reachable_start(now)),
+        'pieces': list(old_pieces),
+    }
+
+    def fetch(fa, fb):
+        out = []
+        for pa, pb, t, v, q, nc in source._pieces(site_row['SiteName'], measurement_row, fa, fb, now=now):
+            base = f'{str(pa)[:19].replace(":", "")}_{str(pb)[:19].replace(":", "")}'
+            fname, k = f'{base}.npz', 1
+            while fname in named or (d / fname).exists():  # never overwrite a file a manifest may name
+                fname, k = f'{base}_{k}.npz', k + 1
+            named.add(fname)
+            _atomic_write(d / fname, lambda f, t=t, v=v, q=q: np.savez(f, t=t.astype('int64'), v=v, q=q))
+            out.append({'start': str(pa), 'end': str(pb), 'file': fname, 'n': int(t.size), 'n_conflicts': int(nc),
+                        'fetched_at': str(now)})  # fmt: skip
+        return out
+
+    # Each fetch writes its piece files first and the manifest only once the span is complete, so a
+    # failure part-way leaves the previous manifest (and the data it names) in place, and the next
+    # call fetches the span again. A hole between pieces can therefore never be recorded.
+    prefix = []
+    if kept and start < np.datetime64(kept[0]['start'], 'us'):
+        # an earlier call started later: fetch the opening span, so the record is contiguous from start
+        prefix = fetch(start, np.datetime64(kept[0]['start'], 'us'))
+        manifest['pieces'] = prefix + old_pieces
+        _write_manifest(d, manifest)
+    a = np.datetime64(kept[-1]['end'], 'us') if kept else start
+    if a < end:
+        fresh = fetch(a, end)
+        manifest['pieces'] = prefix + kept + fresh
+        _write_manifest(d, manifest)
+        # the replaced pieces go only after the manifest stops naming them
+        keep_files = {p['file'] for p in manifest['pieces']}
+        for p in stale:
+            if p['file'] not in keep_files:
+                (d / p['file']).unlink(missing_ok=True)
+    else:
+        manifest['pieces'] = prefix + kept + stale
+        _write_manifest(d, manifest)
+    return manifest
+
+
+def _write_manifest(d: pathlib.Path, manifest: dict) -> None:
+    data = json.dumps(manifest, indent=1, ensure_ascii=False).encode('utf-8')
+    _atomic_write(d / 'manifest.json', lambda f: f.write(data))
+
+
+def read_record(cache_dir, server, measurement, site_id) -> tuple:
+    """A cached record as ``(times, values, quality)``: UTC ``datetime64[us]`` stamps in time
+    order, with any reading repeated across piece edges collapsed."""
+    d = site_dir(cache_dir, server, measurement, site_id)
+    manifest = _read_manifest(d)
+    if manifest is None or not manifest['pieces']:
+        return np.empty(0, _US), np.empty(0, 'float64'), np.empty(0, 'float64')
+    ts, vs, qs = [], [], []
+    for p in manifest['pieces']:
+        with np.load(d / p['file']) as z:
+            ts.append(z['t'])
+            vs.append(z['v'])
+            qs.append(z['q'])
+    t, v, q, _nc = _dedupe(np.concatenate(ts).astype(_US), np.concatenate(vs), np.concatenate(qs))
+    return t, v, q
