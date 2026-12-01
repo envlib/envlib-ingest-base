@@ -11,8 +11,13 @@ Modules:
 - **`tsforecast`** — build + append of point-forecast (`ts_forecast`) datasets.
 - **`intervals`** — evidence for a station's logging interval, for choosing a subhourly product's
   interval and each station's start (0.9.0).
-- **`hilltop`**, **`hilltop_assess`** — a Hilltop source adapter and its site assessment, behind the
-  optional `[hilltop]` extra (0.9.0; see "Hilltop sources" below).
+- **`hilltop`**, **`hilltop_assess`**, **`hilltop_survey`** — a Hilltop source adapter, its site assessment
+  and a survey of everything a server logs, behind the optional `[hilltop]` extra (0.9.0; the survey and
+  `HilltopAdapter` 0.10.0; see "Hilltop sources" below).
+- **`runner`** — a system-agnostic runner that keeps one source's station datasets up to date: the cron
+  update, `create` and a supervised `backfill` (0.10.0; see "The runner" below).
+- **`quality`** — NEMS quality codes: the ancillary declaration, the ranking and the worst code per
+  interval (0.10.0).
 
 The package is deliberately **pandas-free** (numpy + shapely + the envlib stack only). Data flows
 through it as plain numpy arrays and dicts — the same shapes cfdb ingests — while pandas objects
@@ -447,7 +452,7 @@ attrs are load-bearing rather than decorative — the encoder rejects below-min 
 but **passes above-max straight through**, so without them a merge falls back to the far wider
 encodable range and a junk high code would persist silently.
 
-### `merge_dataset(ds, stations, series, *, variable)`
+### `merge_dataset(ds, stations, series, *, variable, allow_prepend=False, fill_only=False)`
 
 Fold a recent window into an **open** ts_ortho dataset (cfdb `Dataset` or `EDataset`, opened `flag='w'`).
 The cadence is read back from the dataset's own envlib attrs and cross-checked against the stored
@@ -456,6 +461,16 @@ and new steps, then read-modify-writes **one station at a time, each over its ow
 incoming values **only where they are non-NaN** — so a station that is offline this window (or an
 interval that resamples to NaN) is never clobbered. Idempotent for a fixed input window; a window
 entirely before the axis start raises (no history prepending). Returns a small report dict.
+
+Two options exist for a **supervised backfill**, never for a scheduled update (0.10.0).
+`allow_prepend=True` extends the axis backwards to the earliest incoming step (cfdb's
+`Coordinate.prepend`). No existing data chunk is rewritten: the history gets new chunks at negative
+positions on the same chunk grid, so a grouped remote uploads only the history. In every merge, a slot whose
+incoming value and ancillaries equal what is stored is not a change, and each station writes only the span
+that changes, so re-supplying identical values rewrites no chunk (0.10.0). `fill_only=True`
+writes a slot only where nothing is stored (the primary and every ancillary are NaN). The report
+counts the declined incoming values (`kept_existing`), and those that would be stored differently
+after the variable's own encoding (`kept_existing_differs`), plus `prepended_steps`.
 
 A provider that corrects a continuing site's coordinates mints a new `station_id`, so the merge adds a
 **second row with the same `station_ref`**. That is the intended behaviour (envlib stores both and
@@ -663,11 +678,87 @@ share an interval (flow and stage; rain). Rain is measured marked at each statio
 interval, as its build will be. It writes `assessment.md`, `assessment.json` (the input to the
 config) and `sites.geojson`.
 
+**The survey** (0.10.0) answers, before a council's plan, which variables its server could give and at what
+interval: every measurement, with its sites, licences, activity (a reading within 30 days), units and the
+modal logging interval sampled at the most recently reporting sites. One SiteList, one MeasurementList per site
+(stored as it goes, so an interrupted survey resumes) and a short sample per continuous measurement:
+
+```bash
+python -m envlib_ingest_base.hilltop_survey --base-url http://hilltop.gdc.govt.nz/ --hts data.hts --out survey/
+```
+
+**For the runner**, `hilltop.HilltopAdapter(source, series, usable=, cache_dir=)` implements `runner.Adapter`:
+one SiteList per series per run, fetches by the configured measurement name and unit, the daily measurement
+check through each site's MeasurementList, and `record` from the raw cache. `usable(site_id, row)` is the
+council's site rule (default: `DataLicense` is `CC BY 4.0`); `hilltop_assess.assess(usable=)` takes the same
+rule. `hilltop.server_key(base_url, hts)` is the cache key.
+
 **Known limits:** a server reply with an HTTP 5xx status and an empty `<Hilltop>` body would be
 cached as an empty, final piece, because hilltop-py does not check the status (no server has been
 seen doing this). Hilltop marks some gaps with `<Gap/>`, and hilltop-py drops the marker. A `'mean'`
 product then interpolates across a marked gap shorter than the gap rule's threshold, and a `'sum'`
 can credit coverage across one.
+
+---
+
+## The runner (`runner`)
+
+One council's (or source's) station datasets, kept up to date on the commons by one loop. The source repo
+supplies only a config module and an adapter; the runner owns the windows, the guards and the publishing, so
+a fix lands once for every source. It is ECan's `raw/ingest.py` engine generalised (ECan still runs its own
+copy; moving it is a separate step).
+
+```python
+# the council repo's ingest.py
+from envlib_ingest_base import hilltop, runner
+import config
+
+def make_adapter():
+    src = hilltop.HilltopSource(config.BASE_URL, config.HTS, utc_offset=config.UTC_OFFSET)
+    return hilltop.HilltopAdapter(src, config.SERIES, usable=config.usable, cache_dir=config.CACHE_DIR)
+
+sys.exit(runner.main(config, make_adapter))   # python ingest.py [update|create|backfill|check]
+```
+
+- **Commands.** `update` is the cron. `create [--dataset NAME]` is the first publish, from the last
+  `DEEP_DAYS`; without `--dataset` it creates every missing dataset from one fetch. `backfill --dataset NAME
+  --stations A,B` (supervised) merges history from the adapter's record store into the live dataset.
+  `check` is a dry run. `--local DIR` publishes to local cfdb files instead of the commons, and reports
+  nothing to Sentry.
+- **One fetch per series per run.** Each series' raw readings feed every dataset built from it (an hourly
+  and a 10-min mean of the same flow). Every value is computed by the toolkit from raw readings; a server's
+  own aggregates are never used (Hilltop's fill unmarked holes with zeros or straight lines).
+- **Windows.** An update publishes the last `UPDATE_HOURS`; at `DEEP_UTC_HOUR` it publishes the last
+  `DEEP_DAYS` and runs the adapter's measurement check. Each raw request starts `LEAD_HOURS` early and the
+  outputs before the published range are discarded, so a partial first interval never replaces a complete one.
+  On regular logging, a sequence of updates stores exactly what one build over the period stores
+  (`tests/test_runner.py`). **A documented difference:** the newest end of a window has no later readings, so
+  at a station that logs irregularly an update can store an interval that a single build would refuse, and
+  later runs cannot remove it. The value is plausible. **A documented limit:** a reading the source deletes
+  is not removed, because the merge never writes a gap over a stored value.
+- **Values and quality codes.** `statistic` and `frequency_interval` come from each dataset's metadata. A sum
+  is marked at the station's slot (`config.SLOTS`) through `intervals.subhourly_series`, for the hourly and
+  subhourly products alike. With `quality_code`, each value carries the worst NEMS code of the readings it
+  actually uses (`quality.interval_worst_code`, which follows the resampler's own rule per statistic: for a
+  mean, both endpoints of every segment overlapping the interval that is not a hole). Updates treat an
+  unranked code as missing and log it; a backfill raises on one.
+- **The alarm.** Every station of a subhourly dataset is checked on every update: for a sum or a point,
+  `intervals.fit_report` (a straddled interval, or a stored share below 0.9); for a mean, logging coarser than
+  the dataset's interval. It is a log line and one Sentry warning per station, fingerprinted so repeats group.
+- **The daily measurement check** refuses a site whose measurement row no longer matches config, for that run
+  only, and reports it as a Sentry warning; the next run fetches it again. A check that fails (a timeout)
+  is skipped, never the run. A station-table ref missing from the site list is logged as a warning.
+- **Guards** (as ECan's): the zero-data guard, the horizon guard, healing a hole up to the deep window (deeper
+  raises for a supervised backfill), the lock lease on update sessions, the local prune, one Sentry event per
+  failed dataset, and a run of failed fetches ending the run. A missing remote raises: the cron never creates.
+- **Backfill** uses `merge_dataset(allow_prepend=True, fill_only=True)`: history extends the axis backwards
+  without rewriting a data chunk, and a slot is written only where nothing is stored, so live values are never
+  replaced (`kept_existing_differs` counts the source's edits since). A subhourly station needs a confirmed
+  `start` in its table, and no reading before it is used (updates honour it too). Dated batches
+  (`--start`/`--end`) read a head start and a lag and store whole intervals only, so batches meet without a
+  seam. A failed merge deletes the working cache, so a half-written backfill is never published later. The same command repairs a hole older than the deep window and gives a late-joining
+  station its history.
+- **The config contract and the adapter interface** are in the `runner` module docstring and `runner.Adapter`.
 
 ---
 

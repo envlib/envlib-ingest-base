@@ -258,10 +258,13 @@ def fit_report(times, values, *, statistic, freq, slot=None, gap_multiplier=3.0,
     return row
 
 
-def subhourly_series(times, values, *, statistic, freq, start, slot=None, round_to=None, window_start=None):
-    """A station's subhourly series: readings from its configured ``start`` (inclusive), through
-    the resampler. ``start`` comes from config (the assessment proposes it, a human confirms
-    it); the first-stamp rule keeps the boundary safe for a sum.
+def subhourly_series(times, values, *, statistic, freq, start=None, slot=None, round_to=None, window_start=None):
+    """A station's series at ``freq``: readings from ``start`` (inclusive; None keeps them all), through
+    the resampler, marked at the station's ``slot`` for a sum. ``start`` comes from config (the assessment
+    proposes it, a human confirms it); the first-stamp rule keeps the boundary safe for a sum. The same
+    path serves an hourly sum (``start=None``), so the hourly and subhourly products of one station are
+    marked by one rule; its protect step depends on ``freq``, so in an irregular month the two can still
+    place different markers.
 
     ``slot`` is the station's logging interval from the same config. For a sum, each left-out slot
     is then marked, so the reading after it is judged as its own slot, except where the reading
@@ -273,10 +276,11 @@ def subhourly_series(times, values, *, statistic, freq, start, slot=None, round_
     _check_statistic(statistic)
     t = np.asarray(times).astype('datetime64[us]')
     v = np.asarray(values, dtype='float64')
-    keep = t >= np.datetime64(start, 'us')
-    t, v = t[keep], v[keep]
-    if window_start is not None:
-        window_start = max(np.datetime64(window_start, 'us'), np.datetime64(start, 'us'))
+    if start is not None:
+        keep = t >= np.datetime64(start, 'us')
+        t, v = t[keep], v[keep]
+        if window_start is not None:
+            window_start = max(np.datetime64(window_start, 'us'), np.datetime64(start, 'us'))
     t, v = _build_input(t, v, statistic, _freq_us(freq), slot=slot, round_to=round_to, gap_multiplier=3.0,
                         max_gap=None, start=window_start)  # fmt: skip
     return resample(t, v, statistic=statistic, freq=freq, round_to=round_to)

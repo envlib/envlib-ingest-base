@@ -75,7 +75,7 @@ def test_assessment_answers_which_sites_each_interval_leaves_out(cache, tmp_path
     assert reasons['5min']['128'] == ['does not fit: Water Level']  # its 5-min flow fits; the 10-min stage does not
     # the fake serves every site for every measurement, and no Flow was cached for 999: that is said,
     # not hidden (review hilltop-code-1)
-    assert reasons['5min']['999'] == ['no cached record: Flow', 'no licence']
+    assert reasons['5min']['999'] == ['no cached record: Flow', 'not usable (licence)']
     assert sorted(fs['10min']['kept']) == ['128', '423']
     assert reasons['1min']['423'] == ['does not fit: Flow, Water Level']
     assert [x['important'] for x in fs['1min']['left_out'] if x['site_id'] == '423'] == [True]
@@ -130,7 +130,7 @@ def test_a_measurement_with_no_cached_record_is_a_reason_not_an_omission(cache):
     a = hilltop_assess.assess(cache, SERVER, candidates=('5min',), as_of=AS_OF)
     left = {x['site_id']: x['reasons'] for x in a['summary']['flow_stage']['5min']['left_out']}
     assert left['128'] == ['no cached record: Water Level']
-    assert left['999'] == ['no cached record: Flow, Water Level', 'no licence']  # (999 never had Flow cached)
+    assert left['999'] == ['no cached record: Flow, Water Level', 'not usable (licence)']  # (999 never had Flow cached)
     assert a['summary']['flow_stage']['5min']['kept'] == ['423']
 
 
@@ -171,3 +171,14 @@ def test_rain_is_marked_at_the_stations_own_interval(fake, tmp_path):  # noqa: F
     assert m['slot_s'] == 600
     aug = {r['month']: r['stored_frac'] for r in m['candidates']['30min']['monthly']}['2023-08']
     assert aug == pytest.approx(1.0, abs=1e-3)
+
+
+def test_a_council_usable_rule_replaces_the_licence_test(cache):
+    # 999 has no DataLicense: by default it is not usable; a council's rule can accept it, and can refuse
+    # a licensed site (423) as third-party
+    a = hilltop_assess.assess(cache, SERVER, candidates=('5min',), as_of=AS_OF,
+                              usable=lambda sid, _row: sid == '999')  # fmt: skip
+    left = {x['site_id']: x['reasons'] for x in a['summary']['flow_stage']['5min']['left_out']}
+    assert 'not usable (licence)' not in left.get('999', [])
+    assert 'not usable (licence)' in left['423']
+    assert a['sites']['999']['usable'] and not a['sites']['423']['usable']

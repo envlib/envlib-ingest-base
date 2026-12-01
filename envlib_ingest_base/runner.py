@@ -1,0 +1,611 @@
+"""A system-agnostic runner for station sources: one council's datasets, kept up to date on the commons.
+
+A council's repo supplies only a config module and an adapter (``hilltop.HilltopAdapter`` for Hilltop
+servers; any object with the four ``Adapter`` methods works). The runner owns the loop, the windows, the
+guards and the publishing, so a fix lands once for every council. It is ECan's ``raw/ingest.py`` engine,
+generalised (ECan itself still runs its own copy).
+
+**One fetch per series per run.** Every series a run needs is fetched once, and its raw readings feed every
+dataset built from that series (an hourly mean and a subhourly mean of the same flow, say). Every value is
+computed here from raw readings; a server's own aggregates are never used (Hilltop's fill unmarked holes).
+
+**Windows.** An update publishes ``[floor_hour(now) - UPDATE_HOURS, now]``; once a day, at
+``DEEP_UTC_HOUR``, the run publishes the last ``DEEP_DAYS`` instead and runs the adapter's measurement check.
+Each raw request starts ``LEAD_HOURS`` before the published range, and outputs before the range are
+discarded, so a window's partial first interval never replaces a complete one. The newest end of a window
+has no later readings: at a station that logs irregularly, an update can store an interval that a single
+build over the whole period would refuse, and later runs cannot remove it (accepted, plan 2 decision D9;
+the station's alarm flags it).
+
+**Commands** (``main``):
+
+- ``update`` (the cron): the windows above. A dataset whose remote is missing raises: the cron never
+  creates or backfills.
+- ``create [--dataset NAME]``: the first publish, from the last ``DEEP_DAYS``; without ``--dataset``, every
+  dataset whose remote is missing, fetching each series once.
+- ``backfill --dataset NAME --stations A,B [--start --end --lease]``: supervised. Merges history from the
+  adapter's record store (a council's raw cache) into the live dataset, extending its axis backwards and
+  filling only what is missing (``merge_dataset(allow_prepend=True, fill_only=True)``). It also repairs a
+  hole older than the deep window, and gives a late-joining station its history.
+- ``check``: a dry run: discovery, the config's station tables against the live site list, the windows.
+
+**The config module** provides ``SERIES`` (``{key: {...}}``, read by the adapter), ``DATASETS`` (``{name:
+{'series', 'metadata', 'variable', 'units', 'standard_name', 'encoding', 'member_key', 'stations',
+'quality_code'}}``; ``stations`` is ``None`` for every usable site, or a table ``{ref: {'start': ...}}``
+for a subhourly dataset), ``SLOTS`` (``{series_key: {ref: seconds}}``, each station's logging interval),
+``UPDATE_HOURS``, ``DEEP_DAYS``, ``DEEP_UTC_HOUR``, ``LEAD_HOURS``, ``HORIZON_MARGIN_HOURS``, ``LOCK_LEASE``
+and ``MEMBER_TOML``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import logging
+import os
+import sys
+import tempfile
+from typing import Protocol
+
+import ebooklet
+import numpy as np
+import sentry_sdk
+import tomllib
+from cfdb import open_dataset
+from envlib import Catalogue, Metadata
+from envlib.vocabularies import frequency_entry
+from sentry_sdk.integrations.logging import LoggingIntegration
+
+from envlib_ingest_base.intervals import current_interval, fit_report, subhourly_series
+from envlib_ingest_base.quality import QUALITY_CODE, interval_worst_code
+from envlib_ingest_base.resample import resample
+from envlib_ingest_base.tsortho import build_and_publish, build_local, merge_dataset, update_and_publish
+
+logger = logging.getLogger(__name__)
+
+QUALITY_CODE_VAR = 'quality_code'
+STOP_AFTER_FAILURES = 3  # consecutive failed fetches end the run (a dead server costs over a minute each)
+ALARM_STORED_FRAC = 0.9  # the assessment's threshold
+_H = np.timedelta64(1, 'h')
+
+
+class Adapter(Protocol):
+    """What a source system must provide. ``key`` is a ``config.SERIES`` key; refs are text."""
+
+    def stations(self, key) -> dict:
+        """``{ref: {'lon', 'lat', 'name', ...}}`` for every usable site serving the series."""
+
+    def fetch(self, key, ref, start, end) -> tuple:
+        """Raw readings in ``[start, end]`` (UTC): ``(times, values, quality_codes)``, in the envlib unit."""
+
+    def check(self, key, refs) -> dict:
+        """The daily measurement check: ``{ref: reason}`` for each site that no longer matches config."""
+
+    def record(self, key, ref, start=None, end=None) -> tuple:
+        """A station's stored record (the raw cache), for ``backfill``: ``(times, values, quality_codes)``."""
+
+
+def _now() -> np.datetime64:
+    return np.datetime64(datetime.datetime.now(datetime.UTC).replace(tzinfo=None), 'us')
+
+
+def _floor_hour(t) -> np.datetime64:
+    return np.datetime64(t, 'h').astype('datetime64[us]')
+
+
+def _slot_s(config, key, ref):
+    s = getattr(config, 'SLOTS', {}).get(key, {}).get(ref)
+    return None if s is None else int(s)
+
+
+def _freq_us_of(cfg) -> int:
+    return int(frequency_entry(cfg['metadata']['frequency_interval'])['seconds']) * 1_000_000
+
+
+def _ceil(t, f_us) -> np.datetime64:
+    """``t`` rounded up to the interval grid."""
+    i = int(np.datetime64(t, 'us').astype('int64'))
+    return np.datetime64(-(-i // f_us) * f_us, 'us')
+
+
+def _station_start(cfg, ref):
+    """A subhourly station's confirmed start (its table's ``start``), or None."""
+    table = cfg.get('stations')
+    st = None if table is None else (table.get(ref) or {}).get('start')
+    return None if st is None else np.datetime64(st, 'us')
+
+
+def dataset_values(config, cfg, ref, t, v, q, *, start=None, window_start=None, strict=False):
+    """One station's values for one dataset from its raw readings: ``(times, values[, extras])`` or None.
+
+    ``statistic`` and ``frequency_interval`` come from the dataset's metadata (never restated). A sum is
+    marked at the station's slot through the subhourly path, so its hourly and subhourly values follow one
+    rule. Each value's quality code is the worst among its contributing readings (``quality.py``).
+    ``start`` drops the readings before it and the outputs before the first whole interval at or after it
+    (so a start inside an interval never stores a partial one). ``strict`` raises on an unranked or missing
+    quality code (supervised backfills); otherwise such codes drop out and are logged.
+    """
+    meta = cfg['metadata']
+    stat, freq = meta['aggregation_statistic'], meta['frequency_interval']
+    t = np.asarray(t).astype('datetime64[us]')
+    v = np.asarray(v, dtype='float64')
+    q = np.asarray(q, dtype='float64')
+    if start is not None:
+        keep = t >= np.datetime64(start, 'us')
+        t, v, q = t[keep], v[keep], q[keep]
+    if t.size == 0:
+        return None
+    vals = _values(config, cfg, ref, t, v, q, stat, freq, window_start, strict)
+    return vals if start is None else _trim(vals, _ceil(start, _freq_us_of(cfg)))
+
+
+def _values(config, cfg, ref, t, v, q, stat, freq, window_start, strict):
+    if stat == 'mean':
+        times, values = resample(t, v, statistic='mean', freq=freq)
+    else:
+        slot = _slot_s(config, cfg['series'], ref)
+        times, values = subhourly_series(t, v, statistic=stat, freq=freq, slot=None if slot is None else
+                                         np.timedelta64(slot, 's'), window_start=window_start)  # fmt: skip
+    if times.size == 0:
+        return None
+    if not cfg.get('quality_code'):
+        return times, values
+    codes = interval_worst_code(t, q, times, freq, statistic=stat, strict=strict)
+    return times, values, {QUALITY_CODE_VAR: codes}
+
+
+def _trim(vals, lo, hi=None):
+    """Keep outputs labelled at or after ``lo`` and, when given, before ``hi``."""
+    if vals is None:
+        return None
+    keep = vals[0] >= np.datetime64(lo, 'us')
+    if hi is not None:
+        keep &= vals[0] < np.datetime64(hi, 'us')
+    if not keep.any():
+        return None
+    out = (vals[0][keep], vals[1][keep])
+    if len(vals) > 2:  # noqa: PLR2004 - (times, values, extras)
+        out += ({k: a[keep] for k, a in vals[2].items()},)
+    return out
+
+
+def _alarm(name, ref, msg):
+    """A station's logging no longer fits its dataset: a log line and one Sentry warning per station
+    (fingerprinted, so repeats group into one issue that stays open until the config changes)."""
+    logger.warning('%s %s: ALARM: %s', name, ref, msg)
+    with sentry_sdk.new_scope() as scope:
+        scope.fingerprint = ['station-fit', name, str(ref)]
+        sentry_sdk.capture_message(f'{name} {ref}: {msg}', level='warning')
+
+
+def fit_alarm(config, cfg, ref, t, v, window_start):
+    """The subhourly alarm (plan 2): for a sum or a point, ``fit_report`` finds a reading that straddles
+    an interval or a fall in the stored share; for a mean, the window's modal logging interval is coarser
+    than the dataset's interval. Returns the message, or None."""
+    meta = cfg['metadata']
+    stat, freq = meta['aggregation_statistic'], meta['frequency_interval']
+    slot = _slot_s(config, cfg['series'], ref)
+    if stat == 'mean':
+        # a mean fits any logging at or finer than the dataset's interval, so that is the comparison (a change
+        # from 5-min to 10-min logging still fits a 10-min mean)
+        modal = current_interval(t, days=int(np.ceil((t[-1] - t[0]) / np.timedelta64(1, 'D')) + 1)) if t.size else None
+        f_s = _freq_us_of(cfg) / 1e6
+        if modal is not None and modal > f_s:
+            return f'logging every {modal:g} s, coarser than the dataset interval of {f_s:g} s'
+        return None
+    r = fit_report(t, v, statistic=stat, freq=freq, slot=None if slot is None else np.timedelta64(slot, 's'),
+                   window_start=window_start)  # fmt: skip
+    if (r['straddled'] or 0) > 0:
+        return f'{r["straddled"]} interval(s) straddled (logging coarser than {freq}?)'
+    if r['stored_frac'] is not None and r['stored_frac'] < ALARM_STORED_FRAC:
+        return f'stored share {r["stored_frac"]:.2f} below {ALARM_STORED_FRAC}'
+    return None
+
+
+def _assert_within_horizon(name, series, now, window_h, margin_h):
+    """THE BLAST-RADIUS GUARD (as ECan's): an automated run never writes further back than its own window
+    plus a margin."""
+    if not series:
+        return
+    horizon = now - np.timedelta64(int(window_h + margin_h), 'h')
+    oldest = min(s[0].min() for s in series.values())
+    if oldest < horizon:
+        msg = f'{name}: ABORT - incoming data reaches {oldest}, older than the {window_h + margin_h} h horizon'
+        raise RuntimeError(msg)
+
+
+def _refs(cfg, stations):
+    table = cfg.get('stations')
+    return sorted(stations) if table is None else sorted(r for r in table if r in stations)
+
+
+class Fetcher:
+    """Fetches each (series, ref) once per run, and stops the run after a run of failures."""
+
+    def __init__(self, adapter):
+        self.adapter = adapter
+        self.cache = {}
+        self.failures = 0
+
+    def get(self, key, ref, start, end):
+        k = (key, ref, start, end)
+        if k not in self.cache:
+            try:
+                self.cache[k] = self.adapter.fetch(key, ref, start, end)
+                self.failures = 0
+            except Exception as e:  # a failed site is skipped; a run of them stops the run
+                self.failures += 1
+                logger.warning('%s %s: fetch failed: %s', key, ref, e)
+                if self.failures >= STOP_AFTER_FAILURES:
+                    msg = f'{self.failures} fetches failed in a row; last: {key} {ref}: {e}'
+                    raise RuntimeError(msg) from e
+                self.cache[k] = None
+        return self.cache[k]
+
+
+def _series_for(config, name, cfg, refs, fetcher, raw_start, end, pub_start, *, alarms=True):
+    series = {}
+    for ref in refs:
+        raw = fetcher.get(cfg['series'], ref, raw_start, end)
+        if raw is None or np.asarray(raw[0]).size == 0:
+            continue
+        t, v, q = raw
+        vals = _trim(dataset_values(config, cfg, ref, t, v, q, start=_station_start(cfg, ref), window_start=raw_start),
+                     pub_start)  # fmt: skip
+        if alarms and cfg.get('stations') is not None and np.asarray(t).size >= 2:  # noqa: PLR2004
+            msg = fit_alarm(config, cfg, ref, np.asarray(t).astype('datetime64[us]'), np.asarray(v, 'float64'),
+                            raw_start)  # fmt: skip
+            if msg:
+                _alarm(name, ref, msg)
+        if vals is not None:
+            series[ref] = vals
+    return series
+
+
+def update(config, adapter, publisher, *, now=None) -> list:
+    """The cron. Returns the names of the datasets that failed (each is reported to Sentry)."""
+    now = _now() if now is None else np.datetime64(now, 'us')
+    deep = int(str(now)[11:13]) == config.DEEP_UTC_HOUR
+    window_h = config.DEEP_DAYS * 24 if deep else config.UPDATE_HOURS
+    pub_start = _floor_hour(now) - np.timedelta64(window_h, 'h')
+    raw_start = pub_start - np.timedelta64(config.LEAD_HOURS, 'h')
+    keys = sorted({cfg['series'] for cfg in config.DATASETS.values()})
+    stations = {k: adapter.stations(k) for k in keys}
+    if deep:
+        for k in keys:
+            try:
+                refused = adapter.check(k, sorted(stations[k]))
+            except Exception as e:  # a failed check skips the check, never the run (plan 2 review)
+                logger.warning('%s: the measurement check failed and was skipped this run: %s', k, e)
+                refused = {}
+            served = set(stations[k])  # the site list as served, before any refusal
+            for ref, why in refused.items():
+                # refused for THIS run only: the next run fetches it again (persistent refusal is backlog,
+                # OPEN_WORK "Verify each fetch's unit"), so it is reported for a human to act on
+                _alarm(f'check:{k}', ref, f'refused by the measurement check: {why}')
+                stations[k].pop(ref, None)
+            for name, cfg in config.DATASETS.items():
+                if cfg['series'] == k and cfg.get('stations') is not None:
+                    missing = sorted(set(stations[k]) - set(cfg['stations']))
+                    if missing:
+                        logger.info('%s: usable sites not in its station table: %s', name, missing)
+                    gone = sorted(set(cfg['stations']) - served)
+                    if gone:
+                        logger.warning('%s: station table refs no longer usable in the site list: %s', name, gone)
+    logger.info('%s run: publishing from %s (raw from %s)', 'DEEP' if deep else 'UPDATE', pub_start, raw_start)
+    fetcher = Fetcher(adapter)
+    failed = []
+    for name, cfg in config.DATASETS.items():
+        try:
+            _update_dataset(config, name, cfg, stations[cfg['series']], fetcher, publisher, now, window_h,
+                            raw_start, pub_start)  # fmt: skip
+        except Exception:  # one alert per failed dataset; the others still run
+            logger.exception('%s: FAILED', name)
+            sentry_sdk.capture_exception()
+            failed.append(name)
+            if fetcher.failures >= STOP_AFTER_FAILURES:  # the server is down: every later dataset would fail too
+                failed += [n for n in config.DATASETS if n not in failed and n != name]
+                break
+    return failed
+
+
+def _update_dataset(config, name, cfg, stations, fetcher, publisher, now, window_h, raw_start, pub_start):
+    if not publisher.exists(cfg):
+        msg = f'{name}: the remote does not exist; run `create --dataset {name}` (the cron never creates)'
+        raise RuntimeError(msg)
+    refs = _refs(cfg, stations)
+    series = _series_for(config, name, cfg, refs, fetcher, raw_start, now, pub_start)
+    if not series:
+        msg = f'{name}: 0 of {len(refs)} stations returned data this run'
+        raise RuntimeError(msg)
+    _assert_within_horizon(name, series, now, window_h + config.LEAD_HOURS, config.HORIZON_MARGIN_HOURS)
+    report = publisher.update(cfg, {r: stations[r] for r in series}, series, lease=config.LOCK_LEASE)
+    gap = report.get('gap_steps', 0)
+    logger.info('%s: %d stations merged; %s', name, len(series), report)
+    if gap:
+        step_h = frequency_entry(cfg['metadata']['frequency_interval'])['seconds'] / 3600
+        deep_h = config.DEEP_DAYS * 24
+        if gap * step_h + window_h > deep_h:
+            msg = f'{name}: a {gap * step_h:.0f} h hole lies behind this window; run a supervised backfill for it'
+            raise RuntimeError(msg)
+        logger.warning('%s: %.0f h hole behind this window; refetching %d days to heal', name, gap * step_h,
+                       config.DEEP_DAYS)  # fmt: skip
+        heal_pub = _floor_hour(now) - np.timedelta64(deep_h, 'h')
+        heal_raw = heal_pub - np.timedelta64(config.LEAD_HOURS, 'h')
+        heal = _series_for(config, name, cfg, refs, fetcher, heal_raw, now, heal_pub, alarms=False)
+        _assert_within_horizon(name, heal, now, deep_h + config.LEAD_HOURS, config.HORIZON_MARGIN_HOURS)
+        publisher.update(cfg, {r: stations[r] for r in heal}, heal, lease=config.LOCK_LEASE)
+
+
+def create(config, adapter, publisher, name, *, now=None, fetcher=None, stations=None):
+    """The first publish of one dataset, from the last ``DEEP_DAYS``. Pass one ``fetcher`` (and the
+    ``stations`` per series) to several calls so that each series is fetched once (``create_all``)."""
+    cfg = config.DATASETS[name]
+    if publisher.exists(cfg):
+        msg = f'{name}: the remote already exists; `create` publishes a new dataset only'
+        raise RuntimeError(msg)
+    now = _now() if now is None else np.datetime64(now, 'us')
+    pub_start = _floor_hour(now) - np.timedelta64(config.DEEP_DAYS * 24, 'h')
+    raw_start = pub_start - np.timedelta64(config.LEAD_HOURS, 'h')
+    st = adapter.stations(cfg['series']) if stations is None else stations[cfg['series']]
+    fetcher = Fetcher(adapter) if fetcher is None else fetcher
+    series = _series_for(config, name, cfg, _refs(cfg, st), fetcher, raw_start, now, pub_start)
+    if not series:
+        msg = f'{name}: no station returned data; nothing to create'
+        raise RuntimeError(msg)
+    logger.info('%s: creating with %d stations from %s', name, len(series), pub_start)
+    return publisher.create(cfg, {r: st[r] for r in series}, series)
+
+
+def create_all(config, adapter, publisher, *, now=None) -> list:
+    """``create`` every dataset whose remote is missing, fetching each series once. Returns the names created."""
+    now = _now() if now is None else np.datetime64(now, 'us')
+    todo = [n for n, cfg in config.DATASETS.items() if not publisher.exists(cfg)]
+    keys = sorted({config.DATASETS[n]['series'] for n in todo})
+    stations = {k: adapter.stations(k) for k in keys}
+    fetcher = Fetcher(adapter)
+    for name in todo:
+        create(config, adapter, publisher, name, now=now, fetcher=fetcher, stations=stations)
+    return todo
+
+
+def backfill(config, adapter, publisher, name, refs, *, start=None, end=None, lease=None) -> dict:
+    """Supervised: merge stations' stored records into the live dataset (history and holes only).
+
+    A subhourly dataset takes each station's record from its confirmed ``start`` in the station table; a
+    station without one is refused. A station with an empty record is skipped and named. ``start``/``end``
+    bound a batch: only whole intervals inside ``[start, end)`` are stored, computed from readings with a
+    head start and a lag, so batches meet without a seam: a batch stores the intervals labelled from
+    ``start`` rounded down to ``end`` rounded down. Quality codes are strict: an unranked code raises.
+    """
+    cfg = config.DATASETS[name]
+    if not publisher.exists(cfg):
+        msg = f'{name}: the remote does not exist; `create` it first'
+        raise RuntimeError(msg)
+    stations = adapter.stations(cfg['series'])
+    table = cfg.get('stations')
+    f_us = _freq_us_of(cfg)
+    lead = np.timedelta64(config.LEAD_HOURS, 'h')
+    series, skipped = {}, {}
+    for ref in refs:
+        if ref not in stations:
+            skipped[ref] = 'not a usable site in the current site list'
+            continue
+        cut = _station_start(cfg, ref)  # readings before a confirmed start are unfit: never read
+        if table is not None and cut is None:
+            skipped[ref] = 'no confirmed start in the station table'
+            continue
+        # a dated batch reads a head start before --start and a lag after --end, then keeps whole intervals
+        # only, so a seam between batches stores what one whole-record build stores
+        read_from = None if start is None else np.datetime64(start, 'us') - lead
+        if cut is not None:
+            read_from = cut if read_from is None else max(read_from, cut)
+        read_to = None if end is None else np.datetime64(end, 'us') + lead
+        t, v, q = adapter.record(cfg['series'], ref, start=read_from, end=read_to)
+        vals = dataset_values(config, cfg, ref, t, v, q, start=cut, strict=True)
+        if start is not None or end is not None:
+            # the interval holding --start is whole (the head start reads before it), so it belongs to this
+            # batch; the one holding --end is not (it belongs to the next batch, whose head start covers it)
+            lo = (
+                np.datetime64('1700-01-01', 'us')
+                if start is None
+                else np.datetime64((int(np.datetime64(start, 'us').astype('int64')) // f_us) * f_us, 'us')
+            )
+            # the last whole interval ends at or before `end`: keep labels before `end` rounded down
+            hi = None if end is None else np.datetime64((int(np.datetime64(end, 'us').astype('int64')) // f_us) * f_us,
+                                                         'us')  # fmt: skip
+            vals = _trim(vals, lo, hi)
+        if vals is None:
+            skipped[ref] = 'empty record'
+            continue
+        series[ref] = vals
+    for ref, why in skipped.items():
+        logger.warning('%s %s: skipped: %s', name, ref, why)
+    if not series:
+        return {'merged': 0, 'skipped': skipped}
+    report = publisher.update(cfg, {r: stations[r] for r in series}, series, lease=lease, allow_prepend=True,
+                              fill_only=True)  # fmt: skip
+    logger.info('%s: backfilled %d stations; %s', name, len(series), report)
+    return {'merged': len(series), 'skipped': skipped, 'report': report}
+
+
+def check(config, adapter, *, now=None) -> dict:
+    """A dry run: what an update would do now. Writes nothing."""
+    now = _now() if now is None else np.datetime64(now, 'us')
+    out = {'now': str(now), 'datasets': {}}
+    keys = sorted({cfg['series'] for cfg in config.DATASETS.values()})
+    stations = {k: adapter.stations(k) for k in keys}
+    for name, cfg in config.DATASETS.items():
+        st = stations[cfg['series']]
+        table = cfg.get('stations')
+        out['datasets'][name] = {
+            'stations': len(_refs(cfg, st)),
+            'table_refs_not_in_site_list': [] if table is None else sorted(set(table) - set(st)),
+            'usable_sites_not_in_table': [] if table is None else sorted(set(st) - set(table)),
+        }
+    return out
+
+
+# --- publishing ------------------------------------------------------------------------------------------
+
+
+def _build_kwargs(cfg):
+    enc = cfg['encoding']
+    # float64 by default: with float32, cfdb's offset-and-scale packing can round a value just below a half up
+    # to the next unit (0.65749975 m at precision 3 and min -5 is stored as 0.658); float64 stores it correctly
+    kw = {'variable': cfg['variable'], 'units': cfg['units'], 'standard_name': cfg.get('standard_name'),
+          'precision': enc['precision'], 'min_value': enc['min_value'], 'max_value': enc['max_value'],
+          'decoded_dtype': cfg.get('decoded_dtype', 'float64')}  # fmt: skip
+    if cfg.get('quality_code'):
+        kw['ancillary'] = {QUALITY_CODE_VAR: QUALITY_CODE}
+    return kw
+
+
+class CommonsPublisher:
+    """Publishes to a member bucket and the commons catalogue (ECan's pattern: data first, then the entry)."""
+
+    def __init__(self, commons: dict, member: dict, data_dir):
+        self.commons, self.member, self.data_dir = commons, member, str(data_dir)
+
+    def _conn(self, creds, db_key, db_url=None):
+        return ebooklet.S3Connection(access_key_id=creds['access_key_id'], access_key=creds['access_key'],
+                                           bucket=creds['bucket'], endpoint_url=creds['endpoint_url'], db_key=db_key,
+                                           db_url=db_url)  # fmt: skip
+
+    def _member(self, cfg):
+        key = cfg['member_key']
+        return self._conn(self.member, f"{self.member['db_key']}/{key}", f"{self.member['db_url']}/{key}")
+
+    def _cat_conn(self):
+        return self._conn(self.commons, self.commons['db_key'])
+
+    def _cat(self):
+        cat_conn = self._cat_conn()
+        return Catalogue(remotes=[cat_conn]), cat_conn
+
+    def _work(self, cfg):
+        return os.path.join(self.data_dir, f"{cfg['member_key']}.cfdb")
+
+    def exists(self, cfg) -> bool:
+        # a cleanly absent remote is False; any other failure (network, credentials) propagates
+        return bool(ebooklet.fsck(self._member(cfg)).db_object_exists)
+
+    def create(self, cfg, stations, series):
+        cat, cat_conn = self._cat()
+        # not leased: a first publish can hold the lock longer than an update's lease
+        return build_and_publish(cat, self._work(cfg), self._member(cfg), cat_conn, Metadata(**cfg['metadata']),
+                                 stations, series, **_build_kwargs(cfg))  # fmt: skip
+
+    def update(self, cfg, stations, series, *, lease=None, allow_prepend=False, fill_only=False):
+        cat, cat_conn = self._cat()
+        work = self._work(cfg)
+        res = update_and_publish(cat, work, self._member(cfg), cat_conn, stations, series, variable=cfg['variable'],
+                                 lock_lease=lease, allow_prepend=allow_prepend, fill_only=fill_only)  # fmt: skip
+        _prune(work)
+        return res['merge']
+
+
+class LocalPublisher:
+    """Keeps each dataset as a local cfdb file: for tests, and for a dry run against real data."""
+
+    def __init__(self, data_dir):
+        self.data_dir = str(data_dir)
+
+    def path(self, cfg):
+        return os.path.join(self.data_dir, f"{cfg['member_key']}.cfdb")
+
+    def exists(self, cfg) -> bool:
+        return os.path.exists(self.path(cfg))
+
+    def create(self, cfg, stations, series):
+        build_local(self.path(cfg), Metadata(**cfg['metadata']), stations, series, **_build_kwargs(cfg))
+        return {'path': self.path(cfg)}
+
+    def update(self, cfg, stations, series, *, lease=None, allow_prepend=False, fill_only=False):  # noqa: ARG002
+        with open_dataset(self.path(cfg), flag='w') as ds:
+            return merge_dataset(ds, stations, series, variable=cfg['variable'], allow_prepend=allow_prepend,
+                                 fill_only=fill_only)  # fmt: skip
+
+
+def _prune(work):
+    """Compact the local working file after a publish (ECan's _prune_local). Never fatal."""
+    try:
+        with open_dataset(work, flag='w') as ds:
+            ds.prune()
+    except Exception:  # the data is already published; a failed compaction leaves a large file, not a wrong one
+        logger.warning('local prune of %s failed (harmless)', work, exc_info=True)
+
+
+# --- the command line ------------------------------------------------------------------------------------
+
+
+def _load_toml(env, default, section):
+    path = os.environ.get(env, os.path.expanduser(default))
+    with open(path, 'rb') as f:
+        doc = tomllib.load(f)
+    return doc[section], doc
+
+
+def main(config, make_adapter, argv=None) -> int:
+    """The council repo's entry point: ``sys.exit(runner.main(config, make_adapter))``.
+
+    Credentials: the commons from ``ENVLIB_COMMONS_TOML`` (default ``~/.envlib/commons.toml``), the member
+    bucket from ``ENVLIB_MEMBER_TOML`` (default ``config.MEMBER_TOML``). Sentry's DSN from ``SENTRY_DSN``, or
+    the member toml's ``[sentry] dsn``. ``--local DIR`` publishes to local files instead (a dry run).
+    """
+    p = argparse.ArgumentParser(description="Keep a station source's datasets up to date on the envlib commons.")
+    p.add_argument('command', choices=('update', 'create', 'backfill', 'check'), nargs='?', default='update')
+    p.add_argument('--dataset')
+    p.add_argument('--stations', help='comma-separated refs (backfill)')
+    p.add_argument('--start')
+    p.add_argument('--end')
+    p.add_argument('--lease', type=int, help="the backfill session's lock lease, seconds")
+    p.add_argument('--local', help='publish to local cfdb files in this directory instead of the commons')
+    args = p.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s', datefmt='%H:%M:%S')
+    member, member_doc = _load_toml('ENVLIB_MEMBER_TOML', config.MEMBER_TOML, 'member')
+    # a local dry run (--local) and `check` never report: the DSN is production's
+    dsn = None if (args.local or args.command == 'check') else (os.environ.get('SENTRY_DSN') or
+                                                                 member_doc.get('sentry', {}).get('dsn'))  # fmt: skip
+    try:
+        sentry_sdk.init(dsn=dsn, traces_sample_rate=0, integrations=[LoggingIntegration(event_level=None)])
+    except Exception:  # a malformed DSN must never take the ingest down
+        logger.warning('Sentry init failed; continuing without error reporting', exc_info=True)
+    adapter = make_adapter()
+    if args.command == 'check':
+        print(check(config, adapter))  # noqa: T201 - the command's output
+        return 0
+    if args.local:
+        publisher = LocalPublisher(args.local)
+    else:
+        commons, _ = _load_toml('ENVLIB_COMMONS_TOML', '~/.envlib/commons.toml', 'commons')
+        data_dir = os.environ.get('INGEST_DATA_DIR', tempfile.gettempdir())
+        os.makedirs(data_dir, exist_ok=True)
+        publisher = CommonsPublisher(commons, member, data_dir)
+    try:
+        if args.command == 'update':
+            failed = update(config, adapter, publisher)
+            if failed:
+                logger.error('run finished with failures: %s', failed)
+            return 1 if failed else 0
+        if args.command == 'create':
+            if args.dataset:
+                create(config, adapter, publisher, args.dataset)
+            else:
+                logger.info('created: %s', create_all(config, adapter, publisher))
+            return 0
+        if not args.dataset:
+            p.error('backfill needs --dataset')
+        refs = [r.strip() for r in (args.stations or '').split(',') if r.strip()]
+        if not refs:
+            p.error('backfill needs --stations')
+        res = backfill(config, adapter, publisher, args.dataset, refs, start=args.start, end=args.end,
+                       lease=args.lease)  # fmt: skip
+        print(res)  # noqa: T201 - the command's output
+        return 0
+    finally:
+        sentry_sdk.flush()
+
+
+if __name__ == '__main__':
+    sys.exit('run through a council repo: runner.main(config, make_adapter)')

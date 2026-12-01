@@ -663,6 +663,9 @@ def test_merge_heals_on_empty_window(tmp_path):
         'anc_qc_rejected': 0,
         'dropped_before_axis': 0,
         'new_rows_for_existing_refs': 0,
+        'prepended_steps': 0,
+        'kept_existing': 0,
+        'kept_existing_differs': 0,
     }
     with open_dataset(str(p)) as ds:
         assert ds['station_id'].attrs['cf_role'] == 'timeseries_id'
@@ -962,12 +965,10 @@ def test_no_ancillary_collapses_to_old_behaviour(tmp_path):
     assert r['anc_qc_rejected'] == 0  # key present and inert on the no-ancillary path
 
 
-def test_ancillary_repeat_merge_is_value_stable_not_byte_stable(tmp_path):
-    # Pins the real contract, and guards against over-claiming it. A repeated non-empty merge is
-    # idempotent in VALUES on both planes, but NOT byte-stable: booklet appends, so the file grows
-    # a little each run (dead space, prunable). This is pre-existing and independent of ancillary
-    # support — test_heal_rerun_is_upload_clean's byte claim holds only for an EMPTY window, which
-    # returns before any write.
+def test_ancillary_repeat_merge_is_value_stable_and_byte_stable(tmp_path):
+    # A repeated non-empty merge is idempotent in VALUES on both planes and, since toolkit 0.10.0, byte-stable
+    # too: a slot whose incoming value and code equal what is stored is not a change, so the second run writes
+    # nothing (before 0.10.0 booklet appended a rewrite of the same bytes every run, which a push re-uploads).
     stns = stations_dict({'A': (172.5, -43.5, 'Alpha')})
     p = tmp_path / 'sf.cfdb'
     build_local(p, make_meta(), stns, _series_qc({'A': [1.0, 2.0, 3.0, 4.0]}, {'A': [600, 600, 600, 600]}),
@@ -983,7 +984,7 @@ def test_ancillary_repeat_merge_is_value_stable_not_byte_stable(tmp_path):
     v2, c2, h2 = _run()
     np.testing.assert_array_equal(np.nan_to_num(v1, nan=-1), np.nan_to_num(v2, nan=-1))
     np.testing.assert_array_equal(np.nan_to_num(c1, nan=-1), np.nan_to_num(c2, nan=-1))
-    assert h1 != h2  # documents the append-growth; flip this if cfdb ever becomes write-eliding
+    assert h1 == h2  # the second, identical merge wrote nothing
 
 
 # --- chunked writes: build_local must never materialise a whole plane --------------------------

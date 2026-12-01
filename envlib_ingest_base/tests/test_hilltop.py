@@ -605,3 +605,68 @@ def test_a_failed_piece_write_leaves_no_partial_file(src, fake, tmp_path, monkey
                              end=np.datetime64('2025-03-01'), now='2026-01-01')  # fmt: skip
     d = hilltop.site_dir(tmp_path, SERVER, 'Flow', '423')
     assert not list(d.glob('*.npz'))  # the write went to a temporary file, removed on failure
+
+
+# --- the runner's adapter ----------------------------------------------------------------------------------
+
+SERIES = {
+    'flow': {'measurement': 'Flow', 'variable': 'streamflow', 'statistic': 'point', 'units': 'cumecs'},
+    'stage': {'measurement': 'Water Level', 'variable': 'gage_height', 'statistic': 'point', 'units': 'm'},
+}
+
+
+def test_adapter_publishes_only_usable_sites(src):
+    adapter = hilltop.HilltopAdapter(src, SERIES, usable=lambda sid, _row: sid == '423')
+    assert sorted(adapter.stations('stage')) == ['423']
+    default = hilltop.HilltopAdapter(src, SERIES)  # default rule: DataLicense 'CC BY 4.0' (both fixture sites)
+    assert sorted(default.stations('stage')) == ['128', '423']
+
+
+def test_adapter_refuses_an_unknown_configured_unit(src):
+    with pytest.raises(ValueError, match=r'not in hilltop\.UNITS'):
+        hilltop.HilltopAdapter(src, {'flow': dict(SERIES['flow'], units='furlongs')})
+
+
+def test_adapter_check_refuses_a_site_whose_unit_no_longer_matches(src, fake):
+    adapter = hilltop.HilltopAdapter(src, SERIES)
+    adapter.stations('flow')
+    assert adapter.check('flow', ['423']) == {}
+    fake.measurement_list = fake.measurement_list.replace('<Units>cumecs</Units>', '<Units>l/s</Units>')
+    refused = adapter.check('flow', ['423'])
+    assert list(refused) == ['423'] and "units 'l/s', config expects 'cumecs'" in refused['423']
+
+
+def test_adapter_fetches_in_the_configured_unit(src, fake):
+    adapter = hilltop.HilltopAdapter(src, SERIES)
+    adapter.stations('flow')
+    t_local = five_min_local('2026-01-01T12:00', '2026-01-01T12:30')
+    fake.series[(KAN, 'Flow')] = (t_local, np.arange(t_local.size, dtype=float), None)
+    t, v, _q = adapter.fetch('flow', '423', t_local[0] - NZST, t_local[-1] - NZST)
+    assert t.size == t_local.size and t[0] == (t_local[0] - NZST).astype('datetime64[us]')
+    assert v.tolist() == list(range(t_local.size))
+
+
+def test_adapter_skips_a_bad_siteid_at_an_unusable_site_and_raises_at_a_usable_one(src, fake):
+    fake.sitelist = _sitelist(('A', '1', -38.1), ('B', None, -38.2), ('C', '7', -38.3), ('D', '7', -38.4))
+    adapter = hilltop.HilltopAdapter(src, SERIES, usable=lambda sid, _row: sid == '1')
+    assert sorted(adapter.stations('stage')) == ['1']  # B (no SiteID) and C/D (shared 7) are not usable: skipped
+    adapter = hilltop.HilltopAdapter(src, SERIES, usable=lambda sid, _row: sid in ('1', '7'))
+    with pytest.raises(ValueError, match="SiteID '7' is shared by 'C' and 'D' \\(a usable site\\)"):
+        adapter.stations('stage')
+    adapter = hilltop.HilltopAdapter(src, SERIES, usable=lambda _sid, _row: True)
+    with pytest.raises(ValueError, match="site 'B' has no SiteID"):
+        adapter.stations('stage')
+
+
+def test_adapter_record_reads_the_cache_clipped(src, fake, tmp_path):
+    rows, _ = src.sites('Water Level')
+    m = src.measurement(KAN, 'Water Level', variable='gage_height', statistic='point')
+    t_local = five_min_local('2026-01-01T00:00', '2026-01-02T00:00')
+    fake.series[(KAN, 'Water Level')] = (t_local, np.ones(t_local.size), None)
+    hilltop.cache_record(src, '423', rows['423'], m, tmp_path, start=t_local[0] - NZST, end=t_local[-1] - NZST,
+                         now='2026-02-01T00:00')  # fmt: skip
+    adapter = hilltop.HilltopAdapter(src, SERIES, cache_dir=tmp_path)
+    t, _v, _q = adapter.record('stage', '423', start='2025-12-31T18:00', end='2025-12-31T19:00')
+    assert t.size == 13 and str(t[0]).startswith('2025-12-31T18:00') and str(t[-1]).startswith('2025-12-31T19:00')
+    with pytest.raises(ValueError, match='no cache_dir'):
+        hilltop.HilltopAdapter(src, SERIES).record('stage', '423')

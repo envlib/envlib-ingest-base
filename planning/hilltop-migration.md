@@ -40,3 +40,111 @@ The record of the OPEN_WORK item "Move the Hilltop councils from tethys to envli
     - **Smaller:** an assessment that finds no site list raises; measurement names match regardless of case; the forecast builder logs changed station text too, and the warning names the stations. Backlog: "An HTTP 5xx reply with an empty `<Hilltop>` body is cached as an empty, final piece".
     - **Pre-existing, unchanged:** ECan's cadence guard skips a wet-only gauge whose wet hours in a window are scattered (Fable, synthetic: 19 of 23 isolated wet hours never stored). The same as 0.8.1; it bears on OPEN_WORK "Are ECan's left-out rain hours dry?".
   - **Released 2026-11-29:** hilltop-py 2.4.1 (wheel sources match git `c4144f3`) and envlib-ingest-base 0.9.0 (wheel matches `c1f6aac`); base image `envlib-ingest-base:0.9.0` pushed (envlib 0.1.9, cfdb 0.12.1, ebooklet 0.13.2, booklet 0.12.11, s3func 0.10.0; no `[hilltop]` extra). The ECan rollout (re-lock, image, deploy, gate on the released wheel) is the open part of plan 1 (OPEN_WORK, the Hilltop item's status line).
+  - **ECan rollout, 2026-11-30.** The marker change is merged to `-ecan-env` `main` (`c666cd0`), and the lock is on 0.9.0 (`e4ee860`). Mike built, pushed and deployed image `envlib-ingest-ecan-env-raw:0.12` on base 0.9.0. Inside the image, `pip list` shows envlib-ingest-base 0.9.0, envlib 0.1.9, cfdb 0.12.1, ebooklet 0.13.2, booklet 0.12.11 and s3func 0.10.0, and `source.py` holds `WINDOW_START_MARGIN_H = 2` and the `mark_missing_slots` call. The ECan gate was re-run on the merged code against 0.8.1's `resample.py` (from `774d976`). Results: 3 sites identical, 86 differing only by their first hour, 0 straddles, and one DIFF at 326112. That DIFF was the gate's own two fetches: ECan published the 18:59:59 reading between them. Re-run alone, 326112 differed only by its first hour. The gate's docstring now names this hazard.
+  - **Live check after the deploy, 2026-11-30 02:59 UTC.** The published rain dataset (last step 01:00) was compared with a fresh `1_Week` fetch through `fetch_and_resample`, using each station's live point. Two stations, 305810 and 310311, each have a second, dead point under another `station_id`. All 14,474 station-hours agreed except the latest two at 219910. Earlier, at 02:45, 14 stations' newest hour was stored low (307001: 3.0 stored, 16.0 at ECan): ECan fills in an hour's total as telemetry arrives, and the 02:49 run's 2-day window overwrote each of them. This predates 0.9.0.
+  - **Rain re-fetch, 2026-11-30 20:06 UTC (Mike's go).** To repair hours that pre-0.9.0 images stored truncated, production's `ingest.run_dataset('precipitation', …)` was run once in image `:0.12`, with `config.DEEP_UPDATE_PERIOD = '1_Month'` and `DEEP_UPDATE_UTC_HOUR` set to the current hour in-process, between two cron runs. It fetched 90 sites, pushed 51 KB and committed. Before, against ECan direct `1_Month` (each ref's live point): 62,660 of 62,716 station-hours agreed, with 40 low (26 at 12 UTC, mostly 0.5), 15 high (small ECan revisions, chiefly 314412) and 1 NaN. After: 62,722 of 62,722 agree. ECan's month starts at 2026-10-31T21; earlier hours are out of the endpoint's reach. The comparison script is `planning/ecan_rain_month_compare.py`.
+  - **Plan 1 closure** (moved from OPEN_WORK on 2026-12-01, the item's size budget):
+    - **Plan 1 status (2026-11-30): done; plan 2 is next.** Three review rounds, findings fixed (`planning/hilltop-migration.md`, "Plan 1"); no further rounds (Mike). hilltop-py 2.4.1 is released (wheel matches git `c4144f3`). envlib-ingest-base 0.9.0 is released (PyPI 2026-11-29; the wheel matches git `c1f6aac`), with `hilltop`, `hilltop_assess` and `intervals`, the station text fields, and `resample('sum')`'s straddle rule, first-stamp rule and guarded missing-slot markers; the base image `envlib-ingest-base:0.9.0` is pushed (without the `[hilltop]` extra). **ECan rollout (2026-11-30):** merged to `-ecan-env` `main` and re-locked. Image `envlib-ingest-ecan-env-raw:0.12` (base 0.9.0) is pushed and deployed (Mike); its contents and the re-run gate are checked (`planning/hilltop-migration.md`, "ECan rollout"). Its runs succeed (Mike), and on 2026-11-30 at 02:59 UTC the stored rain matched a fresh `1_Week` ECan fetch at 14,472 of 14,474 station-hours (`planning/hilltop-migration.md`, "Live check").
+  - **Repo per council (Mike, 2026-12-01).** Replaces the one shared `envlib-ingest-hilltop` repo of 2026-11-28. The reasons: it matches the one-source-per-repo convention, each council is its own owner with its own licence, bucket and credentials, failures and deploys stay separate, and it maps one-to-one onto `tethys-extraction-<council>`.
+    Mike added that councils change data systems, so the repo is the council, not the system: a switch changes only the adapter its config names. The toolkit holds the adapters and a system-agnostic runner; how far the runner generalises (and whether ECan moves onto it) is decided in plan 2 and after GDC, per OPEN_WORK "Consider promoting the ingest orchestration into envlib-ingest-base".
+  - **Plan 2 (2026-12-01): onboarding GDC.** The plan is approved as draft 4 after review round `hilltop-plan-2`
+    (Fable + Sonnet; results in `~/git/ai-review-harness/results/hilltop-plan-2/`). Phase A is real-time ingestion
+    (the priority); phase B is history, which Mike backfills in stages later.
+    - **Server-side aggregation is unusable (both arms; re-checked).** Where both the server and `resample` have
+      a value they agree exactly, in every era tested (a stage day: 21 hours to 2e-7; a rain week: 169 hours to
+      4e-16, with the server's stamp read as the interval's END). But GDC's server fills unmarked holes:
+      - rain `Total` returned 0.0 for all 29 hours of East Cape at Lighthouse's outage (2026-11-03 09:46 → 11-04
+        14:56);
+      - stage `Average` returned 721 values of 0.822 for March 1961 at Kanakanaia, a month with no readings;
+      - `Total` spreads a daily manual read evenly over 24 hours;
+      - only gaps GDC marked with `<Gap/>` are left out, and `GapTolerance` is ignored.
+      So every value is computed by the toolkit from raw readings (Mike: "most councils aren't diligent enough to
+      put gap markers").
+    - **Other review findings, verified:**
+      - GDC processes in batches 36–70 days apart. A stretch from 2026-06-01 to 08-11 at Kanakanaia was still
+        code 0 on 11-28, and older decades are mostly code 200.
+      - At irregular stations, an update can store an interval a single build refuses: the resampler's local
+        median is centred, so a window's newest end decides without look-ahead.
+      - The inactive-series skip as drafted was defective and stateful.
+      - The merge's global-minimum memory premise was out of date: the merge has worked per station since 0.3.0.
+    - **Mike's decisions:**
+      - real-time products follow GDC's edits for 7 days only: an hourly 6-h window and a daily 7-day sweep
+        ("keeping up with council changes to their raw data is practically impossible");
+      - a fixed 2-h head start, and the irregular-station drift accepted (the simpler option);
+      - real time first, then history for both products, in stages;
+      - the site rule: `DataLicense` is `CC BY 4.0`, or a listed GDC site without the field (GDC gave
+        permission for its monitoring data in the past), never a third-party site;
+      - the subhourly datasets: flow and stage as a 10-min `mean`, rain as a 10-min `sum`, on the grid of GDC's
+        met and soil logging (the `point` of 2026-11-28 is replaced);
+      - quality codes on all six datasets: the worst NEMS code per interval, with code 0 ranked with 200, just
+        below it;
+      - a server survey for every council before its plan.
+    - **Measured (2026-12-01):**
+      - **Raw XML size:** 54–64 bytes per reading with codes, uncompressed (both arms).
+      - **Usable sites:** 130 of 195 measurement-sites carry `CC BY 4.0`. Under the site rule, 170 series are
+        usable (40 flow, 54 stage, 76 rain).
+      - **The 60-day pull** cached the 120 active series: 414 requests, 0.378 GB, 0 failures.
+      - **1-min rain is mostly single bucket tips.** The median gauge was dry in 99.45 % of minutes, and wet
+        minutes were 0.2 mm (23,280) or 0.5 mm (4,050).
+      - **Gisborne Airport Met Station (4211)** logs at 10 min from 2017-07-12. It is GDC's own and a full met
+        station.
+      - **The survey:** 1,292 sites and 972 measurement names, 85 of them continuous. Met and soil log at
+        10 min, groundwater at 5–10 min.
+    - **Built (toolkit 0.10.0 and `envlib-ingest-gdc`):**
+      - **The toolkit:** the runner, `quality`, `hilltop_survey`, `HilltopAdapter`, `merge_dataset(allow_prepend=,
+        fill_only=)` and the base image's `[hilltop]` extra.
+      - **Change-only writes:** the merge writes only the span that changes, so an unchanged chunk keeps its
+        timestamp and is not re-pushed.
+      - **float64 by default:** the runner decodes new datasets as float64. With float32, cfdb's offset-and-scale
+        packing stored 0.65749975 m (precision 3, minimum −5) as 0.658, because (x+5)·1000 rounds to 5657.5 in
+        float32. That limit applies to every dataset built with `decoded_dtype='float32'`: at most one unit in the
+        last stored decimal.
+      - **cfdb's `Coordinate.prepend`** adds history as new chunks at negative positions, and leaves every
+        existing data chunk byte-identical.
+    - **Checks:**
+      - 387 tests, 15.4 s (349 in 13.3 s before);
+      - 19 mutants of the new code, all killed (three survived the first pass, and their tests were strengthened);
+      - **a local dry run against GDC:** `create` of all six datasets took 47 s, then an `update` 31 s. All 137,189
+        stored values equal the cached raw readings through the same code. A three-station backfill prepended
+        1,273 hours, kept 501 live values (3 differ: the cache's newest partial hour) and rewrote no live chunk.
+    - **Code review `hilltop-code-p2` (Fable + Sonnet, 2026-12-01).** Results are in
+      `~/git/ai-review-harness/results/hilltop-code-p2/`. Fable ran 20 mutants and `CommonsPublisher` end to end on a
+      mock S3; Sonnet ran 176 prepend combinations and a value/code oracle. Neither used subagents.
+      - **Held:**
+        - updates equal a single build on regular logging, through stations joining and leaving, outages
+          across window edges, varying minutes and lag, and a healed 3-day cron outage;
+        - prepend and `fill_only` are exact;
+        - the commons publish path is right;
+        - live GDC runs gave 0 alarms.
+      - **Fixed the same day (Mike's rulings where marked):**
+        - **Mean quality codes counted readings across a hole** (222 of 2,095 intervals in random series). The
+          rule is now the resampler's own: both endpoints of every segment that overlaps the interval and is not
+          a hole. An oracle test, which perturbs each reading and checks which values move and which codes it
+          sets, now covers mean, sum and point; the old rule fails it.
+        - **A failed merge** deletes the working cache, so a half-written backfill is never published later.
+        - **Dated backfill batches** read a head start and a lag and store whole intervals only, so batches meet
+          without a seam (both arms showed partial seam intervals stored permanently).
+        - **Backfill codes are strict:** an unranked code raises.
+        - **A station table's `start`** is honoured by `create` and `update` too, and a start inside an interval
+          never stores its partial mean.
+        - **A failed daily check** skips the check, not the run. A refused site is reported as a Sentry warning.
+          It is still refused for that run only: verifying each fetch's unit is backlog (Mike).
+        - **The mean alarm** compares with the dataset's interval, not the slot.
+        - **A station-table ref missing from the site list** is logged as a warning.
+        - **A missing or shared SiteID at a site the usable rule rejects** is skipped and logged; at a usable site
+          it still raises (Mike).
+        - **The merge skips identical values**, so a re-supplied window rewrites no chunk (Mike: yes).
+        - **The survey** records "No data from" as no data and writes its store atomically.
+        - **Deletions are not followed:** this is documented in the descriptions and the README (Mike).
+        - **Site 2892** is kept: Harvest manages the logging there, it does not own the site (Mike).
+      - **Tests:** the wiring the arms found untested is now covered: `HilltopAdapter`, `main --local`, the lease,
+        the `Fetcher`, the heal threshold, the horizon guard, the backfill's `start`, and outages longer than the
+        window without a deep sweep. 427 tests, 18.5 s. Every mutant from both arms and from the fixes is killed,
+        except two redundant guards: `backfill` cuts a confirmed start in two places, so removing either one alone
+        changes nothing.
+      - **Backlog or documented:**
+        - verifying each fetch's unit (hilltop-py 2.4.2);
+        - backfill memory and the event-only rain eras, both on the phase-B item;
+        - a coarse logger silent just over the head start;
+        - a rain station without a slot losing the first interval after a long outage until the deep sweep;
+        - a SiteID renumbered at the same coordinates.

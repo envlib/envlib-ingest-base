@@ -26,7 +26,7 @@ def test_update_and_publish_forwards_the_lease_to_both_sessions(monkeypatch, lea
         opens.append((flag, kw))
         yield object()
     monkeypatch.setattr(tsortho, 'open_edataset', fake_open)
-    monkeypatch.setattr(tsortho, 'merge_dataset', lambda ds, stations, series, variable: {'merged': True})
+    monkeypatch.setattr(tsortho, 'merge_dataset', lambda ds, stations, series, variable, **_kw: {'merged': True})
     cat = RecordingCat()
     kw = {} if lease is None else {'lock_lease': lease}
     out = tsortho.update_and_publish(cat, 'w.cfdb', 'member', 'rcg', {}, {}, variable='v', **kw)
@@ -54,7 +54,7 @@ def _run_with_lock(monkeypatch, tmp_path, lock):
     def fake_open(conn, path, flag, **kw):
         yield FakeEDataset(lock)
     monkeypatch.setattr(tsortho, 'open_edataset', fake_open)
-    monkeypatch.setattr(tsortho, 'merge_dataset', lambda ds, stations, series, variable: {'merged': True})
+    monkeypatch.setattr(tsortho, 'merge_dataset', lambda ds, stations, series, variable, **_kw: {'merged': True})
     work = tmp_path / 'w.cfdb'
     for name in ('w.cfdb', 'w.cfdb.remote_index', 'w.cfdb.changelog', 'w.cfdbx', 'other.cfdb'):
         (tmp_path / name).write_bytes(b'x')
@@ -91,3 +91,20 @@ def test_build_and_publish_forwards_the_lease(tmp_path, lease):
     tsortho.build_and_publish(cat, tmp_path / 'p.cfdb', None, None, make_meta(), stations_dict(STNS3),
                               _series3(60, with_qc=False), group_bytes=1 << 20, **kw, **ENC)
     assert cat.calls == [dict(group_bytes=1 << 20, **kw)]
+
+
+def test_a_merge_that_fails_part_way_is_discarded_and_not_published(monkeypatch, tmp_path):
+    """Round hilltop-code-p2 (both arms): a crash between a value plane and its code plane must never be
+    published by a later run from the same working cache."""
+    lock = FakeLock(holds=True, reason=None)
+    cat, _work, run = _run_with_lock(monkeypatch, tmp_path, lock)
+
+    def crash(*_a, **_k):
+        msg = 'killed between the value write and the code write'
+        raise MemoryError(msg)
+
+    monkeypatch.setattr(tsortho, 'merge_dataset', crash)
+    with pytest.raises(MemoryError):
+        run()
+    assert cat.calls == []  # nothing published
+    assert sorted(p.name for p in tmp_path.iterdir()) == ['other.cfdb', 'w.cfdbx']  # cache and sidecars gone

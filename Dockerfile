@@ -1,5 +1,5 @@
 # Base image for the envlib ingest family: the RELEASED toolkit + its full stack, straight
-# from PyPI — the package's own pyproject is the single source of truth for dependencies
+# from PyPI, with the [hilltop] extra (hilltop-py and pandas) for the Hilltop councils (0.10.0) — the package's own pyproject is the single source of truth for dependencies
 # (no separately-maintained requirements files to drift; the cfdb >= 0.9.4 encoder-fix
 # floor is enforced by the toolkit's requires_dist). Downstream ingest repos build
 # `FROM envlib-ingest-base:<tag>` and add only their source + their own extra deps.
@@ -11,6 +11,6 @@ FROM python:3.12-slim
 ARG TOOLKIT_VERSION
 
 RUN pip install --no-cache-dir -U pip && \
-    pip install --no-cache-dir "envlib-ingest-base==${TOOLKIT_VERSION:?pass the TOOLKIT_VERSION build-arg (see docker-compose.yml)}"
+    pip install --no-cache-dir "envlib-ingest-base[hilltop]==${TOOLKIT_VERSION:?pass the TOOLKIT_VERSION build-arg (see docker-compose.yml)}"
 
 CMD ["python"]

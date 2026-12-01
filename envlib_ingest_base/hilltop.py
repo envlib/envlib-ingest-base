@@ -132,6 +132,13 @@ def reachable_start(now=None) -> np.datetime64:
     return np.datetime64(back + datetime.timedelta(days=1)).astype(_US)
 
 
+def server_key(base_url, hts) -> str:
+    """The cache key for one server and hts file: host, path and hts file, so two councils that both
+    serve ``data.hts`` never share a cache (``HilltopSource.server``; ``hilltop_assess --server``)."""
+    u = urllib.parse.urlsplit(base_url)
+    return f'{u.netloc}{u.path}'.strip('/').replace('/', '_') + f'_{hts}'
+
+
 class HilltopSource:
     """One Hilltop server and hts file. Constructing it makes one SiteList request (hilltop-py
     checks the server answers)."""
@@ -141,9 +148,7 @@ class HilltopSource:
     ):
         self.base_url = base_url
         self.hts = hts
-        # the cache key: host, path and hts file, so two councils that both serve data.hts never share
-        u = urllib.parse.urlsplit(base_url)
-        self.server = f'{u.netloc}{u.path}'.strip('/').replace('/', '_') + f'_{hts}'
+        self.server = server_key(base_url, hts)
         self.utc_offset = utc_offset
         self._offset = _offset(utc_offset)
         self.max_consecutive_failures = max_consecutive_failures
@@ -158,28 +163,44 @@ class HilltopSource:
         ``SITE_PARAMETERS`` field (None when missing). Returns ``(rows, no_coordinates)``: sites
         without coordinates are left out and named. Raises on a missing or duplicate SiteID.
         """
+        rows, no_coords, problems = self.site_rows(measurement)
+        if problems:
+            raise ValueError(problems[0]['message'])
+        return rows, no_coords
+
+    def site_rows(self, measurement) -> tuple[dict, list, list]:
+        """``sites`` without raising: returns ``(rows, no_coordinates, problems)``, where ``problems`` lists
+        ``{'message', 'site_id', 'rows'}`` for each missing SiteID (``site_id`` None, one row) and each SiteID
+        shared by several sites (all of them, none kept in ``rows``). The caller decides whether a problem
+        matters (``HilltopAdapter`` fails only when a usable site is involved)."""
         df = self.ht.get_site_list(location='LatLong', measurement=measurement,
                                    site_parameters=list(SITE_PARAMETERS), convert=False)  # fmt: skip
-        rows, no_coords = {}, []
+        by_id, no_coords, problems = {}, [], []
         for rec in df.to_dict('records'):
             name = rec['SiteName']
             sid = _text(rec.get('SiteID'))
-            if sid is None:
-                msg = f'site {name!r} has no SiteID: station_ref needs one at every site'
-                raise ValueError(msg)
-            if sid in rows:
-                msg = f'SiteID {sid!r} is shared by {rows[sid]["SiteName"]!r} and {name!r}'
-                raise ValueError(msg)
             lat, lon = _text(rec.get('Latitude')), _text(rec.get('Longitude'))
-            if lat is None or lon is None:
+            if sid is not None and (lat is None or lon is None):
                 no_coords.append(name)
                 continue
-            row = {'SiteName': name, 'lat': float(lat), 'lon': float(lon)}
+            row = {'SiteName': name, 'lat': None if lat is None else float(lat),
+                   'lon': None if lon is None else float(lon)}  # fmt: skip
             row |= {k: _text(rec.get(k)) for k in SITE_PARAMETERS}
-            rows[sid] = row
+            if sid is None:
+                problems.append({'message': f'site {name!r} has no SiteID: station_ref needs one at every site',
+                                 'site_id': None, 'rows': [row]})  # fmt: skip
+                continue
+            by_id.setdefault(sid, []).append(row)
+        rows = {}
+        for sid, rs in by_id.items():
+            if len(rs) > 1:
+                names = ' and '.join(repr(r['SiteName']) for r in rs)
+                problems.append({'message': f'SiteID {sid!r} is shared by {names}', 'site_id': sid, 'rows': rs})
+                continue
+            rows[sid] = rs[0]
         if no_coords:
             logger.info('%s: %d site(s) without coordinates left out: %s', measurement, len(no_coords), no_coords)
-        return rows, no_coords
+        return rows, no_coords, problems
 
     def measurement(self, site_name, name, *, variable, statistic) -> dict:
         """The MeasurementList row for ``name`` at ``site_name``, checked, plus ``factor`` (the
@@ -500,3 +521,84 @@ def read_record(cache_dir, server, measurement, site_id) -> tuple:
             qs.append(z['q'])
     t, v, q, _nc = _dedupe(np.concatenate(ts).astype(_US), np.concatenate(vs), np.concatenate(qs))
     return t, v, q
+
+
+# --- the runner's adapter ---------------------------------------------------------------------------------
+
+
+class HilltopAdapter:
+    """``runner.Adapter`` for one Hilltop server.
+
+    ``series``: a council config's ``SERIES`` (``{key: {'measurement', 'variable', 'statistic', 'units'}}``).
+    ``usable(site_id, site_list_row)`` decides which sites are published (default: a ``DataLicense`` of
+    ``'CC BY 4.0'``). ``cache_dir``: the raw cache ``record`` reads (for ``backfill``).
+
+    Each run makes one SiteList request per series (SiteID to SiteName, which councils rename). A missing or
+    shared SiteID at a site the ``usable`` rule rejects is skipped and logged; at a usable site it raises.
+    Updates fetch with the configured measurement name and unit; the units table gives the conversion.
+    ``check`` (the daily measurement check) asks each site's MeasurementList: a site whose row no longer
+    matches config (another unit, another datasource kind) is refused for that run only and reported, and
+    the next run fetches it again. Verifying the unit on every fetch is backlog (OPEN_WORK "Verify each
+    fetch's unit").
+    """
+
+    def __init__(self, source: HilltopSource, series: dict, *, usable=None, cache_dir=None):
+        self.source = source
+        self.series = series
+        self.usable = usable or (lambda _sid, row: row.get('DataLicense') == 'CC BY 4.0')
+        self.cache_dir = cache_dir
+        self._rows = {}
+        for key, s in series.items():
+            if UNITS.get(s['variable'], {}).get(s['units']) is None:
+                msg = f'series {key!r}: unit {s["units"]!r} is not in hilltop.UNITS for {s["variable"]!r}'
+                raise ValueError(msg)
+
+    def stations(self, key) -> dict:
+        meas = self.series[key]['measurement']
+        rows, _no_coords, problems = self.source.site_rows(meas)
+        for p in problems:
+            if any(self.usable(p['site_id'], r) and r['lat'] is not None for r in p['rows']):
+                msg = f'{meas}: {p["message"]} (a usable site)'
+                raise ValueError(msg)
+            logger.warning('%s: %s; skipped (not a usable site)', meas, p['message'])
+        self._rows[key] = {sid: r for sid, r in rows.items() if self.usable(sid, r)}
+        return stations(self._rows[key])
+
+    def _row(self, key) -> dict:
+        s = self.series[key]
+        return {'MeasurementName': s['measurement'], 'factor': UNITS[s['variable']][s['units']]}
+
+    def _site_name(self, key, ref) -> str:
+        if key not in self._rows:
+            self.stations(key)
+        return self._rows[key][ref]['SiteName']
+
+    def fetch(self, key, ref, start, end) -> tuple:
+        t, v, q, _nc = self.source.fetch(self._site_name(key, ref), self._row(key), start, end)
+        return t, v, q
+
+    def check(self, key, refs) -> dict:
+        s = self.series[key]
+        refused = {}
+        for ref in refs:
+            try:
+                m = self.source.measurement(self._site_name(key, ref), s['measurement'], variable=s['variable'],
+                                            statistic=s['statistic'])  # fmt: skip
+            except SiteRefused as e:
+                refused[ref] = str(e)
+                continue
+            if m.get('Units') != s['units']:
+                refused[ref] = f'units {m.get("Units")!r}, config expects {s["units"]!r}'
+        return refused
+
+    def record(self, key, ref, start=None, end=None) -> tuple:
+        if self.cache_dir is None:
+            msg = 'HilltopAdapter has no cache_dir: record (backfill) reads the raw cache'
+            raise ValueError(msg)
+        t, v, q = read_record(self.cache_dir, self.source.server, self.series[key]['measurement'], ref)
+        keep = np.ones(t.size, bool)
+        if start is not None:
+            keep &= t >= np.datetime64(start, 'us')
+        if end is not None:
+            keep &= t <= np.datetime64(end, 'us')
+        return t[keep], v[keep], q[keep]

@@ -10,6 +10,11 @@ straddles once hours are marked. Exit 1 on any other difference.
 
 Reads `~/git/envlib-repos/ingest/envlib-ingest-ecan-env` (its `raw/config.py` and `raw/source.py`).
 Read-only: one 1_Week request per ECan rain site (about 90).
+
+The raw feed and `fetch_and_resample` are two separate fetches. A reading that ECan publishes between
+them shows as a DIFF in which the new output is one hour later at both ends (2026-11-30: site 326112,
+run at 19:1x UTC). Avoid running it in the first ~20 minutes after the hour, and re-run a lone DIFF
+before treating it as real.
 """
 import importlib.util, pathlib, sys
 import numpy as np

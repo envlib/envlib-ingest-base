@@ -5,8 +5,12 @@
 - ``tsforecast``: build + append of point-forecast (ts_forecast) datasets, one run at a time.
 - ``stations``: station identity, altitude and text-field helpers shared by both builders.
 - ``intervals``: evidence for a station's logging interval (subhourly interval and start choices).
-- ``hilltop``, ``hilltop_assess``: a Hilltop source adapter and its site assessment. Behind the
-  ``[hilltop]`` extra and never imported here, so the core stays pandas-free.
+- ``quality``: NEMS quality codes: the ancillary declaration, the ranking, the worst code per interval.
+- ``runner``: a system-agnostic runner that keeps one source's station datasets up to date (update,
+  create, supervised backfill), over a small adapter interface.
+- ``hilltop``, ``hilltop_assess``, ``hilltop_survey``: a Hilltop source adapter (and the runner's
+  ``HilltopAdapter``), its site assessment and a server survey. Behind the ``[hilltop]`` extra and never
+  imported here, so the core stays pandas-free.
 """
 
 from envlib_ingest_base.resample import mark_missing_slots, resample
@@ -22,7 +26,7 @@ from envlib_ingest_base.tsortho import (
     update_and_publish,
 )
 
-__version__ = '0.9.0'
+__version__ = '0.10.0'
 __all__ = [
     'build_and_publish',
     'build_and_push',

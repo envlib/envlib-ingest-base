@@ -7,7 +7,7 @@ a list the caller supplies). For each candidate interval it proposes the station
 (``intervals.propose_start``) from the share of intervals the real resampler stores.
 
 For each group of measurements that share an interval (flow and stage; rain), it answers the
-assessment's question: which sites would each candidate interval leave out, and why (no licence,
+assessment's question: which sites would each candidate interval leave out, and why (not usable,
 inactive, or the logging does not fit). A site fits a candidate only if every measurement it has
 in the group fits.
 
@@ -99,8 +99,13 @@ def _measure_site(cache_dir, server, measurement, site_id, statistic, candidates
 
 
 def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATES, active_days=30, as_of=None,
-           threshold=0.9, floor=0.5, licences=LICENCES) -> dict:  # fmt: skip
-    """The assessment as a dict (see the module docstring); ``write`` saves its three files."""
+           threshold=0.9, floor=0.5, licences=LICENCES, usable=None) -> dict:  # fmt: skip
+    """The assessment as a dict (see the module docstring); ``write`` saves its three files.
+
+    A site may be published when its ``DataLicense`` is one of ``licences``, or, when ``usable`` is
+    given, when ``usable(site_id, site_list_row)`` is true (a council's own rule, for example one that
+    also accepts listed sites without the field and refuses third-party ones). Any other site is left
+    out with the reason "not usable (licence)"."""
     groups = GROUPS if groups is None else groups
     as_of = np.datetime64('now', 'us') if as_of is None else np.datetime64(as_of, 'us')
     important = {str(x) for x in important}
@@ -112,6 +117,7 @@ def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATE
                     'site_id': sid, 'name': row['SiteName'], 'lat': row['lat'], 'lon': row['lon'],
                     'owner': row.get('RecordingAuthority1'), 'licence': row.get('DataLicense'),
                     'comment': row.get('Comment'), 'important': sid in important or row['SiteName'] in important,
+                    'usable': bool(usable(sid, row)) if usable else row.get('DataLicense') in licences,
                     'measurements': {}, 'uncached': {},
                 })  # fmt: skip
                 res = _measure_site(cache_dir, server, m, sid, statistic, candidates, threshold=threshold, floor=floor)
@@ -133,8 +139,8 @@ def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATE
                 reasons = []
                 if uncached:
                     reasons.append('no cached record: ' + ', '.join(uncached))
-                if site['licence'] not in licences:
-                    reasons.append('no licence')
+                if not site['usable']:
+                    reasons.append('not usable (licence)')
                 if mine and not any(r['active'] for r in mine.values()):
                     reasons.append('inactive')
                 misfit = [m for m, r in mine.items() if r['candidates'][cand]['start'] is None]
@@ -213,9 +219,9 @@ def to_markdown(a: dict) -> str:
                          f'{"yes" if site["important"] else ""} | {m} | {_fmt_s(r["current_interval_s"])} | {eras} | '
                          f'{r["first"][:10]} | {r["last"][:16]} | {"yes" if r["active"] else "no"} | '
                          f'{starts} |')  # fmt: skip
-    unlicensed = [s for s in a['sites'].values() if s['licence'] not in a['licences']]
+    unlicensed = [s for s in a['sites'].values() if not s['usable']]
     if unlicensed:
-        lines += ['', '## Sites without an accepted licence', '']
+        lines += ['', '## Sites not usable (licence)', '']
         lines += [f'- {s["site_id"]} {s["name"]}: {s["comment"] or "(no comment)"}' for s in unlicensed]
     return '\n'.join(lines) + '\n'
 

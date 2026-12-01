@@ -730,7 +730,8 @@ def _build_file(
         ds.attrs.update(attrs)
 
 
-def merge_dataset(ds, stations: dict, series: dict, *, variable: str):
+def merge_dataset(ds, stations: dict, series: dict, *, variable: str, allow_prepend: bool = False,
+                  fill_only: bool = False):
     """Fold a recent window into an OPEN ts_ortho dataset (cfdb Dataset or EDataset, flag='w').
 
     The cadence comes from the dataset's own ``envlib_frequency_interval`` attr (written at
@@ -761,6 +762,20 @@ def merge_dataset(ds, stations: dict, series: dict, *, variable: str):
     only if a subsequent window actually covers the crashed block; the horizon guard forbids
     reaching arbitrarily far back, so a crash outside every later window needs a supervised
     re-merge over that range.
+
+    **History (supervised backfills).** By default, incoming values before the axis start are
+    dropped and counted (``dropped_before_axis``), and a window lying wholly before it raises: an
+    update must never grow history. ``allow_prepend=True`` instead extends the axis backwards
+    (cfdb's ``Coordinate.prepend``) to the earliest incoming step, then merges as usual. No existing
+    data chunk is rewritten: the new steps get new chunks at negative positions on the same chunk
+    grid, and cfdb rewrites only the time coordinate's chunk, with identical bytes, as every append
+    does. A grouped remote then uploads only the history.
+
+    ``fill_only=True`` writes a slot only where the dataset holds nothing yet (the primary and every
+    ancillary are NaN), so a backfill fills history and holes but never replaces a value an update
+    stored. Incoming values it declines are counted in ``kept_existing``, and those that would be stored
+    differently (compared after the variable's own encoding, so rounding alone never counts) in
+    ``kept_existing_differs`` (for a backfill: the source's edits since the update stored them).
     """
     _require_fixed_cfdb()
     dsattrs = ds.attrs.data
@@ -786,6 +801,9 @@ def merge_dataset(ds, stations: dict, series: dict, *, variable: str):
             'anc_qc_rejected': 0,
             'dropped_before_axis': 0,
             'new_rows_for_existing_refs': 0,
+            'prepended_steps': 0,
+            'kept_existing': 0,
+            'kept_existing_differs': 0,
         }
     _check_refs(non_empty, stations)
     _check_aligned(non_empty, step_us, code)
@@ -881,6 +899,12 @@ def merge_dataset(ds, stations: dict, series: dict, *, variable: str):
     # caller can refetch a wider window to heal (holes are NaN, so a later merge fills them).
     gap_steps = max((inc_min - cur_max) // step_us - 1, 0)
     n_new_steps = 0
+    n_prepended = 0
+    if allow_prepend and inc_min < t0:
+        pre = np.arange(inc_min, t0, step_us)
+        ds['time'].prepend(pre.astype('datetime64[us]').astype(tdata.dtype))
+        n_prepended = pre.size
+        t0 = inc_min
     if inc_max > cur_max:
         new_steps = np.arange(cur_max + step_us, inc_max + 1, step_us)
         ds['time'].append(new_steps.astype('datetime64[us]').astype(tdata.dtype))
@@ -914,6 +938,7 @@ def merge_dataset(ds, stations: dict, series: dict, *, variable: str):
     # the chunks it must, one station's worth at a time.
     n_before = 0
     widest = 0
+    n_kept = n_kept_differs = 0
     for ref, (t, v, ex) in non_empty.items():
         row = id_to_row[ref_to_sid[ref]]
         col_abs = _step_index(t, t0, step_us)
@@ -944,10 +969,33 @@ def merge_dataset(ds, stations: dict, series: dict, *, variable: str):
         mask = ~np.isnan(incoming)
         for n in anc_names:
             mask |= ~np.isnan(incoming_a[n])
-        dv[row, lo : hi + 1] = _nan_safe(np.where(mask, incoming, existing), dv.dtype)
+        if fill_only:
+            free = np.isnan(existing)
+            for n in anc_names:
+                free &= np.isnan(existing_a[n])
+            kept = mask & ~free
+            n_kept += int(kept.sum())
+            both = kept & ~np.isnan(incoming) & ~np.isnan(existing)
+            if both.any():  # compared as stored: the incoming value through the variable's own encoding
+                as_stored = np.asarray(dv.dtype.decode(dv.dtype.encode(incoming[both])), dtype='float64')
+                n_kept_differs += int((as_stored != existing[both]).sum())
+            mask &= free
+        # a slot whose incoming value and ancillaries equal what is stored (compared as stored, through each
+        # variable's own encoding) is not a change: re-supplying identical values must not rewrite a chunk
+        same = _same_as_stored(incoming, existing, dv.dtype)
         for n in anc_names:
-            merged_a = np.where(mask, incoming_a[n], existing_a[n])
-            anc_vars[n][row, lo : hi + 1] = _nan_safe(merged_a, anc_vars[n].dtype)
+            same &= _same_as_stored(incoming_a[n], existing_a[n], anc_vars[n].dtype)
+        mask &= ~same
+        # write only the span that changes: an unchanged chunk is not rewritten (a rewrite changes its
+        # timestamp, and a push uploads every key whose timestamp changed)
+        changed = np.flatnonzero(mask)
+        if changed.size == 0:
+            continue
+        j0, j1 = int(changed[0]), int(changed[-1]) + 1
+        dv[row, lo + j0 : lo + j1] = _nan_safe(np.where(mask, incoming, existing)[j0:j1], dv.dtype)
+        for n in anc_names:
+            merged_a = np.where(mask, incoming_a[n], existing_a[n])[j0:j1]
+            anc_vars[n][row, lo + j0 : lo + j1] = _nan_safe(merged_a, anc_vars[n].dtype)
 
     if n_before:
         logger.warning('merge %s: %d incoming value(s) predate the axis start and were dropped', variable, n_before)
@@ -965,7 +1013,20 @@ def merge_dataset(ds, stations: dict, series: dict, *, variable: str):
         'anc_qc_rejected': int(n_anc_qc),
         'new_rows_for_existing_refs': len(moved),
         'dropped_before_axis': int(n_before),
+        'prepended_steps': int(n_prepended),
+        'kept_existing': n_kept,
+        'kept_existing_differs': n_kept_differs,
     }
+
+
+def _same_as_stored(incoming, existing, dtype) -> np.ndarray:
+    """Per slot: the incoming value would be stored exactly as the existing one (both NaN, or equal after
+    the variable's own encoding)."""
+    same = np.isnan(incoming) & np.isnan(existing)
+    both = ~np.isnan(incoming) & ~np.isnan(existing)
+    if both.any():
+        same[both] = np.asarray(dtype.decode(dtype.encode(incoming[both])), dtype='float64') == existing[both]
+    return same
 
 
 def rechunk_copy(src, dst, *, time_chunk: int) -> None:
@@ -1167,7 +1228,8 @@ def _lease_kw(lock_lease):
     return {} if lock_lease is None else {'lock_lease': lock_lease}
 
 
-def update_and_publish(cat, path, member_conn, rcg_conn, stations, series, *, variable, lock_lease=None):
+def update_and_publish(cat, path, member_conn, rcg_conn, stations, series, *, variable, lock_lease=None,
+                       allow_prepend=False, fill_only=False):
     """Incremental update: pull the remote, merge the recent window, then publish (diff + entry refresh).
 
     ``path`` is a local working cache linked to ``member_conn``; the merge reads only the coords +
@@ -1187,10 +1249,23 @@ def update_and_publish(cat, path, member_conn, rcg_conn, stations, series, *, va
     working cache ``path`` with its sidecars. That merge was computed against a remote that may
     have moved on, and publishing it, now or from a reused cache later, would silently roll the
     newer commit back. The next run starts again from the remote.
+
+    Any other failure of the merge session also deletes the working cache (and re-raises): its local writes
+    may be half done, and a later publish from the same cache would push them.
+
+    ``allow_prepend`` and ``fill_only`` go to ``merge_dataset``. They are for a supervised backfill
+    (history before the axis start, filling only what is missing), never for a scheduled update.
     """
-    with open_edataset(member_conn, str(path), flag='w', **_lease_kw(lock_lease)) as ds:
-        report = merge_dataset(ds, stations, series, variable=variable)
-        lost = _lock_lost(ds)
+    try:
+        with open_edataset(member_conn, str(path), flag='w', **_lease_kw(lock_lease)) as ds:
+            report = merge_dataset(ds, stations, series, variable=variable, allow_prepend=allow_prepend,
+                                   fill_only=fill_only)
+            lost = _lock_lost(ds)
+    except Exception:
+        # a merge that failed part-way (a crash between a value plane and its code plane, say) must never be
+        # published by a later run from this working cache: start again from the remote
+        _discard_working_cache(path)
+        raise
     if lost is not None:
         _discard_working_cache(path)
         raise LockLostError(f'the merge session lost its write lock ({lost}) before it closed; the merge '
