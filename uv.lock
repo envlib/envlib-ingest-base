@@ -339,7 +339,7 @@ wheels = [
 
 [[package]]
 name = "envlib"
-version = "0.1.9"
+version = "0.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "booklet" },
@@ -350,9 +350,9 @@ dependencies = [
     { name = "shapely" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/48/12/3c50019165eb984b5cccd5f9b3be5e886bc1c7af91f5e733bc982ccd39da/envlib-0.1.9.tar.gz", hash = "sha256:6db0dc775445dace184f343510f357995cbba912329996c535627e6c877ca7e0", size = 93275, upload-time = "2026-11-25T18:41:40.277Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/57/b4/87930328e6d5b518c471132a7ec4435e4d8198f799937a2ceb006c80eca3/envlib-0.2.0.tar.gz", hash = "sha256:1b76e920e89d96a071fabd1c53dd5789712cfc6ac78697c6728b29d304c6c93f", size = 100932, upload-time = "2026-11-30T05:09:52.607Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d8/18/4264be3f56b72ff5b298b81bb9a9bf7dc35f6b171558603a768ba7a4f84a/envlib-0.1.9-py3-none-any.whl", hash = "sha256:3ed679ea4a955ff1a3a8fa3c07332cc9f2a5b76bd979db75ebf7b9ab9da58e0b", size = 96316, upload-time = "2026-11-25T18:41:38.665Z" },
+    { url = "https://files.pythonhosted.org/packages/c4/ac/61b3fb2cb49406dd098306bd5453bfb7d257ad67b94f635c51a0eeb799af/envlib-0.2.0-py3-none-any.whl", hash = "sha256:1d92e0cbd112e506e9114fb87bc946c46c6bec1f22ad9180080a3e7a86b57e53", size = 104206, upload-time = "2026-11-30T05:09:51.276Z" },
 ]
 
 [[package]]
@@ -372,6 +372,13 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+fenz = [
+    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "scipy", version = "1.18.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "urllib3" },
+    { name = "zstandard" },
+]
 hilltop = [
     { name = "hilltop-py" },
 ]
@@ -392,14 +399,17 @@ requires-dist = [
     { name = "booklet", specifier = ">=0.12.10" },
     { name = "cfdb", specifier = ">=0.11.0" },
     { name = "ebooklet", specifier = ">=0.12.0" },
-    { name = "envlib", specifier = ">=0.1.8" },
+    { name = "envlib", specifier = ">=0.2.0" },
     { name = "hilltop-py", marker = "extra == 'hilltop'", specifier = ">=2.4.1" },
     { name = "numpy" },
     { name = "rechunkit", specifier = ">=0.6.0" },
+    { name = "scipy", marker = "extra == 'fenz'" },
     { name = "sentry-sdk" },
     { name = "shapely", specifier = ">=2.0" },
+    { name = "urllib3", marker = "extra == 'fenz'", specifier = ">=2" },
+    { name = "zstandard", marker = "extra == 'fenz'" },
 ]
-provides-extras = ["hilltop"]
+provides-extras = ["fenz", "hilltop"]
 
 [package.metadata.requires-dev]
 dev = [

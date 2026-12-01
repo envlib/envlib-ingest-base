@@ -758,7 +758,68 @@ sys.exit(runner.main(config, make_adapter))   # python ingest.py [update|create|
   (`--start`/`--end`) read a head start and a lag and store whole intervals only, so batches meet without a
   seam. A failed merge deletes the working cache, so a half-written backfill is never published later. The same command repairs a hole older than the deep window and gives a late-joining
   station its history.
+- **A source that serves only its last hours** (0.11.0; FENZ serves 24). `config.SOURCE_REACH_HOURS` caps
+  every window (update, the daily run, heal and `create`): the raw start is at most `reach − 1` hours before
+  the hour, and the publish start moves with it, `LEAD_HOURS` later. Clamping the raw start alone would let the
+  daily run store a partial first interval over a complete one. A hole older than the reach raises once as
+  "unrecoverable from this source".
+- **No interval ends after the station's last reading** (0.11.0, every source). A station that is late at fetch
+  time no longer stores its still-filling newest interval (five of six readings pass the coverage rule). A point
+  is never partial, so the newest point is kept. **A documented difference:** the last, partial interval before
+  an outage longer than the window is never stored by updates (no run sees a reading after it), whereas a single
+  build over the period stores it when its coverage passes.
+- **The operator guard** (0.11.0). With `config.ACCEPTED_SUFFIXES` (a tuple), every ref a run writes
+  (`create`, `update`, the heal pass and both backfills) must end in `_<suffix>` for one of them, or be listed in
+  `config.ACCEPTED_REFS`. Any other ref is dropped before the write with a Sentry alarm, and the rest merge. A
+  catalogue's licence policy judges a dataset's licence, never its stations, so a misfiled station needs this
+  check. `merge_dataset` also refuses a ref that differs from the stored `station_ref` at the same location; the
+  runner passes `on_clash='skip'`, so only that ref is refused (with an alarm) and the others merge.
+- **Failures** (0.11.0). A dataset stops the run after `STOP_AFTER_FAILURES` (default 3, settable in config)
+  distinct sites fail in a row within it; a dead site serving several series counts once. After a stop, only the
+  datasets not yet run are reported failed with it. An adapter raises `runner.SeriesRefused` to skip one series at
+  one site (a changed unit, say); it never counts, and each refused series raises one alarm per run naming its
+  sites. `runner.SourceAccessDenied` (an HTTP 401, on the site list or any fetch) stops the run at once with its
+  own alarm.
+- **As-given history** (0.11.0). `backfill --as-given` (`runner.backfill_values`) merges values a record store
+  already holds at the dataset's interval (a predecessor system's hourly product), from the adapter's
+  `record_values(name, ref, start, end) -> (times, values, frequency)`. A frequency other than the dataset's
+  refuses the batch; a station with stamps off the grid, duplicate stamps, a failed read, or no place in the
+  dataset's station table is skipped and named. The merge fills only what is missing. An adapter's optional
+  `retired_stations(key)` adds history-only stations to both backfills (a ref both retired and live is refused).
+- **Backfills are history only by default** (0.11.0): without `--end`, a raw or as-given backfill stops at the
+  dataset's first stored stamp, so it never writes into the live period. An explicit `--end` repairs a later
+  hole on purpose. A station whose record cannot be read is skipped and named; the others merge.
+- **envlib >= 0.2.0** is required (0.11.0) and asserted at start-up: older envlib never checks a catalogue's
+  licence policy. `CommonsPublisher` works with a private member bucket: its member toml has no `db_url` and
+  says `private = true` (a missing `db_url` without it is refused, so a public member cannot register entries no
+  reader can open).
 - **The config contract and the adapter interface** are in the `runner` module docstring and `runner.Adapter`.
+
+## FENZ fire-weather stations (`fenz`)
+
+The runner's adapter for FENZ's station API (0.11.0; install the `[fenz]` extra), and a reader of the
+predecessor system's (tethys's) FENZ history. The module docstring has the details.
+
+- **`FenzSource`** fetches the site list once and each site's last 24 hours (144 slots ending at the newest
+  10-min slot) once per run: one request per site for every variable, a failure cached too, sequentially with a
+  pause. A 401 raises `SourceAccessDenied`. Stamps are snapped to the 10-min grid within 60 s (the API serves
+  late stamps), the same rule as the tethys reader.
+- **`FenzAdapter(source, series, suffixes=, co_located=, retired=, extra_ids=, tethys=, datasets=,
+  earlier_names=)`** serves one set of operators, chosen by id suffix (`OPERATORS`; unknown suffixes are denied,
+  and `source_code` is not used). Co-located aliases map to the ref kept; an unconfigured collision is left out of
+  the run and alarmed by `check`, which also alarms when an alias's values diverge from its kept ref, and when a
+  kept ref leaves the list while its alias is served. A served unit that differs from config raises
+  `SeriesRefused`. The identity tables are validated before any history is read: a ref both retired and live, or
+  an extra id that is another station's own or listed twice, refuses.
+- **`Tethys(cache_dir)`** reads the public tethys bucket over plain HTTP (no tethysts), caching objects on disk.
+  Stamps are snapped to the 10-min grid within 60 s and conflicting duplicates dropped. A chunk must be written by
+  the station itself (its ref, its pre-suffix name, a co-located alias, or a reviewed `earlier_names` entry), or
+  the read refuses; so does a station whose decoded length differs from the station list (a manifest that omits a
+  station is completed from a sibling dataset's chunk keys). `record` returns a station's tethys 10-min readings
+  from the seam (its first whole hour, or the series' `from` cutoff when later); `record_values` returns tethys's
+  hourly values from 2021-01-27 to the seam, with rain kept only for hours where tethys holds an hourly
+  temperature for the hour and both its neighbours (tethys stored 0.0 mm for outage hours, and its means bridge a
+  1-2 h gap).
 
 ---
 
@@ -785,6 +846,6 @@ docker compose push
 The image installs the **released package from PyPI** (`TOOLKIT_VERSION` build arg) — the
 package's own pyproject is the single source of truth for dependencies, so there are no
 separately-maintained requirements files to drift out of sync (the cfdb floor in `pyproject.toml`
-rides in via `requires_dist`). The image is pandas-free, like the toolkit: downstream repos build `FROM`
-this image and install their own extra runtime deps (e.g. the ECan repo adds pandas for its CSV
-fetch layer).
+rides in via `requires_dist`). From 0.10.0 the image installs the `[hilltop]` extra, so it carries
+hilltop-py and pandas for the Hilltop councils, although the toolkit's core stays pandas-free. Downstream
+repos build `FROM` this image and install any other runtime deps they need.

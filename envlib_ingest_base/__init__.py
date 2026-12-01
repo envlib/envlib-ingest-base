@@ -11,6 +11,8 @@
 - ``hilltop``, ``hilltop_assess``, ``hilltop_survey``: a Hilltop source adapter (and the runner's
   ``HilltopAdapter``), its site assessment and a server survey. Behind the ``[hilltop]`` extra and never
   imported here, so the core stays pandas-free.
+- ``fenz``: the FENZ fire-weather adapter and a reader of tethys's FENZ history (0.11.0), behind the ``[fenz]``
+  extra and never imported here.
 """
 
 from envlib_ingest_base.resample import mark_missing_slots, resample
@@ -26,7 +28,7 @@ from envlib_ingest_base.tsortho import (
     update_and_publish,
 )
 
-__version__ = '0.10.0'
+__version__ = '0.11.0'
 __all__ = [
     'build_and_publish',
     'build_and_push',

@@ -1,0 +1,577 @@
+"""FENZ fire-weather stations: the runner's adapter for Fire and Emergency New Zealand's station API, and a reader
+of the predecessor system's (tethys's) FENZ history for backfills.
+
+**The API** (hosted by NIWA). One site list, and per site one request that returns every variable for the last
+24 hours (144 ten-minute slots, no date parameter, no quality codes). Requests carry the fire-weather website's
+``Referer``; without it the API answers 401. A run therefore costs one request per site, whatever window it
+publishes, and the runner's ``config.SOURCE_REACH_HOURS = 24`` keeps every window inside what is served.
+
+**Operators.** Each site id ends in an operator suffix (``cust_hv``: FENZ; ``_nw``: NIWA; ``_ms``: MetService;
+others are councils' stations relayed). The suffix decides the operator: the list's ``source_code`` is null on
+many sites and wrong on some. An adapter accepts only the suffixes it is given (unknown suffixes are denied),
+and the runner checks every ref again before any write (``config.ACCEPTED_SUFFIXES``).
+
+**Co-located refs.** Some locations carry several refs (``ward_hv`` and ``ward_b_hv``). They serve identical
+values (aliases); ``co_located`` maps each alias to the ref kept. An unconfigured collision is left out of the run
+and reported by ``check``, because a ``station_id`` is its rounded location and two refs at one point cannot be
+stored.
+
+**tethys** (``Tethys``). The predecessor system's public bucket ``fire-emergency-nz`` holds hourly values since
+2021 (and an older, gap-filled record that is never read) and 10-min values since 2025. ``record`` returns a
+station's tethys 10-min readings from its first whole hour (the seam), and ``record_values`` tethys's hourly values
+from ``HISTORY_FROM`` to that seam. Rain hours are kept only where tethys also holds an hourly temperature: tethys
+stored 0.0 mm for hours when the station was down, and its means drop hours with no reading.
+"""
+
+from __future__ import annotations
+
+import datetime
+import io
+import json
+import logging
+import os
+import time
+
+import envlib
+import numpy as np
+import shapely
+import urllib3
+import zstandard
+from scipy.io import netcdf_file
+
+from envlib_ingest_base.runner import SeriesRefused, SourceAccessDenied, _alarm
+
+logger = logging.getLogger(__name__)
+
+API = 'https://api.niwa.co.nz/fireweather/publicdata/fire/site'
+REFERER = 'https://fireweather.niwa.co.nz/'
+TETHYS_URL = 'https://b2.tethys-ts.xyz/file/fire-emergency-nz/'
+HISTORY_FROM = np.datetime64('2021-01-27T00:00', 'us')  # tethys began polling the API; older records are not
+SNAP_S = 60  # tethys stamps within this of a 10-min boundary are snapped to it (late stamps reach +27 s)
+
+#: id suffix -> operator. ``None`` = unknown. The suffix decides; ``source_code`` in the site list is unreliable.
+OPERATORS = {
+    'hv': 'fenz',
+    'hvm': 'fenz-mobile',
+    'nw': 'niwa',
+    'ms': 'metservice',
+    'hb': 'hawkes-bay',
+    'gd': 'gisborne',
+    'hz': 'horizons',
+    'ak': 'auckland',
+    'cf': None,
+    'st': None,
+}
+
+_US = 'datetime64[us]'
+_TEN_MIN_US = 600 * 1_000_000
+_HOUR_US = 3600 * 1_000_000
+
+
+def _ceil_hour(t):
+    i = int(np.datetime64(t, 'us').astype('int64'))
+    return np.datetime64(-(-i // _HOUR_US) * _HOUR_US, 'us')
+
+
+def suffix(ref: str) -> str | None:
+    return ref.rsplit('_', 1)[1] if '_' in ref else None
+
+
+def _point_key(lon, lat):
+    return (round(float(lon), 5), round(float(lat), 5))
+
+
+def _dedupe(t, v):
+    """Sort; collapse exact duplicates; drop every copy of a stamp served with two different values."""
+    if t.size == 0:
+        return t, v
+    o = np.argsort(t, kind='stable')
+    t, v = t[o], v[o]
+    same = np.concatenate([[False], (t[1:] == t[:-1]) & ((v[1:] == v[:-1]) | (np.isnan(v[1:]) & np.isnan(v[:-1])))])
+    t, v = t[~same], v[~same]
+    dup = np.concatenate([[False], t[1:] == t[:-1]])
+    bad = dup | np.concatenate([dup[1:], [False]])
+    if bad.any():
+        logger.warning('dropped %d reading(s) at %d stamp(s) served with conflicting values', int(bad.sum()),
+                       int(dup.sum()))  # fmt: skip
+    return t[~bad], v[~bad]
+
+
+def _snap(t_us, what):
+    """Stamps snapped to the 10-min grid within ``SNAP_S``; farther ones dropped. The API itself serves late
+    stamps (up to +27 s seen in 2025), so the live path and the tethys path follow this one rule."""
+    snapped = np.round(t_us / _TEN_MIN_US).astype('int64') * _TEN_MIN_US
+    ok = np.abs(t_us - snapped) <= SNAP_S * 1_000_000
+    if (~ok).any():
+        logger.warning('%s: %d stamp(s) more than %d s off the 10-min grid dropped', what, int((~ok).sum()), SNAP_S)
+    return snapped, ok
+
+
+def _empty():
+    return np.array([], _US), np.array([], 'float64'), np.array([], 'float64')
+
+
+class FenzSource:
+    """The API, cached per run: the site list once, each site's response once (a failure too, so a dead site
+    costs one set of retries however many series read it). Sequential, with ``pause`` seconds between sites."""
+
+    def __init__(self, *, user_agent='envlib-ingest', pause=1.0, retries=3, timeout=30.0, http=None):
+        self.http = http or urllib3.PoolManager(timeout=urllib3.Timeout(connect=10.0, read=timeout))
+        self.headers = {'User-Agent': user_agent, 'Referer': REFERER, 'Accept': 'application/json'}
+        self.pause, self.retries = float(pause), int(retries)
+        self._sites = None
+        self._obs = {}
+        self._last = 0.0
+
+    def _get(self, url) -> dict:
+        err = None
+        for attempt in range(self.retries):
+            try:
+                r = self.http.request('GET', url, headers=self.headers, retries=False)
+            except urllib3.exceptions.HTTPError as e:
+                err = e
+            else:
+                if r.status in (401, 403):
+                    msg = f'HTTP {r.status} from {url}: {r.data[:200]!r}'
+                    raise SourceAccessDenied(msg)
+                if r.status == 200:  # noqa: PLR2004
+                    doc = json.loads(r.data)
+                    if 'data' in doc:
+                        return doc
+                    err = RuntimeError(f'no "data" in the response from {url}')
+                else:
+                    err = RuntimeError(f'HTTP {r.status} from {url}')
+            if attempt + 1 < self.retries:  # no wait after the last attempt
+                time.sleep(min(20.0, 2.0 * (attempt + 1)))
+        raise err
+
+    def sites(self) -> list:
+        if self._sites is None:
+            self._sites = self._get(API)['data']
+        return self._sites
+
+    def observations(self, ref) -> dict:
+        """``{type: (unit, times, values)}`` for one site, or the cached failure re-raised."""
+        if ref not in self._obs:
+            wait = self.pause - (time.monotonic() - self._last)
+            if wait > 0:
+                time.sleep(wait)
+            try:
+                doc = self._get(f'{API}/{ref}/observedweather')
+                out = {}
+                for d in doc['data']:
+                    obs = d.get('observations') or []
+                    t = np.array([np.datetime64(o['date'].rstrip('Z'), 'us') for o in obs], _US)
+                    v = np.array([_num(o.get('value')) for o in obs], 'float64')
+                    out[d['type']] = (d.get('unit'), t, v)
+                self._obs[ref] = out
+            except SourceAccessDenied:
+                raise
+            except Exception as e:  # cached and re-raised for every series of this site
+                self._obs[ref] = e
+            finally:
+                self._last = time.monotonic()
+        res = self._obs[ref]
+        if isinstance(res, Exception):
+            raise res
+        return res
+
+
+def _num(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return np.nan
+
+
+def _name(s):
+    """'Cust (HV)' -> 'Cust'."""
+    s = (s or '').strip()
+    return s[: s.rfind(' (')] if s.endswith(')') and ' (' in s else s
+
+
+class FenzAdapter:
+    """The runner's adapter (``runner.Adapter``) for one set of operators.
+
+    ``series``: ``{key: {'type': API type, 'unit': the served unit expected, 'factor': to the envlib unit,
+    'tethys': {'hourly': tethys parameter key or None, 'ten_min': key or None, 'from': ISO date or None}}}``.
+    ``suffixes``: the accepted id suffixes (e.g. ``('hv',)``). ``co_located``: ``{alias: kept ref}``.
+    ``retired``: ``{ref: {'lon', 'lat', 'name'}}``, history-only stations for backfills. ``extra_ids``:
+    ``{ref: [tethys station_id, ...]}``, older tethys records that join a station (coordinate corrections, and
+    retired refs at a live station's location). ``tethys``: a ``Tethys`` reader, needed by the backfills only.
+    ``datasets``: ``{hourly dataset name: series key}``, which ``record_values`` needs to find a dataset's series.
+    ``earlier_names``: ``{ref: [name, ...]}``, reviewed earlier refs that tethys's chunks at this station carry
+    (``bottle_lake`` for ``bottle_lake_forest_hv``); a chunk written by any other ref is refused.
+    """
+
+    def __init__(
+        self,
+        source,
+        series,
+        *,
+        suffixes,
+        co_located=None,
+        retired=None,
+        extra_ids=None,
+        tethys=None,
+        datasets=None,
+        earlier_names=None,
+    ):
+        self.source, self.series = source, series
+        self.suffixes = tuple(suffixes)
+        unknown = [s for s in self.suffixes if s not in OPERATORS or OPERATORS[s] is None]
+        if unknown or 'hvm' in self.suffixes:
+            msg = f'suffixes {unknown or ["hvm"]} are not a known fixed-station operator'
+            raise ValueError(msg)
+        self.co_located = dict(co_located or {})
+        self.retired = dict(retired or {})
+        self.extra_ids = {k: list(v) for k, v in (extra_ids or {}).items()}
+        self.tethys = tethys
+        self.datasets = dict(datasets or {})  # {hourly dataset name: series key}, for record_values
+        self.earlier_names = {k: list(v) for k, v in (earlier_names or {}).items()}
+        self._identity_ok = False
+        self._tseries = {}
+        self._stations = None
+        self._collisions = {}
+        self._checked = False
+
+    # --- the live API ---------------------------------------------------------------------------------------
+
+    def _all_stations(self):
+        if self._stations is None:
+            st, by_point = {}, {}
+            for r in self.source.sites():
+                ref = r.get('id')
+                if not ref or suffix(ref) not in self.suffixes or ref in self.co_located:
+                    continue
+                try:
+                    lon, lat = float(r['longitude']), float(r['latitude'])
+                except (TypeError, ValueError, KeyError):
+                    logger.warning('fenz %s: no usable coordinates; left out', ref)
+                    continue
+                st[ref] = {'lon': lon, 'lat': lat, 'name': _name(r.get('name'))}
+                by_point.setdefault(_point_key(lon, lat), []).append(ref)
+            self._collisions = {k: sorted(v) for k, v in by_point.items() if len(v) > 1}
+            for refs in self._collisions.values():  # unconfigured: neither can be stored; check() reports them
+                logger.warning('fenz: refs %s share one location and none is configured in co_located; left out',
+                               refs)  # fmt: skip
+                for ref in refs:
+                    st.pop(ref, None)
+            self._stations = st
+        return self._stations
+
+    def stations(self, key) -> dict:  # noqa: ARG002 - the site list does not say which variables a site serves
+        return dict(self._all_stations())
+
+    def fetch(self, key, ref, start, end) -> tuple:
+        cfg = self.series[key]
+        obs = self.source.observations(ref)
+        if cfg['type'] not in obs:
+            return _empty()
+        unit, t, v = obs[cfg['type']]
+        if unit != cfg['unit']:
+            msg = f"{cfg['type']} served in {unit!r}, config expects {cfg['unit']!r}"
+            raise SeriesRefused(msg)
+        snapped, ok = _snap(t.astype('int64'), f'fenz {ref} {cfg["type"]}')
+        t = snapped.astype(_US)
+        keep = ok & (t >= np.datetime64(start, 'us')) & (t <= np.datetime64(end, 'us')) & ~np.isnan(v)
+        t, v = _dedupe(t[keep], v[keep] * float(cfg.get('factor', 1.0)))
+        return t, v, np.full(t.size, np.nan)
+
+    def check(self, key, refs) -> dict:  # noqa: ARG002
+        """Once per run: unconfigured collisions, and aliases whose values diverge from the ref kept. Both are
+        alarmed; nothing is refused (an unconfigured collision is already left out of the run)."""
+        if self._checked:
+            return {}
+        self._checked = True
+        self._all_stations()
+        for refs_ in self._collisions.values():
+            _alarm('fenz:collision', ','.join(refs_), 'refs share one location; add them to co_located')
+        kept = set(self._all_stations())
+        served = {r.get('id') for r in self.source.sites()}
+        for alias, ref in sorted(self.co_located.items()):
+            if ref not in kept:
+                if alias in served and ref not in served:  # the kept ref left the list: the station is not run
+                    _alarm('fenz:kept-ref-gone', ref, f'{ref} left the site list while its alias {alias} is served')
+                continue
+            try:
+                a, b = self.source.observations(alias), self.source.observations(ref)
+            except Exception as e:  # a dead alias is not this run's problem
+                logger.warning('fenz %s: alias check skipped: %s', alias, e)
+                continue
+            for typ, (_u, ta, va) in a.items():
+                if typ not in b:
+                    continue
+                _ub, tb, vb = b[typ]
+                common, ia, ib = np.intersect1d(ta, tb, return_indices=True)
+                if common.size and not np.allclose(va[ia], vb[ib], equal_nan=True):
+                    _alarm('fenz:alias', alias, f'{typ} differs from {ref}: the refs are no longer aliases')
+                    break
+        return {}
+
+    # --- tethys history (backfills) -------------------------------------------------------------------------
+
+    def _validate_identity(self):
+        """The hand-reviewed tables, checked before any history is read (code review fenz-code-1): a ref that is
+        both retired and live would read the retired location into the live row; an extra id that is another
+        station's own id, or is listed under two refs, would copy that record in."""
+        if self._identity_ok:
+            return
+        live = self._all_stations()
+        both = sorted(set(self.retired) & set(live))
+        if both:
+            msg = f'refs both retired and live: {both}'
+            raise ValueError(msg)
+        own = {Tethys.station_id(s['lon'], s['lat']): r for r, s in {**self.retired, **live}.items()}
+        seen = {}
+        for ref, ids in self.extra_ids.items():
+            for sid in ids:
+                if sid in own and own[sid] != ref:
+                    msg = f"extra_ids: {ref} lists {sid}, which is {own[sid]}'s own location"
+                    raise ValueError(msg)
+                if sid in seen:
+                    msg = f'extra_ids: {sid} is listed under both {seen[sid]} and {ref}'
+                    raise ValueError(msg)
+                seen[sid] = ref
+        self._identity_ok = True
+
+    def retired_stations(self, key) -> dict:  # noqa: ARG002
+        self._validate_identity()
+        return {r: dict(s) for r, s in self.retired.items()}
+
+    def _station_ids(self, ref):
+        self._validate_identity()
+        st = self._all_stations().get(ref) or self.retired.get(ref)
+        if st is None:
+            msg = f'{ref}: not a live or retired station'
+            raise KeyError(msg)
+        return [Tethys.station_id(st['lon'], st['lat']), *self.extra_ids.get(ref, [])]
+
+    def _seam(self, ref, key):
+        """Where the as-given hourly values stop and the 10-min record starts, for this station and series: its
+        first whole hour of tethys 10-min data, or the series' ``from`` cutoff when that is later (so the two
+        backfills meet without a hole). None without any 10-min data."""
+        cfg = self.series[key]['tethys']
+        tk = cfg.get('ten_min')
+        if not tk:
+            return None
+        t, _v = self._tethys_series(tk, ref)
+        if t.size == 0:
+            return None
+        seam = _ceil_hour(t[0])
+        if cfg.get('from'):
+            seam = max(seam, _ceil_hour(np.datetime64(cfg['from'], 'us')))
+        return seam
+
+    def _tethys_series(self, tkey, ref):
+        if self.tethys is None:
+            msg = 'no tethys reader: backfills need FenzAdapter(tethys=Tethys(...))'
+            raise RuntimeError(msg)
+        k = (tkey, ref)
+        if k not in self._tseries:
+            self._tseries[k] = self.tethys.series(tkey, self._station_ids(ref), accept=lambda c: self._accept(c, ref))
+        return self._tseries[k]
+
+    def _accept(self, chunk_ref, ref):
+        """A tethys chunk's own ``ref`` (its last writer) must be this station: its ref, its name from before the
+        API added suffixes (``kaiwhata`` for ``kaiwhata_hv``), one of its co-located aliases, or a reviewed
+        earlier name (``earlier_names``). Anything else is refused, whatever its operator."""
+        names = {ref, *self.earlier_names.get(ref, []), *(a for a, k in self.co_located.items() if k == ref)}
+        if '_' in ref:
+            names.add(ref.rsplit('_', 1)[0])
+        return chunk_ref in names
+
+    def record(self, key, ref, start=None, end=None) -> tuple:
+        """tethys 10-min readings from the station's seam (its first whole hour), snapped to the grid."""
+        cfg = self.series[key]['tethys']
+        if not cfg.get('ten_min'):
+            return _empty()
+        t, v = self._tethys_series(cfg['ten_min'], ref)
+        lo = self._seam(ref, key)
+        keep = ~np.isnan(v)
+        if lo is not None:
+            keep &= t >= lo
+        if start is not None:
+            keep &= t >= np.datetime64(start, 'us')
+        if end is not None:
+            keep &= t <= np.datetime64(end, 'us')
+        t, v = t[keep], v[keep] * float(self.series[key].get('tethys_factor', 1.0))
+        return t, v, np.full(t.size, np.nan)
+
+    def record_values(self, name, ref, start=None, end=None) -> tuple:  # noqa: ARG002 - one series per name
+        """tethys's hourly values from ``HISTORY_FROM`` to the station's seam. Rain only where tethys holds an
+        hourly temperature for the same hour."""
+        key = self._key_for(name)
+        cfg = self.series[key]['tethys']
+        if not cfg.get('hourly'):
+            return np.array([], _US), np.array([], 'float64'), '1h'
+        t, v = self._tethys_series(cfg['hourly'], ref)
+        keep = (t >= HISTORY_FROM) & ~np.isnan(v)
+        seam = self._seam(ref, key)
+        if seam is not None:
+            keep &= t < seam
+        t, v = t[keep], v[keep] * float(self.series[key].get('tethys_factor', 1.0))
+        if cfg.get('mask_by'):
+            # tethys stored 0.0 mm for hours when the station was down. Its hourly temperature mean drops hours
+            # with no reading but bridges a 1-2 h gap, so an hour is kept only when it AND both neighbours hold a
+            # temperature (Mike, code review fenz-code-1).
+            tm, vm = self._tethys_series(cfg['mask_by'], ref)
+            reported = tm[~np.isnan(vm)]
+            hour = np.timedelta64(1, 'h')
+            ok = np.isin(t, reported) & np.isin(t - hour, reported) & np.isin(t + hour, reported)
+            if (~ok).any():
+                logger.info('fenz %s %s: %d hour(s) without a reported temperature around them left out', name,
+                            ref, int((~ok).sum()))  # fmt: skip
+            t, v = t[ok], v[ok]
+        return t, v, '1h'
+
+    def _key_for(self, name):
+        if name not in self.datasets:
+            msg = f'{name}: not in FenzAdapter(datasets=...)'
+            raise KeyError(msg)
+        return self.datasets[name]
+
+
+class Tethys:
+    """A plain-HTTP reader of the public tethys bucket (no tethysts, which pins pandas below 2). Objects are
+    cached on disk, so a backfill resumes without re-downloading.
+
+    ``series(param_key, station_ids, accept=)`` returns one station's values: every chunk of every station_id
+    given, decoded, stamps snapped to the 10-min grid (within ``SNAP_S``), conflicting duplicates dropped. Each
+    chunk's own ``ref`` must pass ``accept`` (the operator check), and each station's decoded length must equal
+    the station list's ``dimensions.time`` (manifests omit some stations; their chunks are found by key)."""
+
+    def __init__(self, cache_dir, base_url=TETHYS_URL, http=None):
+        self.cache_dir = os.path.expanduser(str(cache_dir))
+        self.base = base_url.rstrip('/') + '/'
+        self.http = http or urllib3.PoolManager(timeout=urllib3.Timeout(connect=10.0, read=120.0))
+        self.z = zstandard.ZstdDecompressor()
+        self._ds = None
+        self._stations = {}
+        self._manifest = {}
+
+    @staticmethod
+    def station_id(lon, lat) -> str:
+        return envlib.compute_station_id(shapely.Point(float(lon), float(lat)))
+
+    def _raw(self, key) -> bytes:
+        path = os.path.join(self.cache_dir, key)
+        if os.path.exists(path):
+            with open(path, 'rb') as f:
+                return f.read()
+        r = self.http.request('GET', self.base + key, headers={'User-Agent': 'envlib-ingest'})
+        if r.status != 200:  # noqa: PLR2004
+            msg = f'HTTP {r.status} for {key}'
+            raise FileNotFoundError(msg)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = path + '.part'
+        with open(tmp, 'wb') as f:
+            f.write(r.data)
+        os.replace(tmp, path)
+        return r.data
+
+    def _json(self, key):
+        return json.loads(self.z.decompress(self._raw(key), max_output_size=1 << 31))
+
+    def datasets(self) -> dict:
+        """``{'<parameter>|<feature>|<statistic>|<frequency>': dataset dict}``."""
+        if self._ds is None:
+            self._ds = {f"{d['parameter']}|{d['feature']}|{d['aggregation_statistic']}|{d['frequency_interval']}": d
+                        for d in self._json('tethys/v4.datasets.json.zst')}  # fmt: skip
+        return self._ds
+
+    def _version(self, ds_id):
+        vs = self._json(f'tethys/v4/{ds_id}.versions.json.zst')
+        v = max(vs, key=lambda x: x['version_date'])['version_date']
+        return datetime.datetime.fromisoformat(v.replace('Z', '')).strftime('%Y%m%dT%H%M%SZ')
+
+    def stations(self, param_key) -> dict:
+        """``{station_id: station dict}`` for one dataset."""
+        if param_key not in self._stations:
+            d = self.datasets()[param_key]
+            vk = self._version(d['dataset_id'])
+            listed = self._json(f"tethys/v4/{d['dataset_id']}/{vk}.stations.json.zst")
+            self._stations[param_key] = (vk, {s['station_id']: s for s in listed})
+        return self._stations[param_key][1]
+
+    def _own_chunks(self, param_key, station_id) -> list:
+        """The chunk keys this dataset's manifest lists for a station."""
+        if param_key not in self._manifest:
+            d = self.datasets()[param_key]
+            self.stations(param_key)
+            vk = self._stations[param_key][0]
+            by = {}
+            for c in self._json(f"tethys/v4/{d['dataset_id']}/{vk}.results_chunks.json.zst"):
+                by.setdefault(c['station_id'], []).append(c['key'])
+            self._manifest[param_key] = by
+        return self._manifest[param_key].get(station_id, [])
+
+    def _chunks(self, param_key, station_id) -> list:
+        own = self._own_chunks(param_key, station_id)
+        if own:
+            return own
+        # a station the list holds but the manifest omits (the hourly RH manifest omits 181): its chunks exist
+        # under a sibling dataset's chunk keys (same frequency), with this dataset's id. The length check in
+        # `series` refuses the result if they do not hold this station's record.
+        d = self.datasets()[param_key]
+        for other, od in self.datasets().items():
+            if other != param_key and od['frequency_interval'] == d['frequency_interval']:
+                sib = self._own_chunks(other, station_id)
+                if sib:
+                    return [k.replace(od['dataset_id'], d['dataset_id']) for k in sib]
+        return []
+
+    def _read_chunk(self, key):
+        b = self._raw(key)
+        if key.endswith('.zst'):
+            b = self.z.decompress(b, max_output_size=1 << 33)
+        f = netcdf_file(io.BytesIO(b), mmap=False)
+        ref = b''.join(f.variables['ref'][0]).decode().strip('\x00 ')
+        par = [k for k, v in f.variables.items() if 'time' in v.dimensions and k not in ('time', 'modified_date',
+                                                                                         'quality_code')]  # fmt: skip
+        if len(par) != 1:
+            msg = f'{key}: expected one data variable, found {par}'
+            raise ValueError(msg)
+        var = f.variables[par[0]]
+        a = np.asarray(var[:], dtype='float64').reshape(-1)
+        fill = getattr(var, '_FillValue', None)
+        if fill is not None:
+            a[a == float(fill)] = np.nan
+        scale = float(getattr(var, 'scale_factor', 1.0))
+        a = a * scale + float(getattr(var, 'add_offset', 0.0))
+        if scale < 1:  # int16 * 0.1 is 8.000000000000002: round to the packing's own decimals
+            a = np.round(a, round(-np.log10(scale)))
+        tvar = f.variables['time']
+        days = np.asarray(tvar[:], dtype='float64')
+        tfill = getattr(tvar, '_FillValue', None)
+        ok = np.isfinite(days) if tfill is None else np.isfinite(days) & ~np.isclose(days, float(tfill), rtol=0, atol=1)
+        a = a[: days.size]
+        t_us = np.round(days[ok] * 86400.0 * 1e6).astype('int64')
+        return ref, t_us, a[ok]
+
+    def series(self, param_key, station_ids, *, accept) -> tuple:
+        stations = self.stations(param_key)
+        ts, vs = [], []
+        for sid in station_ids:
+            st = stations.get(sid)
+            if st is None:
+                continue
+            n = 0
+            for key in self._chunks(param_key, sid):
+                ref, t_us, a = self._read_chunk(key)
+                if not accept(ref):
+                    msg = f'{param_key} {sid}: a chunk written by ref {ref!r}, not an accepted operator; refused'
+                    raise RuntimeError(msg)
+                ts.append(t_us)
+                vs.append(a)
+                n += t_us.size
+            want = int(st['dimensions']['time'])
+            if n != want:
+                msg = f'{param_key} {sid}: read {n} stamps, the station list says {want}; refused'
+                raise RuntimeError(msg)
+        if not ts:
+            return np.array([], _US), np.array([], 'float64')
+        t_us, v = np.concatenate(ts), np.concatenate(vs)
+        snapped, ok = _snap(t_us, f'tethys {param_key}')
+        t, v = _dedupe(snapped[ok].astype(_US), v[ok])
+        return t, v

@@ -731,7 +731,7 @@ def _build_file(
 
 
 def merge_dataset(ds, stations: dict, series: dict, *, variable: str, allow_prepend: bool = False,
-                  fill_only: bool = False):
+                  fill_only: bool = False, on_clash: str = 'raise'):
     """Fold a recent window into an OPEN ts_ortho dataset (cfdb Dataset or EDataset, flag='w').
 
     The cadence comes from the dataset's own ``envlib_frequency_interval`` attr (written at
@@ -861,6 +861,31 @@ def merge_dataset(ds, stations: dict, series: dict, *, variable: str, allow_prep
     stored_refs = ds[STATION_REF_VAR].data if STATION_REF_VAR in ds else []  # pre-station_ref datasets
     for sid, sref in zip(cur_ids, stored_refs, strict=False):  # empty when the var is absent
         stored_ids.setdefault(str(sref), []).append(str(sid))
+    # A DIFFERENT ref at an existing station's location is refused, before any mutation. Without this the
+    # incoming values were written into the stored row under the stored ref and name, silently: another
+    # source's (or operator's) readings filed as this station's. Two refs at one point in ONE call were already
+    # refused by `_points_ids_names`; across calls nothing checked (plan fenz-plan-1, both arms).
+    sid_to_ref = {str(sid): str(sref) for sid, sref in zip(cur_ids, stored_refs, strict=False)}
+    clash = [(str(r), sid_to_ref[str(i)], str(i)) for r, i, m in zip(refs, ids, new_mask, strict=True)
+             if not m and str(i) in sid_to_ref and sid_to_ref[str(i)] != str(r)]  # fmt: skip
+    if on_clash not in ('raise', 'skip'):
+        msg = f"on_clash must be 'raise' or 'skip', not {on_clash!r}"
+        raise ValueError(msg)
+    if clash and on_clash == 'skip':
+        # the runner's choice (0.11.0): refuse only the clashing refs, merge the others, and report them, so one
+        # renamed source id never stops every station's data. Nothing above has mutated the dataset.
+        bad = {c[0] for c in clash}
+        logger.error('merge %s: refused station(s) at a stored location under another station_ref: %s', variable,
+                     clash)  # fmt: skip
+        rest = {r: v for r, v in series.items() if r not in bad}
+        out = merge_dataset(ds, stations, rest, variable=variable, allow_prepend=allow_prepend, fill_only=fill_only)
+        out['clashed'] = clash
+        return out
+    if clash:
+        msg = (f'merge {variable}: station(s) at the location of a stored station with a different station_ref '
+               f'(incoming ref, stored ref, station_id): {clash}. A station_id IS its rounded location: map the '
+               'incoming ref to the stored one, or correct the coordinates')  # fmt: skip
+        raise ValueError(msg)
     moved = [(str(r), stored_ids[str(r)], str(i)) for r, i, m in zip(refs, ids, new_mask, strict=True)
              if m and str(r) in stored_ids]
     for ref, old, new in moved:
@@ -1229,7 +1254,7 @@ def _lease_kw(lock_lease):
 
 
 def update_and_publish(cat, path, member_conn, rcg_conn, stations, series, *, variable, lock_lease=None,
-                       allow_prepend=False, fill_only=False):
+                       allow_prepend=False, fill_only=False, on_clash='raise'):
     """Incremental update: pull the remote, merge the recent window, then publish (diff + entry refresh).
 
     ``path`` is a local working cache linked to ``member_conn``; the merge reads only the coords +
@@ -1259,7 +1284,7 @@ def update_and_publish(cat, path, member_conn, rcg_conn, stations, series, *, va
     try:
         with open_edataset(member_conn, str(path), flag='w', **_lease_kw(lock_lease)) as ds:
             report = merge_dataset(ds, stations, series, variable=variable, allow_prepend=allow_prepend,
-                                   fill_only=fill_only)
+                                   fill_only=fill_only, on_clash=on_clash)
             lost = _lock_lost(ds)
     except Exception:
         # a merge that failed part-way (a crash between a value plane and its code plane, say) must never be

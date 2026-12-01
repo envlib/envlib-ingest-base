@@ -338,7 +338,8 @@ def test_backfill_adds_history_and_fills_only_what_is_missing(tmp_path):
     created = np.datetime64('2026-11-20T03:00', 'us')
     adapter.now = created
     runner.create(config, adapter, pub, 'flow-1h', now=created)
-    res = runner.backfill(config, adapter, pub, 'flow-1h', ['A', 'B', 'C'])
+    # an explicit end reaches into the live period (a repair): the overlap is what this test checks
+    res = runner.backfill(config, adapter, pub, 'flow-1h', ['A', 'B', 'C'], end=adapter.now)
     assert res['merged'] == 3 and res['report']['prepended_steps'] > 0
     assert res['report']['kept_existing'] > 0 and res['report']['kept_existing_differs'] == 0
     # equals one build over the whole record
@@ -364,7 +365,7 @@ def test_backfill_skips_a_subhourly_station_without_a_confirmed_start_and_an_unk
     assert res['merged'] == 1
     assert res['skipped'] == {'B': 'no confirmed start in the station table',
                               'C': 'no confirmed start in the station table',
-                              'Z': 'not a usable site in the current site list'}  # fmt: skip
+                              'Z': 'not a live or retired site'}  # fmt: skip
     t, refs, v, _q = _read(pub, config.DATASETS['flow-10min'])
     a = refs.index('A')
     assert t[0] == np.datetime64('2026-11-01T00:00') and not np.isnan(v[a, 0])
@@ -449,10 +450,10 @@ def test_dated_backfill_batches_meet_without_a_seam(tmp_path):
         cfg = config.DATASETS[name]
         refs = sorted(adapter.stations(cfg['series']))
         one = _whole_backfill(tmp_path, f'one-{name}', config, adapter, name)
-        runner.backfill(config, adapter, one, name, refs)
+        runner.backfill(config, adapter, one, name, refs, end=adapter.now)
         two = _whole_backfill(tmp_path, f'two-{name}', config, adapter, name)
         runner.backfill(config, adapter, two, name, refs, end='2026-10-20T00:00:30')  # mid-interval seam
-        runner.backfill(config, adapter, two, name, refs, start='2026-10-20T00:00:30')
+        runner.backfill(config, adapter, two, name, refs, start='2026-10-20T00:00:30', end=adapter.now)
         assert _store(one, cfg) == _store(two, cfg), name
 
 
@@ -461,7 +462,7 @@ def test_a_dated_backfill_stores_whole_intervals_only(tmp_path):
     adapter.now = np.datetime64('2026-11-20T03:00', 'us')
     cfg = config.DATASETS['flow-1h']
     whole = _whole_backfill(tmp_path, 'whole', config, adapter, 'flow-1h')
-    runner.backfill(config, adapter, whole, 'flow-1h', ['A'])
+    runner.backfill(config, adapter, whole, 'flow-1h', ['A'], end=adapter.now)
     part = _whole_backfill(tmp_path, 'part', config, adapter, 'flow-1h')
     runner.backfill(config, adapter, part, 'flow-1h', ['A'], start='2026-11-01T03:15', end='2026-11-08T07:45')
     w, p = _store(whole, cfg), _store(part, cfg)
@@ -491,7 +492,9 @@ def test_a_confirmed_start_is_honoured_by_create_update_and_backfill(tmp_path):
     runner.update(config, adapter, pub, now=T_END)
     stored = _store(pub, config.DATASETS['rain-10min'])
     assert min(k[1] for k in stored) == '2026-11-19T00:10:00.000000'  # the first whole interval after 00:05
-    res = runner.backfill(config, adapter, pub, 'rain-10min', ['R'], start='2026-11-01')  # --start is earlier
+    res = runner.backfill(
+        config, adapter, pub, 'rain-10min', ['R'], start='2026-11-01', end=T_END
+    )  # --start is earlier
     assert res['report']['prepended_steps'] == 0  # the table's start wins: nothing before it is read
 
 
@@ -676,7 +679,7 @@ def test_the_fetcher_itself_stops_after_a_run_of_failures():
     f = runner.Fetcher(adapter)
     for ref in 'AB':
         assert f.get('flow', ref, T_END, T_END) is None
-    with pytest.raises(RuntimeError, match='3 fetches failed in a row'):
+    with pytest.raises(RuntimeError, match='3 sites failed in a row'):
         f.get('flow', 'C', T_END, T_END)
 
 
@@ -712,6 +715,12 @@ def test_rain_after_an_outage_longer_than_the_window_is_kept_without_a_deep_swee
         runner.create(config, adapter, pub, name, now=created)
     _runs(adapter, config, pub, created + np.timedelta64(43, 'm'), 19)
     start_pub = runner._floor_hour(created) - np.timedelta64(7 * 24, 'h')
+    before_outage = {'rain-1h': '2026-11-17T13:00:00.000000', 'rain-10min': '2026-11-17T13:50:00.000000'}
     for name, cfg in config.DATASETS.items():
         ref_pub = _single_build(tmp_path, config, adapter, name, start_pub, start_pub - np.timedelta64(2, 'h'))
-        assert _store(pub, cfg) == _store(ref_pub, cfg), name
+        a, b = _store(pub, cfg), _store(ref_pub, cfg)
+        # the one accepted difference (plan fenz-plan-1, F4b): the runs never store the last, partial interval
+        # before an outage longer than their window, because no run sees a reading at or after its end. A
+        # single build over the whole period stores it (its coverage passes). Everything else is identical.
+        assert sorted(set(b) - set(a)) == [('R', before_outage[name])], name
+        assert {k: b[k] for k in a} == a, name

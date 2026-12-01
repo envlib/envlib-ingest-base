@@ -34,7 +34,14 @@ the station's alarm flags it).
 'quality_code'}}``; ``stations`` is ``None`` for every usable site, or a table ``{ref: {'start': ...}}``
 for a subhourly dataset), ``SLOTS`` (``{series_key: {ref: seconds}}``, each station's logging interval),
 ``UPDATE_HOURS``, ``DEEP_DAYS``, ``DEEP_UTC_HOUR``, ``LEAD_HOURS``, ``HORIZON_MARGIN_HOURS``, ``LOCK_LEASE``
-and ``MEMBER_TOML``.
+and ``MEMBER_TOML``. Optional (0.11.0): ``SOURCE_REACH_HOURS`` (a source that serves only its last N hours;
+every window is clamped inside it), ``ACCEPTED_SUFFIXES`` and ``ACCEPTED_REFS`` (the operator guard: every ref
+written must carry an accepted suffix or be listed), and ``STOP_AFTER_FAILURES``.
+
+**Optional adapter methods** (0.11.0): ``retired_stations(key)`` (history-only stations for the backfills) and
+``record_values(name, ref, start, end)`` (values already at a dataset's interval, for ``backfill --as-given``).
+An adapter raises ``SeriesRefused`` to skip one series at one site, and ``SourceAccessDenied`` to stop the run.
+No stored interval ends after a station's last reading (0.11.0).
 """
 
 from __future__ import annotations
@@ -43,11 +50,14 @@ import argparse
 import datetime
 import logging
 import os
+import re
 import sys
 import tempfile
 from typing import Protocol
 
+import cfdb
 import ebooklet
+import envlib
 import numpy as np
 import sentry_sdk
 import tomllib
@@ -67,6 +77,16 @@ QUALITY_CODE_VAR = 'quality_code'
 STOP_AFTER_FAILURES = 3  # consecutive failed fetches end the run (a dead server costs over a minute each)
 ALARM_STORED_FRAC = 0.9  # the assessment's threshold
 _H = np.timedelta64(1, 'h')
+
+
+class SeriesRefused(Exception):  # noqa: N818 - a refusal, not an error
+    """An adapter refuses one series at one site this run (a served unit that no longer matches config, say).
+    The runner skips that series, alarms, and never counts it toward stopping the run."""
+
+
+class SourceAccessDenied(Exception):  # noqa: N818
+    """The source refused access (an HTTP 401, say). Every later request would fail the same way, so the run
+    stops at once with its own alarm, rather than after a run of ordinary failures."""
 
 
 class Adapter(Protocol):
@@ -102,10 +122,63 @@ def _freq_us_of(cfg) -> int:
     return int(frequency_entry(cfg['metadata']['frequency_interval'])['seconds']) * 1_000_000
 
 
+def _floor(t, f_us) -> np.datetime64:
+    """``t`` rounded down to the interval grid."""
+    return np.datetime64((int(np.datetime64(t, 'us').astype('int64')) // f_us) * f_us, 'us')
+
+
 def _ceil(t, f_us) -> np.datetime64:
     """``t`` rounded up to the interval grid."""
     i = int(np.datetime64(t, 'us').astype('int64'))
     return np.datetime64(-(-i // f_us) * f_us, 'us')
+
+
+def _window_hours(config, window_h: int) -> int:
+    """The hours a run publishes: ``window_h``, capped by the source's reach (``config.SOURCE_REACH_HOURS``,
+    optional). A source that serves only its last N hours (FENZ: 24) is read from at most ``N - 1`` hours before
+    ``floor_hour(now)``, and the publish start moves with the raw start, ``LEAD_HOURS`` after it. Clamping the
+    raw start alone is not enough: the first published interval would then be computed from the source's
+    truncated first readings and could replace a complete stored value (plan fenz-plan-1, both arms)."""
+    reach = getattr(config, 'SOURCE_REACH_HOURS', None)
+    if reach is None:
+        return int(window_h)
+    cap = int(reach) - 1 - int(config.LEAD_HOURS)
+    if cap < 1:
+        msg = f'SOURCE_REACH_HOURS={reach} leaves no window after LEAD_HOURS={config.LEAD_HOURS} and a 1 h margin'
+        raise ValueError(msg)
+    return min(int(window_h), cap)
+
+
+def _reach_limited(config, window_h: int) -> bool:
+    return _window_hours(config, window_h) < int(window_h)
+
+
+def _accepted(config, name, series: dict) -> dict:
+    """THE OPERATOR GUARD: with ``config.ACCEPTED_SUFFIXES`` set, every ref a run writes must end in
+    ``_<suffix>`` for one of them, or be listed in ``config.ACCEPTED_REFS`` (reviewed exceptions, e.g. a
+    retired ref from before a source added suffixes). Any other ref is dropped before the write, with an alarm;
+    the rest merge, so one misfiled station never stops every station's data (code review fenz-code-1). A
+    catalogue's licence policy judges a dataset's licence, never its stations, so a misfiled station needs this."""
+    acc = getattr(config, 'ACCEPTED_SUFFIXES', None)
+    if acc is None:
+        return series
+    extra = getattr(config, 'ACCEPTED_REFS', ())
+    for label, val in (('ACCEPTED_SUFFIXES', acc), ('ACCEPTED_REFS', extra)):
+        if isinstance(val, str) or not all(isinstance(x, str) and x for x in val):
+            msg = f'config.{label} must be a tuple of non-empty strings, not {val!r}'
+            raise TypeError(msg)
+    extra = set(extra)
+    bad = sorted(str(r) for r in series if str(r) not in extra and not any(str(r).endswith('_' + x) for x in acc))
+    for ref in bad:
+        _alarm('operator-guard', ref, f'{name}: ref without an accepted suffix {tuple(acc)}; dropped before the write')
+    return {r: v for r, v in series.items() if str(r) not in bad}
+
+
+def _report_clashes(name, report):
+    """Refs the merge refused because another station_ref is stored at their location (``on_clash='skip'``)."""
+    for ref, stored, sid in report.get('clashed', []):
+        _alarm('station-ref-clash', ref, f'{name}: refused: station_id {sid} is stored under ref {stored!r} '
+                                         '(a renamed source id? map it, or correct the coordinates)')  # fmt: skip
 
 
 def _station_start(cfg, ref):
@@ -136,7 +209,23 @@ def dataset_values(config, cfg, ref, t, v, q, *, start=None, window_start=None, 
     if t.size == 0:
         return None
     vals = _values(config, cfg, ref, t, v, q, stat, freq, window_start, strict)
-    return vals if start is None else _trim(vals, _ceil(start, _freq_us_of(cfg)))
+    if start is not None:
+        vals = _trim(vals, _ceil(start, _freq_us_of(cfg)))
+    return _trim_after_last(vals, t[-1], stat, _freq_us_of(cfg))
+
+
+def _trim_after_last(vals, t_last, stat, f_us):
+    """No stored interval ends after the station's last reading (plan fenz-plan-1, F4b). A station that is
+    late at fetch time would otherwise store its still-filling newest interval: five of six readings pass the
+    coverage rule, so a 50-minute mean or a rain total short by one slot, kept until a later run replaces it
+    (forever, if the station then stops). A point is the reading at its label, so it is never partial."""
+    if vals is None or stat == 'point':
+        return vals
+    return _trim(
+        vals,
+        np.datetime64('1700-01-01', 'us'),
+        np.datetime64(int(np.datetime64(t_last, 'us').astype('int64')) - f_us + 1, 'us'),
+    )
 
 
 def _values(config, cfg, ref, t, v, q, stat, freq, window_start, strict):
@@ -220,12 +309,33 @@ def _refs(cfg, stations):
 
 
 class Fetcher:
-    """Fetches each (series, ref) once per run, and stops the run after a run of failures."""
+    """Fetches each (series, ref) once per run, and stops the run after a run of failing SITES.
 
-    def __init__(self, adapter):
+    The stop counts distinct sites in a row (``stop_after``, default ``STOP_AFTER_FAILURES``; a config may set
+    ``STOP_AFTER_FAILURES``): a dead site serving several series is one failure, not one per series. A
+    ``SeriesRefused`` is skipped with an alarm and never counts. A ``SourceAccessDenied`` stops the run at once.
+    ``stopped`` tells the caller that every later dataset would fail too."""
+
+    def __init__(self, adapter, stop_after=STOP_AFTER_FAILURES):
         self.adapter = adapter
+        self.stop_after = int(stop_after)
         self.cache = {}
+        self.failures = 0  # distinct sites failing in a row, within one dataset
+        self._streak = set()
+        self.stopped = False
+        self.refused = {}  # series key -> [(ref, reason)], alarmed once per series per run
+
+    def begin_dataset(self):
+        """The streak is per dataset: sites that failed in an earlier dataset's series do not carry over."""
         self.failures = 0
+        self._streak.clear()
+
+    def report_refusals(self):
+        """One alarm per refused series per run, naming its sites (not one per site)."""
+        for key, items in sorted(self.refused.items()):
+            refs = sorted({r for r, _ in items})
+            _alarm(f'refused:{key}', '*', f'{len(refs)} site(s) refused: {items[0][1]} (e.g. {refs[:5]})')
+        self.refused = {}
 
     def get(self, key, ref, start, end):
         k = (key, ref, start, end)
@@ -233,14 +343,37 @@ class Fetcher:
             try:
                 self.cache[k] = self.adapter.fetch(key, ref, start, end)
                 self.failures = 0
+                self._streak.clear()
+            except SeriesRefused as e:  # this series at this site only; the site and the run go on
+                logger.warning('%s %s: refused: %s', key, ref, e)
+                self.refused.setdefault(key, []).append((ref, str(e)))
+                self.cache[k] = None
+            except SourceAccessDenied as e:
+                self.stopped = True
+                _access_alarm(e)
+                msg = f'the source refused access ({key} {ref}): {e}; every later request would fail too'
+                raise RuntimeError(msg) from e
             except Exception as e:  # a failed site is skipped; a run of them stops the run
-                self.failures += 1
+                if ref not in self._streak:
+                    self._streak.add(ref)
+                    self.failures += 1
                 logger.warning('%s %s: fetch failed: %s', key, ref, e)
-                if self.failures >= STOP_AFTER_FAILURES:
-                    msg = f'{self.failures} fetches failed in a row; last: {key} {ref}: {e}'
+                if self.failures >= self.stop_after:
+                    self.stopped = True
+                    msg = f'{self.failures} sites failed in a row; last: {key} {ref}: {e}'
                     raise RuntimeError(msg) from e
                 self.cache[k] = None
         return self.cache[k]
+
+
+def _access_alarm(e):
+    with sentry_sdk.new_scope() as scope:
+        scope.fingerprint = ['source-access-denied']
+        sentry_sdk.capture_message(f'source refused access: {e}', level='error')
+
+
+def _fetcher(config, adapter):
+    return Fetcher(adapter, getattr(config, 'STOP_AFTER_FAILURES', STOP_AFTER_FAILURES))
 
 
 def _series_for(config, name, cfg, refs, fetcher, raw_start, end, pub_start, *, alarms=True):
@@ -266,11 +399,16 @@ def update(config, adapter, publisher, *, now=None) -> list:
     """The cron. Returns the names of the datasets that failed (each is reported to Sentry)."""
     now = _now() if now is None else np.datetime64(now, 'us')
     deep = int(str(now)[11:13]) == config.DEEP_UTC_HOUR
-    window_h = config.DEEP_DAYS * 24 if deep else config.UPDATE_HOURS
+    window_h = _window_hours(config, config.DEEP_DAYS * 24 if deep else config.UPDATE_HOURS)
     pub_start = _floor_hour(now) - np.timedelta64(window_h, 'h')
     raw_start = pub_start - np.timedelta64(config.LEAD_HOURS, 'h')
     keys = sorted({cfg['series'] for cfg in config.DATASETS.values()})
-    stations = {k: adapter.stations(k) for k in keys}
+    try:
+        stations = {k: adapter.stations(k) for k in keys}
+    except SourceAccessDenied as e:  # the site list is every run's first request
+        _access_alarm(e)
+        logger.exception('the source refused access to its site list; every dataset fails this run')
+        return list(config.DATASETS)
     if deep:
         for k in keys:
             try:
@@ -293,19 +431,22 @@ def update(config, adapter, publisher, *, now=None) -> list:
                     if gone:
                         logger.warning('%s: station table refs no longer usable in the site list: %s', name, gone)
     logger.info('%s run: publishing from %s (raw from %s)', 'DEEP' if deep else 'UPDATE', pub_start, raw_start)
-    fetcher = Fetcher(adapter)
+    fetcher = _fetcher(config, adapter)
     failed = []
-    for name, cfg in config.DATASETS.items():
+    names = list(config.DATASETS)
+    for i, name in enumerate(names):
+        fetcher.begin_dataset()
         try:
-            _update_dataset(config, name, cfg, stations[cfg['series']], fetcher, publisher, now, window_h,
-                            raw_start, pub_start)  # fmt: skip
+            _update_dataset(config, name, config.DATASETS[name], stations[config.DATASETS[name]['series']], fetcher,
+                            publisher, now, window_h, raw_start, pub_start)  # fmt: skip
         except Exception:  # one alert per failed dataset; the others still run
             logger.exception('%s: FAILED', name)
             sentry_sdk.capture_exception()
             failed.append(name)
-            if fetcher.failures >= STOP_AFTER_FAILURES:  # the server is down: every later dataset would fail too
-                failed += [n for n in config.DATASETS if n not in failed and n != name]
+            if fetcher.stopped:  # the server is down or refusing: every LATER dataset would fail too
+                failed += names[i + 1 :]
                 break
+    fetcher.report_refusals()
     return failed
 
 
@@ -319,14 +460,25 @@ def _update_dataset(config, name, cfg, stations, fetcher, publisher, now, window
         msg = f'{name}: 0 of {len(refs)} stations returned data this run'
         raise RuntimeError(msg)
     _assert_within_horizon(name, series, now, window_h + config.LEAD_HOURS, config.HORIZON_MARGIN_HOURS)
-    report = publisher.update(cfg, {r: stations[r] for r in series}, series, lease=config.LOCK_LEASE)
+    series = _accepted(config, name, series)
+    if not series:
+        msg = f'{name}: every station with data was refused by the operator guard'
+        raise RuntimeError(msg)
+    report = publisher.update(cfg, {r: stations[r] for r in series}, series, lease=config.LOCK_LEASE, on_clash='skip')
+    _report_clashes(name, report)
     gap = report.get('gap_steps', 0)
     logger.info('%s: %d stations merged; %s', name, len(series), report)
     if gap:
         step_h = frequency_entry(cfg['metadata']['frequency_interval'])['seconds'] / 3600
-        deep_h = config.DEEP_DAYS * 24
+        deep_h = _window_hours(config, config.DEEP_DAYS * 24)
         if gap * step_h + window_h > deep_h:
-            msg = f'{name}: a {gap * step_h:.0f} h hole lies behind this window; run a supervised backfill for it'
+            if _reach_limited(config, config.DEEP_DAYS * 24):
+                msg = (
+                    f'{name}: a {gap * step_h:.0f} h hole lies beyond the source reach '
+                    f'({config.SOURCE_REACH_HOURS} h): unrecoverable from this source'
+                )
+            else:
+                msg = f'{name}: a {gap * step_h:.0f} h hole lies behind this window; run a supervised backfill for it'
             raise RuntimeError(msg)
         logger.warning('%s: %.0f h hole behind this window; refetching %d days to heal', name, gap * step_h,
                        config.DEEP_DAYS)  # fmt: skip
@@ -334,7 +486,10 @@ def _update_dataset(config, name, cfg, stations, fetcher, publisher, now, window
         heal_raw = heal_pub - np.timedelta64(config.LEAD_HOURS, 'h')
         heal = _series_for(config, name, cfg, refs, fetcher, heal_raw, now, heal_pub, alarms=False)
         _assert_within_horizon(name, heal, now, deep_h + config.LEAD_HOURS, config.HORIZON_MARGIN_HOURS)
-        publisher.update(cfg, {r: stations[r] for r in heal}, heal, lease=config.LOCK_LEASE)
+        heal = _accepted(config, name, heal)
+        if heal:
+            _report_clashes(name, publisher.update(cfg, {r: stations[r] for r in heal}, heal, lease=config.LOCK_LEASE,
+                                                   on_clash='skip'))  # fmt: skip
 
 
 def create(config, adapter, publisher, name, *, now=None, fetcher=None, stations=None):
@@ -345,13 +500,17 @@ def create(config, adapter, publisher, name, *, now=None, fetcher=None, stations
         msg = f'{name}: the remote already exists; `create` publishes a new dataset only'
         raise RuntimeError(msg)
     now = _now() if now is None else np.datetime64(now, 'us')
-    pub_start = _floor_hour(now) - np.timedelta64(config.DEEP_DAYS * 24, 'h')
+    pub_start = _floor_hour(now) - np.timedelta64(_window_hours(config, config.DEEP_DAYS * 24), 'h')
     raw_start = pub_start - np.timedelta64(config.LEAD_HOURS, 'h')
     st = adapter.stations(cfg['series']) if stations is None else stations[cfg['series']]
-    fetcher = Fetcher(adapter) if fetcher is None else fetcher
+    fetcher = _fetcher(config, adapter) if fetcher is None else fetcher
     series = _series_for(config, name, cfg, _refs(cfg, st), fetcher, raw_start, now, pub_start)
     if not series:
         msg = f'{name}: no station returned data; nothing to create'
+        raise RuntimeError(msg)
+    series = _accepted(config, name, series)
+    if not series:
+        msg = f'{name}: every station with data was refused by the operator guard; nothing to create'
         raise RuntimeError(msg)
     logger.info('%s: creating with %d stations from %s', name, len(series), pub_start)
     return publisher.create(cfg, {r: st[r] for r in series}, series)
@@ -363,33 +522,58 @@ def create_all(config, adapter, publisher, *, now=None) -> list:
     todo = [n for n, cfg in config.DATASETS.items() if not publisher.exists(cfg)]
     keys = sorted({config.DATASETS[n]['series'] for n in todo})
     stations = {k: adapter.stations(k) for k in keys}
-    fetcher = Fetcher(adapter)
+    fetcher = _fetcher(config, adapter)
     for name in todo:
         create(config, adapter, publisher, name, now=now, fetcher=fetcher, stations=stations)
     return todo
+
+
+def _history_end(publisher, cfg, end):
+    """A backfill is history only by default: without an explicit ``end`` it stops at the dataset's first stored
+    stamp, so it never writes into the live period (code review fenz-code-1). An explicit ``end`` repairs a later
+    hole on purpose."""
+    return publisher.first_stamp(cfg) if end is None else np.datetime64(end, 'us')
+
+
+def _merge_history(config, publisher, name, cfg, stations, series, skipped, lease, how):
+    for ref, why in skipped.items():
+        logger.warning('%s %s: skipped: %s', name, ref, why)
+    series = _accepted(config, name, series)
+    if not series:
+        return {'merged': 0, 'skipped': skipped}
+    report = publisher.update(cfg, {r: stations[r] for r in series}, series, lease=lease, allow_prepend=True,
+                              fill_only=True, on_clash='skip')  # fmt: skip
+    _report_clashes(name, report)
+    logger.info('%s: backfilled %d stations%s; %s', name, len(series), how, report)
+    return {'merged': len(series), 'skipped': skipped, 'report': report}
 
 
 def backfill(config, adapter, publisher, name, refs, *, start=None, end=None, lease=None) -> dict:
     """Supervised: merge stations' stored records into the live dataset (history and holes only).
 
     A subhourly dataset takes each station's record from its confirmed ``start`` in the station table; a
-    station without one is refused. A station with an empty record is skipped and named. ``start``/``end``
-    bound a batch: only whole intervals inside ``[start, end)`` are stored, computed from readings with a
-    head start and a lag, so batches meet without a seam: a batch stores the intervals labelled from
-    ``start`` rounded down to ``end`` rounded down. Quality codes are strict: an unranked code raises.
+    station without one is refused. A station with an empty record, or whose record cannot be read, is skipped
+    and named; the others merge. ``start``/``end`` bound a batch: only whole intervals inside ``[start, end)``
+    are stored, computed from readings with a head start and a lag, so batches meet without a seam (except
+    where an outage longer than the lead begins just before ``end``: the last-reading rule then trims one
+    interval from the earlier batch). Without ``end`` the batch stops at the dataset's first stored stamp
+    (history only). Quality codes are strict: an unranked code raises.
     """
     cfg = config.DATASETS[name]
     if not publisher.exists(cfg):
         msg = f'{name}: the remote does not exist; `create` it first'
         raise RuntimeError(msg)
-    stations = adapter.stations(cfg['series'])
+    end = _history_end(publisher, cfg, end)
+    stations = _backfill_stations(adapter, cfg['series'])
     table = cfg.get('stations')
     f_us = _freq_us_of(cfg)
     lead = np.timedelta64(config.LEAD_HOURS, 'h')
+    lo = np.datetime64('1700-01-01', 'us') if start is None else _floor(start, f_us)
+    hi = _floor(end, f_us)
     series, skipped = {}, {}
     for ref in refs:
         if ref not in stations:
-            skipped[ref] = 'not a usable site in the current site list'
+            skipped[ref] = 'not a live or retired site'
             continue
         cut = _station_start(cfg, ref)  # readings before a confirmed start are unfit: never read
         if table is not None and cut is None:
@@ -400,33 +584,97 @@ def backfill(config, adapter, publisher, name, refs, *, start=None, end=None, le
         read_from = None if start is None else np.datetime64(start, 'us') - lead
         if cut is not None:
             read_from = cut if read_from is None else max(read_from, cut)
-        read_to = None if end is None else np.datetime64(end, 'us') + lead
-        t, v, q = adapter.record(cfg['series'], ref, start=read_from, end=read_to)
-        vals = dataset_values(config, cfg, ref, t, v, q, start=cut, strict=True)
-        if start is not None or end is not None:
-            # the interval holding --start is whole (the head start reads before it), so it belongs to this
-            # batch; the one holding --end is not (it belongs to the next batch, whose head start covers it)
-            lo = (
-                np.datetime64('1700-01-01', 'us')
-                if start is None
-                else np.datetime64((int(np.datetime64(start, 'us').astype('int64')) // f_us) * f_us, 'us')
-            )
-            # the last whole interval ends at or before `end`: keep labels before `end` rounded down
-            hi = None if end is None else np.datetime64((int(np.datetime64(end, 'us').astype('int64')) // f_us) * f_us,
-                                                         'us')  # fmt: skip
-            vals = _trim(vals, lo, hi)
+        try:
+            t, v, q = adapter.record(cfg['series'], ref, start=read_from, end=end + lead)
+        except Exception as e:  # one unreadable record must not abort the batch
+            skipped[ref] = f'record failed: {type(e).__name__}: {e}'
+            continue
+        # the interval holding --start is whole (the head start reads before it), so it belongs to this batch;
+        # the one holding --end is not (it belongs to the next batch, whose head start covers it)
+        vals = _trim(dataset_values(config, cfg, ref, t, v, q, start=cut, strict=True), lo, hi)
         if vals is None:
             skipped[ref] = 'empty record'
             continue
         series[ref] = vals
-    for ref, why in skipped.items():
-        logger.warning('%s %s: skipped: %s', name, ref, why)
-    if not series:
-        return {'merged': 0, 'skipped': skipped}
-    report = publisher.update(cfg, {r: stations[r] for r in series}, series, lease=lease, allow_prepend=True,
-                              fill_only=True)  # fmt: skip
-    logger.info('%s: backfilled %d stations; %s', name, len(series), report)
-    return {'merged': len(series), 'skipped': skipped, 'report': report}
+    return _merge_history(config, publisher, name, cfg, stations, series, skipped, lease, '')
+
+
+def _backfill_stations(adapter, key) -> dict:
+    """The live site list, plus the adapter's retired stations (``retired_stations(key)``, optional): sites a
+    source no longer serves whose history its record store still holds. An adapter must never list a ref as
+    both (``FenzAdapter`` refuses it)."""
+    retired = getattr(adapter, 'retired_stations', None)
+    live = adapter.stations(key)
+    old = retired(key) if callable(retired) else {}
+    both = sorted(set(old) & set(live))
+    if both:
+        msg = f'refs both retired and live: {both}; a live station must not read a retired location'
+        raise RuntimeError(msg)
+    return {**old, **live}
+
+
+def backfill_values(config, adapter, publisher, name, refs, *, start=None, end=None, lease=None) -> dict:
+    """Supervised: merge values a record store already holds AT THE DATASET'S INTERVAL (history computed
+    elsewhere, such as a predecessor system's hourly product), as given: they skip ``dataset_values``.
+
+    The adapter supplies them through ``record_values(name, ref, start=None, end=None) -> (times, values,
+    frequency)``. It decides which values are fit (FENZ: tethys's hourly values from 2021, with outage hours
+    removed, ending at the station's 10-min seam). The batch is refused when the adapter's ``frequency`` is not
+    the dataset's interval. A station is skipped and named when its record cannot be read, holds a stamp off the
+    grid or a duplicate stamp, or is outside the dataset's station table (whose confirmed ``start`` applies).
+    Only labels in ``[floor(start), floor(end))`` are kept; without ``end`` the batch stops at the dataset's
+    first stored stamp (history only). The merge fills only what is missing. A dataset with quality codes is
+    refused: as-given values carry none."""
+    cfg = config.DATASETS[name]
+    if cfg.get('quality_code'):
+        msg = f'{name}: carries quality codes; as-given values have none, so this backfill is refused'
+        raise RuntimeError(msg)
+    if not publisher.exists(cfg):
+        msg = f'{name}: the remote does not exist; `create` it first'
+        raise RuntimeError(msg)
+    end = _history_end(publisher, cfg, end)
+    stations = _backfill_stations(adapter, cfg['series'])
+    table = cfg.get('stations')
+    f_us = _freq_us_of(cfg)
+    freq = cfg['metadata']['frequency_interval']
+    lo = None if start is None else _floor(start, f_us)
+    hi = _floor(end, f_us)
+    series, skipped = {}, {}
+    for ref in refs:
+        if ref not in stations:
+            skipped[ref] = 'not a live or retired site'
+            continue
+        if table is not None and ref not in table:
+            skipped[ref] = 'not in the dataset station table'
+            continue
+        try:
+            t, v, their = adapter.record_values(name, ref, start=start, end=end)
+        except Exception as e:  # one unreadable record must not abort the batch
+            skipped[ref] = f'record failed: {type(e).__name__}: {e}'
+            continue
+        if int(frequency_entry(their)['seconds']) * 1_000_000 != f_us:
+            msg = f'{name}: the adapter supplies {their!r} values, the dataset is {freq!r}; refused'
+            raise RuntimeError(msg)
+        t = np.asarray(t).astype('datetime64[us]')
+        v = np.asarray(v, dtype='float64')
+        off = t.astype('int64') % f_us
+        if off.any():
+            skipped[ref] = f'{int((off != 0).sum())} stamp(s) off the {freq} grid, e.g. {t[off != 0][0]}'
+            continue
+        if t.size != np.unique(t).size:
+            skipped[ref] = f'{t.size - np.unique(t).size} duplicate stamp(s)'
+            continue
+        keep = ~np.isnan(v) & (t < hi)
+        if lo is not None:
+            keep &= t >= lo
+        cut = _station_start(cfg, ref)
+        if cut is not None:
+            keep &= t >= _ceil(cut, f_us)
+        if not keep.any():
+            skipped[ref] = 'no values in the period'
+            continue
+        series[ref] = (t[keep], v[keep])
+    return _merge_history(config, publisher, name, cfg, stations, series, skipped, lease, ' as given')
 
 
 def check(config, adapter, *, now=None) -> dict:
@@ -435,6 +683,7 @@ def check(config, adapter, *, now=None) -> dict:
     out = {'now': str(now), 'datasets': {}}
     keys = sorted({cfg['series'] for cfg in config.DATASETS.values()})
     stations = {k: adapter.stations(k) for k in keys}
+    out['refused_by_check'] = {k: adapter.check(k, sorted(stations[k])) for k in keys}
     for name, cfg in config.DATASETS.items():
         st = stations[cfg['series']]
         table = cfg.get('stations')
@@ -473,8 +722,15 @@ class CommonsPublisher:
                                            db_url=db_url)  # fmt: skip
 
     def _member(self, cfg):
+        # db_url is the public read URL. A private bucket has none (and one pointing into it would fail), so the
+        # member toml says so explicitly: a public member that merely forgot db_url would register entries no
+        # public reader can open.
         key = cfg['member_key']
-        return self._conn(self.member, f"{self.member['db_key']}/{key}", f"{self.member['db_url']}/{key}")
+        url = self.member.get('db_url')
+        if not url and self.member.get('private') is not True:
+            msg = 'the member toml has no db_url; set `private = true` for a private bucket'
+            raise ValueError(msg)
+        return self._conn(self.member, f"{self.member['db_key']}/{key}", f'{url}/{key}' if url else None)
 
     def _cat_conn(self):
         return self._conn(self.commons, self.commons['db_key'])
@@ -496,11 +752,16 @@ class CommonsPublisher:
         return build_and_publish(cat, self._work(cfg), self._member(cfg), cat_conn, Metadata(**cfg['metadata']),
                                  stations, series, **_build_kwargs(cfg))  # fmt: skip
 
-    def update(self, cfg, stations, series, *, lease=None, allow_prepend=False, fill_only=False):
+    def first_stamp(self, cfg):
+        with cfdb.open_edataset(self._member(cfg), self._work(cfg), flag='r') as ds:
+            return np.datetime64(np.asarray(ds['time'].data)[0], 'us')
+
+    def update(self, cfg, stations, series, *, lease=None, allow_prepend=False, fill_only=False, on_clash='raise'):
         cat, cat_conn = self._cat()
         work = self._work(cfg)
         res = update_and_publish(cat, work, self._member(cfg), cat_conn, stations, series, variable=cfg['variable'],
-                                 lock_lease=lease, allow_prepend=allow_prepend, fill_only=fill_only)  # fmt: skip
+                                 lock_lease=lease, allow_prepend=allow_prepend, fill_only=fill_only,
+                                 on_clash=on_clash)  # fmt: skip
         _prune(work)
         return res['merge']
 
@@ -521,10 +782,24 @@ class LocalPublisher:
         build_local(self.path(cfg), Metadata(**cfg['metadata']), stations, series, **_build_kwargs(cfg))
         return {'path': self.path(cfg)}
 
-    def update(self, cfg, stations, series, *, lease=None, allow_prepend=False, fill_only=False):  # noqa: ARG002
+    def first_stamp(self, cfg):
+        with open_dataset(self.path(cfg)) as ds:
+            return np.datetime64(np.asarray(ds['time'].data)[0], 'us')
+
+    def update(
+        self,
+        cfg,
+        stations,
+        series,
+        *,
+        lease=None,  # noqa: ARG002 - the same signature as CommonsPublisher.update
+        allow_prepend=False,
+        fill_only=False,
+        on_clash='raise',
+    ):
         with open_dataset(self.path(cfg), flag='w') as ds:
             return merge_dataset(ds, stations, series, variable=cfg['variable'], allow_prepend=allow_prepend,
-                                 fill_only=fill_only)  # fmt: skip
+                                 fill_only=fill_only, on_clash=on_clash)  # fmt: skip
 
 
 def _prune(work):
@@ -537,6 +812,20 @@ def _prune(work):
 
 
 # --- the command line ------------------------------------------------------------------------------------
+
+
+ENVLIB_FLOOR = (0, 2, 0)
+
+
+def _assert_envlib():
+    """envlib >= 0.2.0 at run time: older envlib has no catalogue licence policy and no ``LicenseRef-``
+    licences, so a writer on it never checks what a catalogue accepts (plan fenz-plan-1). The floor is also in
+    pyproject; this catches an environment that kept an older envlib."""
+    m = re.match(r'(\d+)(?:\.(\d+))?(?:\.(\d+))?', envlib.__version__)
+    have = tuple(int(x or 0) for x in m.groups()) if m else (0, 0, 0)
+    if have < ENVLIB_FLOOR:
+        msg = f'envlib {envlib.__version__} is older than {".".join(map(str, ENVLIB_FLOOR))}; upgrade it'
+        raise RuntimeError(msg)
 
 
 def _load_toml(env, default, section):
@@ -560,8 +849,14 @@ def main(config, make_adapter, argv=None) -> int:
     p.add_argument('--start')
     p.add_argument('--end')
     p.add_argument('--lease', type=int, help="the backfill session's lock lease, seconds")
+    p.add_argument(
+        '--as-given',
+        action='store_true',
+        help="backfill values the record store holds at the dataset's interval (backfill_values)",
+    )
     p.add_argument('--local', help='publish to local cfdb files in this directory instead of the commons')
     args = p.parse_args(argv)
+    _assert_envlib()
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s', datefmt='%H:%M:%S')
     member, member_doc = _load_toml('ENVLIB_MEMBER_TOML', config.MEMBER_TOML, 'member')
     # a local dry run (--local) and `check` never report: the DSN is production's
@@ -599,8 +894,8 @@ def main(config, make_adapter, argv=None) -> int:
         refs = [r.strip() for r in (args.stations or '').split(',') if r.strip()]
         if not refs:
             p.error('backfill needs --stations')
-        res = backfill(config, adapter, publisher, args.dataset, refs, start=args.start, end=args.end,
-                       lease=args.lease)  # fmt: skip
+        fn = backfill_values if args.as_given else backfill
+        res = fn(config, adapter, publisher, args.dataset, refs, start=args.start, end=args.end, lease=args.lease)
         print(res)  # noqa: T201 - the command's output
         return 0
     finally:

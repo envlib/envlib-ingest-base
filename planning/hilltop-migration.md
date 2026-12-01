@@ -148,3 +148,18 @@ The record of the OPEN_WORK item "Move the Hilltop councils from tethys to envli
         - a coarse logger silent just over the head start;
         - a rain station without a slot losing the first interval after a long outage until the deep sweep;
         - a SiteID renumbered at the same coordinates.
+    - **Released and running in scratch (2026-12-01).** Toolkit 0.10.0 is on PyPI; its wheel's 11 package files equal
+      git `e81b9a1`. The base image `envlib-ingest-base:0.10.0` runs envlib-ingest-base 0.10.0, envlib 0.2.0,
+      hilltop-py 2.4.1 and pandas 3.1.2. GDC's repo is re-locked to 0.10.0 (`check` passes from its env and inside
+      its image). Mike built and pushed `envlib-ingest-gdc:0.1`.
+      - **Scratch setup:**
+        - catalogue `envlib-commons-scratch/catalogue`, data under `envlib/scratch/gdc-env`;
+        - tomls `~/.envlib/commons-scratch.toml` and `~/.envlib/gdc-scratch.toml` (no Sentry);
+        - `ENVLIB_SCRATCH=1` makes `ingest.py` refuse non-scratch keys (tested both ways);
+        - stack `gdc-scratch` from `docker-swarm-scratch.yml`.
+      - **First runs:** `create` (Mike) published the six datasets from 2026-11-24T01:00 at 01:25 UTC. The first cron
+        run (02:20 UTC) committed all six by 02:24:35: the hourly ones to 01:00, the 10-min ones to 01:50–02:00. The
+        live commons holds no GDC entry. Scratch week first, and later councils may go straight to production if it
+        is clean (Mike).
+    - **Why plans 1 and 2 were split** (Mike, 2026-11-28): plan 1 was reversible library code with tests and a
+      release, whereas plan 2 is supervised work on the live commons.

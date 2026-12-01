@@ -22,7 +22,10 @@ dependencies = [
   # and the failure would surface as an AttributeError far from its cause.
   # >=0.1.8 (with cfdb/ebooklet >=0.11): publish() and open_edataset take group_bytes, which
   # build_and_publish/build_and_push now pass; num_groups is gone.
-  "envlib>=0.1.8",
+  # >=0.2.0 (toolkit 0.11.0): the catalogue licence policy and LicenseRef- licences. An older envlib never
+  # checks what a catalogue accepts, and rejects the LicenseRef- licences a restricted catalogue carries.
+  # runner.main also asserts it at run time.
+  "envlib>=0.2.0",
   # >=0.9.4 is a HARD floor: older cfdb fabricates values when its packed encoder meets
   # NaN/out-of-range data (cfdb changelog 0.9.4); tsortho also enforces this at runtime.
   # >=0.10.0: cfdb 0.10 writes byte-shuffled compression (zstd_shuffle) by default, which an older
@@ -47,6 +50,10 @@ dependencies = [
 # the adapter reads SiteList values raw (convert=False) and needs get_data(raise_errors=True), and
 # 2.4.0 deletes non-ASCII text (macrons) from every value. hilltop-py brings pandas.
 hilltop = ["hilltop-py>=2.4.1"]
+# The FENZ fire-weather adapter (envlib_ingest_base.fenz): HTTP for the API and tethys's bucket, and tethys's
+# zstd-compressed netCDF3 chunks. All three already arrive through cfdb/ebooklet; declared so the adapter does
+# not depend on that.
+fenz = ["urllib3>=2", "zstandard", "scipy"]
 
 [dependency-groups]
 dev = [
