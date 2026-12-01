@@ -60,11 +60,15 @@ import ebooklet
 import envlib
 import numpy as np
 import sentry_sdk
-import tomllib
 from cfdb import open_dataset
 from envlib import Catalogue, Metadata
 from envlib.vocabularies import frequency_entry
 from sentry_sdk.integrations.logging import LoggingIntegration
+
+try:  # the standard library from Python 3.11; the package supports 3.10
+    import tomllib
+except ModuleNotFoundError:  # pragma: no cover - Python 3.10
+    import tomli as tomllib
 
 from envlib_ingest_base.intervals import current_interval, fit_report, subhourly_series
 from envlib_ingest_base.quality import QUALITY_CODE, interval_worst_code
@@ -106,7 +110,7 @@ class Adapter(Protocol):
 
 
 def _now() -> np.datetime64:
-    return np.datetime64(datetime.datetime.now(datetime.UTC).replace(tzinfo=None), 'us')
+    return np.datetime64(datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None), 'us')
 
 
 def _floor_hour(t) -> np.datetime64:

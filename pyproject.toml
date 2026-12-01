@@ -43,6 +43,8 @@ dependencies = [
   # the default ts_ortho time chunk is picked from rechunkit's highly composite list
   # (tsortho._default_time_chunk), so later rechunks have small common multiples
   "rechunkit>=0.6.0",
+  # runner reads toml credentials: tomllib is the standard library from Python 3.11 only
+  "tomli; python_version < '3.11'",
 ]
 
 [project.optional-dependencies]
