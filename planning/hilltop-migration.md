@@ -167,11 +167,15 @@ The record of the OPEN_WORK item "Move the Hilltop councils from tethys to envli
 ## Toolkit 0.11.0 and GDC (2026-12-02)
 
 Toolkit 0.11.0 was released for FENZ (record: `planning/fenz.md`). It changes the runner for every source. GDC
-stays on 0.10.0 for its scratch week and moves to 0.11.0 after the A5 checks, which brings two changes:
+stays on 0.10.0 for its scratch week and moves to 0.11.x (now 0.11.1) after the A5 checks, which brings two changes:
 - **The last-reading rule:** no stored interval ends after a station's last reading, so GDC's newest complete hour
   appears one hourly run later. GDC's replay tests still pass under it (code review `fenz-code-1`).
 - **History-only backfills by default:** without `--end`, a backfill stops at the dataset's first stored stamp.
   Phase B batches are unaffected; a repair inside the live period needs an explicit `--end`.
+  - **Superseded by 0.11.1 (2026-12-02):** the default moved back with the first backfill, so later batches stored
+    nothing (plan review `fenz-step3-plan-1`). From 0.11.1 every backfill needs an explicit `--end`, as an ISO date
+    or date-time in UTC, and `create` logs each dataset's first stamp to pass. GDC moves straight to 0.11.1, and
+    Phase B's runbook passes `--end` on every batch.
 
 The guards are opt-in or inert for GDC. The operator guard is off without `ACCEPTED_SUFFIXES`, and the station_ref
 guard cannot trip, because no two of GDC's assessed sites share a location.

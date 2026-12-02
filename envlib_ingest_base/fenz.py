@@ -227,7 +227,7 @@ class FenzAdapter:
 
     ``series``: ``{key: {'type': API type, 'unit': the served unit expected, 'factor' and 'offset': to the envlib
     unit (``value x factor + offset``; defaults 1 and 0), 'tethys': {'hourly': tethys parameter key or None,
-    'ten_min': key or None, 'from': ISO date or None, 'mask_by': key or None}, 'tethys_factor' and
+    'ten_min': key or None, 'from': ISO date or None, 'mask_by': key, list of keys, or None}, 'tethys_factor' and
     'tethys_offset': the same for tethys's values, which tethys already converted in part (wind in m/s)}}``.
     ``suffixes``: the accepted id suffixes (e.g. ``('hv',)``). ``co_located``: ``{alias: kept ref}``.
     ``retired``: ``{ref: {'lon', 'lat', 'name'}}``, history-only stations for backfills. ``extra_ids``:
@@ -253,6 +253,12 @@ class FenzAdapter:
     ):
         self.source, self.series = source, series
         self.suffixes = tuple(suffixes)
+        for key, spec in series.items():  # an empty list would switch the rain mask off without a word
+            mask = (spec.get('tethys') or {}).get('mask_by')
+            keys = (mask,) if isinstance(mask, str) else mask
+            if mask is not None and (not keys or not all(isinstance(k, str) and k for k in keys)):
+                msg = f'series {key!r}: mask_by must be a tethys key or a non-empty list of them, not {mask!r}'
+                raise ValueError(msg)
         unknown = [s for s in self.suffixes if s not in OPERATORS or OPERATORS[s] is None]
         if unknown or 'hvm' in self.suffixes:
             msg = f'suffixes {unknown or ["hvm"]} are not a known fixed-station operator'
@@ -463,8 +469,9 @@ class FenzAdapter:
         return t, v, np.full(t.size, np.nan)
 
     def record_values(self, name, ref, start=None, end=None) -> tuple:  # noqa: ARG002 - one series per name
-        """tethys's hourly values from ``HISTORY_FROM`` to the station's seam. Rain only where tethys holds an
-        hourly temperature for the same hour."""
+        """tethys's hourly values from ``HISTORY_FROM`` to the station's seam. With ``mask_by`` (rain), an hour
+        is kept only where the station reported: one of the ``mask_by`` series holds a value in that hour and in
+        both its neighbours."""
         key = self._key_for(name)
         cfg = self.series[key]['tethys']
         if not cfg.get('hourly'):
@@ -476,17 +483,24 @@ class FenzAdapter:
             keep &= t < seam
         s = self.series[key]
         t, v = t[keep], _convert(v[keep], s.get('tethys_factor'), s.get('tethys_offset'))
-        if cfg.get('mask_by'):
-            # tethys stored 0.0 mm for hours when the station was down. Its hourly temperature mean drops hours
-            # with no reading but bridges a 1-2 h gap, so an hour is kept only when it AND both neighbours hold a
-            # temperature (Mike, code review fenz-code-1).
-            tm, vm = self._tethys_series(cfg['mask_by'], ref)
-            reported = tm[~np.isnan(vm)]
+        mask = cfg.get('mask_by')
+        if mask:
+            # tethys stored 0.0 mm for hours when the station was down. Its hourly means drop hours with no
+            # reading but bridge a 1-2 h gap, so an hour is kept only when it AND both neighbours hold a value of
+            # one of the mask series (Mike, code review fenz-code-1). Several series (0.11.2: temperature, RH and
+            # wind): a dead temperature probe alone does not mean the station was down (plan review
+            # fenz-step4-plan-1: hanmer_forest_nw lost a third of its rain to a temperature-only mask).
+            keys = (mask,) if isinstance(mask, str) else tuple(mask)
+            parts = []
+            for k in keys:
+                tm, vm = self._tethys_series(k, ref)
+                parts.append(tm[~np.isnan(vm)])
+            reported = np.unique(np.concatenate(parts))
             hour = np.timedelta64(1, 'h')
             ok = np.isin(t, reported) & np.isin(t - hour, reported) & np.isin(t + hour, reported)
             if (~ok).any():
-                logger.info('fenz %s %s: %d hour(s) without a reported temperature around them left out', name,
-                            ref, int((~ok).sum()))  # fmt: skip
+                logger.info('fenz %s %s: %d hour(s) when the station did not report (%s) left out', name, ref,
+                            int((~ok).sum()), ', '.join(keys))  # fmt: skip
             t, v = t[ok], v[ok]
         return t, v, '1h'
 

@@ -437,8 +437,7 @@ def test_updates_reproduce_a_single_build_across_long_outages(tmp_path):
 
 
 def _whole_backfill(tmp_path, sub, config, adapter, name):
-    pub = runner.LocalPublisher(tmp_path / sub)
-    (tmp_path / sub).mkdir()
+    pub = runner.LocalPublisher(tmp_path / sub)  # creates the directory (0.11.2)
     runner.create(config, adapter, pub, name, now=adapter.now)
     return pub
 
@@ -619,7 +618,7 @@ def test_main_never_reports_a_local_run_to_sentry(tmp_path, monkeypatch):
     config = make_config(MEMBER_TOML=str(toml))
     monkeypatch.setattr(runner, '_now', lambda: T_END)  # the fake's data end
     assert runner.main(config, FakeAdapter, ['create', '--local', str(tmp_path)]) == 0
-    monkeypatch.setattr(runner, 'CommonsPublisher', lambda *_a: runner.LocalPublisher(tmp_path))
+    monkeypatch.setattr(runner, 'CommonsPublisher', lambda *_a, **_k: runner.LocalPublisher(tmp_path))
     monkeypatch.setattr(runner, '_load_toml', lambda _env, _default, _section: ({}, {'sentry': {'dsn': 'D'}}))
     monkeypatch.setattr(runner, 'update', lambda *_a, **_k: [])
     assert runner.main(config, FakeAdapter, ['update']) == 0

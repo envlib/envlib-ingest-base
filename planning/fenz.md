@@ -458,6 +458,9 @@ base name, read at the station's own location.
 
 ## Open for step 3 (Mike, 2026-12-01)
 
+*Resolved in step 3 (Mike, 2026-12-02): the four 10-min point datasets take every station; 10-min rain keeps its
+table (`stations.RAIN_10MIN`). See "Step 3" below.*
+
 - **The 10-min station tables.** The hourly datasets take every listed `_hv` site automatically. The 10-min
   datasets use a fixed table from the assessment, so a new site joins them only by a config change (the daily run
   logs it).
@@ -707,3 +710,418 @@ of the public tethys bucket.
 - **`RUN_UTC_HOURS`** is documentation, and is now labelled so.
 - **The scratch cron** can overlap a production run on a hung API (noted in its file).
 - **A handful of lone 00:00 hourly values in tethys's as-given history** (about 1 in 100,000), by G6.
+
+## Production (2026-12-02)
+
+- **The scratch week and the scratch backfill gate (steps 5 and 5b) were skipped** (Mike): envlib has almost no users
+  yet, and the datasets were new, so an issue is fixed in place. In their stead:
+  - the local checks of step 3;
+  - a full-scale local dry run of the backfill driver (221 stations, 15 steps, nothing unexpected; equal to the
+    reviewed manual backfill at six stations).
+- **The run** (Mike ran every live write):
+  - `ingest.py create` (01:08–01:13 UTC; 11 entries, owner `fenz`, dataset ids equal to the local validation);
+  - `backfill.py ends` and `backfill.py run` (about 1 h, nothing unexpected);
+  - `redescribe.py`;
+  - the deploy of `docker-swarm.yml`.
+- **What the commons holds:**
+  - hourly from 2021-01-27;
+  - 10-min from 2025-03-01 (one station each in RH and rain starts there; the rest from 2025-03-11);
+  - 10-min temperature from 2025-06-30, and direction from 2025-03-12.
+- **Descriptions** were cut to what the data is, with source detail in `PROVENANCE.md` (Mike). `redescribe.py`
+  pushes config's description and attribution to the live datasets; neither is an identity field.
+- **Soil moisture's unit:** FENZ confirmed it is percent (Mike); it is stored as a fraction.
+
+**Step 4, `envlib-ingest-fenz-restricted` (Mike's intent, 2026-12-02; its plan is still to write):**
+- **The stations:** NIWA's (`_nw`, owner `esnz`, Earth Sciences New Zealand) and MetService's (`_ms`), with non-open
+  licences.
+- **Their own envlib catalogue,** reached by an explicit URL, for Mike and his colleagues. It is separate from the
+  commons, with policy `any`, so `LicenseRef-` licences register.
+- **The data** goes in the owners' buckets (`niwa.toml`, and `metservice.toml`, envlib-ingest-metservice's public-read
+  bucket).
+- **The transfer, once a licence opens:**
+  - change the licence in config and push it (`license` is not an identity field, so the dataset ids stay);
+  - then `Catalogue.register_from(own catalogue, dataset_version_id, commons)` per dataset; the data does not move.
+- **For the plan:**
+  - the runner reads the catalogue toml's `[commons]` section from `ENVLIB_COMMONS_TOML` (hard-coded);
+  - `set_policy` needs an existing catalogue;
+  - the drafts for `nw` and `ms` are in `assessment/assessment.json`;
+  - the open questions: `lincoln_nw` (387 m from `lincoln_2_nw`), the pre-suffix airport refs, and whether
+    `niwa.toml`'s key becomes `esnz`.
+- **The catalogue's location (Mike, 2026-12-02):** `envlib-restricted/catalogue`, in the `envlib` bucket beside the
+  commons (`envlib-commons/catalogue`). It is a general catalogue for non-open datasets, not a FENZ one, and is read at
+  `https://b2.envlib.xyz/file/envlib/envlib-restricted/catalogue`.
+  - **Access:** for now, the commons credentials (Mike, 2026-12-02: the B2 account belongs to a colleague, so a
+    key limited to the `envlib-restricted/` prefix waits). Its toml is `~/.envlib/restricted.toml`, section
+    `[catalogue]`: `commons.toml`'s credentials with this `db_key` and `db_url`.
+  - **Safeguards meanwhile:** the restricted repo refuses any catalogue key other than
+    `envlib-restricted/catalogue`, before any write and in every mode. The commons' `open` policy refuses a
+    `LicenseRef-` dataset at publish.
+  - **Creation:** the first publish creates it (envlib treats a missing catalogue as empty; a catalogue with no
+    recorded policy accepts any licence). (Superseded by plan review `fenz-step4-plan-1`: `set_policy(licenses='any')`
+    records nothing, because `any` is the absence of a record, so no policy step is needed.)
+  - **Toolkit change:** the runner reads catalogue credentials from `[commons]` only, so the restricted repo's plan
+    adds an option to name the section.
+
+## Step 4: filling `envlib-ingest-fenz-restricted`, with toolkit 0.11.2 (plan approved 2026-12-02)
+
+Draft 3, approved by Mike after plan review `fenz-step4-plan-1` (Fable + Sonnet) and his decisions in the synthesis
+(R2 raw with no product code; R3 `niwa.toml` stays; R5 `lincoln_nw` separate; R6 the three airport joins; R7
+public-read; R10 owner-first member keys; R12 the rain mask over temperature, RH and wind; R13 the re-point refusal,
+with the envlib guard as backlog; the MetService toml keeps its `[sftp]` section). The plan follows verbatim, then
+the implementation record.
+
+### Core
+
+**Purpose:** put the FENZ API's ESNZ (`_nw`) and MetService (`_ms`) stations into envlib under their own non-open
+licences, in the restricted catalogue (`envlib-restricted/catalogue`), usable like the commons by anyone given
+its URL, and movable into the commons later without changing a dataset id.
+
+**What is built:**
+- **Toolkit 0.11.2:**
+  - one `runner.publisher(config, local=None)` that every script uses. The catalogue key is pinned inside
+    `CommonsPublisher` (`CATALOGUE` option), not only in `main`;
+  - the rain rule judges an hour "down" only when temperature, RH and wind are all missing;
+  - three cheap refusals: a stored dataset id that is not config's, a catalogue entry already pointing elsewhere,
+    and a trailing slash no longer breaks `db_url`;
+  - `LocalPublisher` creates its directory.
+- **The repo:** one image, two owners chosen by `FENZ_OWNER=esnz|metservice`, each with its own catalogue setting:
+  9 datasets per owner (4 hourly, 5 at 10 min; no soil), member keys `esnz-…` and `metservice-…`, FENZ's units,
+  bounds and rules, and two swarm services. History: tethys's hourly values as given (mostly 2022-03 to 2025-03
+  for ESNZ, to 2024-09 for MetService). The 10-min datasets start at create.
+- **FENZ (live):** the new rain rule, then a fill-only rerun of the hourly rain history (you run it).
+
+**Top risks:**
+- (a) **A write to the commons.** The pin now sits where the connection is built, a repo test refuses any script
+  that reads `[commons]`, the member guard pins each owner's key and public URL, and the commons' `open` policy is
+  the last line.
+- (b) **A later feed with the same identity** (R2: no product code) would re-point the catalogue entry. The
+  toolkit now refuses that for its own writers; the envlib-level guard is backlog.
+- (c) **"Restricted" means unlisted, not access-controlled** (R7, accepted).
+
+### Context
+
+- **Exists:** the repo (initial commit only); `~/.envlib/restricted.toml` (`[catalogue]`, commons credentials, key
+  and URL checked; permissions 664, `chmod 600` it); `~/.envlib/niwa.toml` (`db_key envlib/niwa-env`, public
+  `db_url`); `~/.envlib/metservice.toml` (`db_key envlib`, public-read bucket beside `point-forecasts`, an `[sftp]`
+  section kept for now (Mike), and a `db_url` ending in `/`).
+- **Templates:** `envlib-ingest-fenz` (config, stations, ingest, `backfill.py`, `redescribe.py`, Docker, swarm).
+- **Measured** (snapshot and tethys cache, no API request; both arms reproduced them):
+  - **ESNZ:** 60 `_nw` sites, 58 after 2 co-located aliases. At create: hourly rain, temperature, RH 58, wind 57;
+    10-min rain 57 (`cheviot_nw` logs hourly), temperature 58, RH 58, wind and direction 57.
+  - **MetService:** 57 `_ms` sites. At create every dataset has 55: `white_island_aws_ms` serves nothing,
+    `ashburton_aws_ms` no rain, `south_west_cape_aws_ms` only a lone 00:00 temperature and RH (the noon rule), and
+    `taupo_aws_ms` only a lone 00:00 wind.
+  - **tethys:** hourly temperature, RH, wind speed and rain only; no `nw`/`ms` 10-min record. Ends 2025-03-11
+    (`nw`), 2024-09-09 (`ms`). Most stations start 2022-03-10, when the API added suffixes. After the backfill
+    the MetService hourly datasets have 57 stations (`white_island_aws_ms` 2023-12-20 to 2024-09-09,
+    `south_west_cape_aws_ms` from 2022-03-10); the 10-min ones stay at 55.
+
+### Decisions
+
+**R1. Two owners, one repo, one image.** `FENZ_OWNER` (required; config refuses without it or with another
+value) selects the owner's block: suffix, owner slug, licence, attribution, member toml and its pinned `db_key`
+and `db_url`, the **`CATALOGUE` setting**, station tables, member keys and descriptions. Each run requests only
+its own stations (site list plus about 58 requests). Crons: ESNZ `35 0,6,12,18 * * *`, MetService
+`45 0,6,12,18 * * *` (FENZ :25). `SERIES` without soil, `ENCODINGS`, the run settings and the noon rule are copied
+from `envlib-ingest-fenz/config.py`, with a comment naming the source: both sets meet in the commons after a
+transfer, so their bounds must stay equal.
+
+**R2 (Mike). Identity: raw, no product code**, as FENZ's. Owner `esnz` or `metservice`, `product_code None`,
+`processing_level 'raw'`, `method 'sensor_recording'`, FENZ's variables, statistics and intervals, `version '1'`.
+The 29 dataset ids of FENZ, ESNZ and MetService are distinct (both arms).
+
+**R3 (Mike). ESNZ's member toml stays `~/.envlib/niwa.toml`, `db_key envlib/niwa-env`.** The owner slug is `esnz`.
+
+**R4 (Mike; URLs to come). Licences** `LicenseRef-ESNZ-Terms` and `LicenseRef-MetService-Terms`, each with a
+`license_url` you supply; attribution per owner, provisional. Until the URLs arrive, `ingest.py`, `backfill.py`
+and `redescribe.py` refuse at start-up (before any request) for any non-local run.
+
+**R5 (Mike). `lincoln_nw` is its own retired station** (2022-03-10 to 2025-03-11), not joined to `lincoln_2_nw`.
+
+**R6 (Mike). The three airport refs join** their `_aws_ms` successors (`EXTRA_IDS` + `EARLIER_NAMES`) for
+temperature, RH and wind from 2021-01-27 to 2022-03-08, then a 68 h gap. tethys holds no rain under them, so rain
+starts 2022-03-10 (2023-01-11 at Wellington). `dargaville`, `ashburton_plains` and `kawerau` stay out.
+
+**R7 (Mike). Public-read storage is acceptable.**
+
+**R8. The catalogue pin (toolkit).** `CATALOGUE = {'env', 'toml', 'section', 'db_key'}`, per owner (R1). `db_key`
+is required whenever it is set. `runner.publisher(config, local=None)` loads the catalogue and member tomls and
+returns `LocalPublisher` or `CommonsPublisher`. `CommonsPublisher` takes the pinned key and refuses in its
+constructor when the catalogue toml's key differs. `main` uses `publisher`. Without `CATALOGUE`, the default
+(`ENVLIB_COMMONS_TOML`, `[commons]`, no pin), so GDC and FENZ run unchanged. `runner._load_toml` keeps its signature
+(FENZ's scripts import it).
+
+**R9. The member guard (repo).** `ingest.assert_member()`, in all three scripts before any connection: the member
+toml's `db_key` and its public `db_url` (trailing slash ignored) must equal the owner's pinned values, and its
+bucket must differ from the catalogue's. That identifies MetService's bucket too, whose key `envlib` is shared by
+other tomls (`envlib.toml`, `point-forecasts.toml`).
+
+**R10. Member keys (Mike): owner first**, as FENZ's (`fenz-…`, whose owner is FENZ): `esnz-precipitation`,
+`esnz-temperature-10min`, `metservice-wind-speed` and so on. No source system in a permanent public name, and no
+two owners share a working file.
+
+**R11 (Mike). Descriptions: what the data is, never the source system.** "Hourly time-weighted mean air
+temperature (K) at Earth Sciences New Zealand (ESNZ) weather stations, New Zealand. Raw data, not
+quality-controlled." (MetService: "at MetService weather stations, New Zealand.") The FENZ API, tethys and the
+processing are in `PROVENANCE.md` only.
+
+**R12 (Mike). The rain rule (toolkit; FENZ too).** tethys stored 0.0 mm for hours when a station was down. The rule
+now keeps a tethys rain hour when temperature, RH or wind has a value in that hour and both neighbours (`mask_by`
+takes a list). Today it needs temperature, so a station whose temperature probe alone had died lost its rain:
+
+| Station | Rain total (mm) | Dropped today | Dropped under R12 |
+|---|---|---|---|
+| `hanmer_forest_nw` | 3,995 | 1,314 | 13 |
+| `puysegur_point_aws_ms` | 6,152 | 1,481 | 7 |
+| `south_west_cape_aws_ms` | 3,329 | 697 | 5 |
+| `ngaumu_forest_2_hv` (live) | 5,358 | 1,075 | 2 |
+| `pudding_hill_hv` (live) | 4,351 | 543 | 18 |
+| `barnhill_hv` (live) | 6,110 | 1,038 | 1,038 (no sensor reported in those hours: a known limit) |
+| `tuatapere_hv` (live) | 9,237 | 506 | 381 (the 2023-09-21 outage hours stay out; a 125.2 mm hour before it is now kept, as raw) |
+
+FENZ's whole history lost 0.56 % of its rain (5,684 of 1,022,220 mm, measured with each station's first tethys
+10-min hour as its seam). A fill-only rerun of FENZ's hourly rain as-given backfill adds the recovered hours and
+changes no stored value.
+
+**R13. Same-identity re-point (toolkit; Mike).** `CommonsPublisher.create`/`update` refuse when the catalogue
+already lists the dataset id with another bucket or `db_key`. `register_from` copies the same remote, so the
+transfer is unaffected. The guard for every writer belongs in envlib's `_upsert_entry`: backlog (E).
+
+**R14. The stored id (toolkit).** `update` and `backfill` (both publishers) refuse when the stored
+`envlib_dataset_version_id` differs from config's, as `redescribe.py` already does.
+
+**R15. 10-min tables.** Point datasets take every station; 10-min rain keeps the draft table (ESNZ 57, MetService
+55) from 2026-11-30. No scratch mode, and no `policy.py`: a catalogue with no recorded policy accepts any licence,
+and `set_policy('any')` records nothing.
+
+### Steps
+
+#### A. Toolkit 0.11.2 (`envlib-ingest-base`, branch `dev`)
+- `runner.py`: `publisher` and the pin (R8), `_member` strips a trailing slash from `db_url`, R13, R14,
+  `LocalPublisher` makes its directory.
+- `fenz.py`: `mask_by` as a key or a list (R12).
+- **Tests, failure-first, each with a refusing input and an `ok_` control:**
+  - the pin: a `[catalogue]` toml carrying the commons key refuses, in `publisher` and in a directly constructed
+    `CommonsPublisher`; a missing `db_key` refuses; no `CATALOGUE` reads `[commons]`; a stale
+    `ENVLIB_COMMONS_TOML` is ignored when `CATALOGUE` is set;
+  - `db_url` with and without a trailing slash give the same connection;
+  - R13: an entry with the same id and another `db_key` refuses; the same remote passes;
+  - R14: a stored id from another owner's file refuses `update` and `backfill`;
+  - R12: a dead-temperature hour with RH or wind is kept; an hour whose neighbour has none of the three is
+    dropped; a single-key `mask_by` behaves as today;
+  - `--local` into a new directory.
+- **Mutants:** each comparison removed, the default branch taking the option, the mask back to one key, the slash
+  strip removed, the mkdir removed. The suite's runtime before and after.
+- README, docstrings and changelog. You release it and the base image.
+
+#### B. `envlib-ingest-fenz-restricted`
+- `config.py` (R1, R2, R4, R8–R12, R15), `stations.py` (per-owner tables from the drafts with R5 and R6),
+  `ingest.py` (`assert_toolkit` ≥ 0.11.2, `assert_member`, the licence-URL refusal, `assert_backfill_cache`,
+  `make_adapter` with `ten_min` unset and the R12 mask).
+- `backfill.py`: the as-given step of the four hourly datasets only, through `runner.publisher`, with `ends.json`
+  and the work directory per owner (`~/data/fenz-restricted/<owner>/`), and FENZ's skip and
+  `kept_existing_differs` checks.
+- `redescribe.py`: FENZ's, through `runner.publisher`, extended to the licence with `envlib.set_license`.
+- `test_no_commons.py` (the repo's one test): fails if any script names `[commons]`, `'commons'` as a section, or
+  `ENVLIB_COMMONS_TOML`.
+- `PROVENANCE.md` (the rain rule's known limits), README (commands, runbook with a per-owner `INGEST_DATA_DIR`,
+  reading the catalogue with
+  `Catalogue(remotes=['https://b2.envlib.xyz/file/envlib/envlib-restricted/catalogue'], include_public=True)`, and
+  the transfer), `pyproject.toml` (`envlib-ingest-base[fenz]>=0.11.2`), `Dockerfile`, `docker-compose.yml` (one
+  volume per owner), `docker-swarm.yml` (two services; secrets `restricted_toml`, `niwa_toml`, `metservice_toml`).
+
+#### C. Local verification (no writes to any catalogue)
+- `ingest.py check` per owner against the live API.
+- `--local` create per owner, into separate directories, from one live run: dataset ids, units, bounds, station
+  counts **at create** against the run's served stations, 10 stations' values against the raw responses.
+- `--local` backfill per owner from a fresh tethys cache: as-given values equal tethys's hourly after conversion;
+  the airport joins start 2021-01-27 for temperature, RH and wind and 2022-03-10 for rain; `lincoln_nw` is its own
+  station; the hourly station counts **after the backfill** (MetService 57); R12's recovered rain at
+  `hanmer_forest_nw`, `puysegur_point_aws_ms` and `south_west_cape_aws_ms` equals the table above.
+- The guards with real refusing inputs (B's test, R9 with a `envlib/niwa-env` key in the `envlib` bucket, a
+  MetService toml from another bucket with key `envlib`, no `FENZ_OWNER`, no licence URL) and their `ok_`
+  controls; the repo test fails on a planted `[commons]` line.
+- The image builds and imports.
+- **FENZ:** a `--local` copy of one affected station's rain (`ngaumu_forest_2_hv`) rerun with R12: only missing
+  hours are added, and no stored value changes.
+
+#### D. Production (you run each write)
+1. ESNZ: `ingest.py create` (creates the catalogue), then `backfill.py ends` and `run`.
+2. MetService: the same.
+3. The deploy. A read-only check after each step: entries only in the restricted catalogue, data only in each
+   owner's bucket.
+4. FENZ: base image 0.11.2, its config's `mask_by` list, then `backfill.py run --dataset precipitation`
+   (as-given, fill-only) and a redeploy.
+
+#### E. Records
+- **OPEN_WORK (envlib-ingest-base):** the FENZ status; new backlog "envlib: refuse a catalogue entry re-pointed
+  to another remote" (R13's envlib guard; it lands in envlib's tracker if you prefer).
+- `planning/fenz.md` (this plan and its review), `~/.claude/CLAUDE.md` (`-fenz-restricted` filled, image-based),
+  memory (the description rule: no relaying channel either). Commits on your word; source stays staged.
+
+### The transfer later (in the README, not built)
+Per owner, once a licence opens: (1) scale the owner's service to 0; (2) set the new licence in config with
+`CATALOGUE` still restricted, and run `redescribe.py`; (3) `register_from(restricted URL, dataset_version_id,
+commons)` per dataset, which keeps `created_at`; (4) `deregister` from the restricted catalogue; (5) set the
+owner's `CATALOGUE` to the commons and redeploy. Dataset ids and data stay where they are.
+
+### Needed from you
+The two licence URLs (before the production create); `chmod 600 ~/.envlib/restricted.toml`; the 0.11.2 release
+and base image.
+
+### Verification
+- Toolkit: pytest on Python 3.10–3.12 with runtimes, the failure-first tests and mutants, ruff and black on touched
+  files.
+- Repo: section C, each check stating what it ran and what it compared.
+- Not verified by this plan: the first live publish creating the catalogue (checked read-only afterwards), B2's
+  handling of `//` (the toolkit removes it), the transfer, the owners' terms.
+
+### Review
+
+**Round `fenz-step4-plan-1`** (2026-12-02; brief and frozen draft 2 in the scratchpad; results in
+`~/git/ai-review-harness/results/fenz-step4-plan-1/`). Neither arm made an API request: both used the saved
+snapshot and a tethys cache slice of every `nw`/`ms` station, and a local moto S3 for the catalogue experiments.
+
+| Arm | Model | Executed | Subagents | Commands | Wall time | Exit |
+|---|---|---|---|---|---|---|
+| Fable | claude-fable-5-2 (high) | yes: prototypes of 0.11.2 and the repo, creates, backfills, guards, transfer, same-identity feed | 0 | 44 | 17 min | 0 |
+| Sonnet | claude-sonnet-5-5 (xhigh) | yes: the same, plus the template scripts verbatim, the trailing slash, the shared work directory | 0 | 88 | 29 min | 0 |
+
+**What the review changed:**
+
+| Before (draft 2) | After (draft 3) | Why |
+|---|---|---|
+| The pin in `main` only | Pinned in `CommonsPublisher`, one `runner.publisher`, a repo test | A copied FENZ script reached the commons when its policy was absent (Sonnet ran it) |
+| One `CATALOGUE` | Per owner | The first one-owner transfer breaks the other owner's runs (both) |
+| Transfer: config, redescribe, register, deregister, redeploy | Stop the cron, relicense in place, register, deregister, redeploy | Both catalogues listed the datasets, and the old cron re-created them (both ran it) |
+| Rain kept where tethys holds a temperature | Temperature, RH or wind (Mike); FENZ rerun | Real rain lost at dead-temperature stations, live FENZ included (both; measured) |
+| `db_url` used as given | Trailing slash removed | `metservice.toml` ends in `/`: create would push and then fail (Sonnet; verified) |
+| Member guard: key and bucket | Key and public `db_url` per owner | MetService's key `envlib` is shared by other tomls (both; verified) |
+| No same-identity guard | Toolkit refusal; envlib guard backlog (Mike) | A same-identity feed silently re-points the entry (both ran it) |
+| Member keys `fenz-<variable>` | `esnz-…`, `metservice-…` (Mike) | Source system in a permanent name; shared working files (both) |
+| — | Stored-id refusal in `update`/`backfill` | Two owners in one file went unnoticed (Fable ran it) |
+| Licence URL `None` refused at build | Refused at start-up | 59 requests first (both) |
+| `policy.py --set-any` | Dropped | It records nothing (both; verified) |
+| Checks: commons toml refusal, bucket refusal, counts, airport dates | Fixtures that reach the comparison; counts at create and after backfill; rain dates | Each original check passed vacuously or was false (both) |
+
+**Verdicts:**
+
+| # | Finding | Arm | Verdict | How often |
+|---|---|---|---|---|
+| 1 | Scripts bypass the pin | both | verified (read) | uncommon |
+| 2 | One `CATALOGUE` for two owners | both | verified | certain at a one-owner transfer |
+| 3 | Transfer order | both | accepted (both ran it) | every transfer |
+| 4 | Rain mask loses real rain | both | verified (ran) | certain |
+| 5 | Trailing slash in `metservice.toml` | Sonnet | verified (toml checked) | certain for MetService |
+| 6 | Thin MetService member guard | both | verified (two other tomls share `envlib`) | rare |
+| 7 | Same-identity re-point | both | verified (read `_upsert_entry`) | uncommon |
+| 8 | Shared working files | both | verified (read) | likely in D |
+| 9 | Licence URL refused late | both | accepted | until the URLs arrive |
+| 10 | `set_policy('any')` records nothing | both | verified (read) | — |
+| 11 | Vacuous or false checks | both | verified | — |
+| 12 | No stored-id check | Fable | verified (read) | rare |
+
+**Next review:** I'd nominate a **code review after step A** (Fable alone, or Fable + Sonnet). Its triggers: the
+pin and the refusals are the correctness gate, and one author writes them and their tests. It gets its own go.
+
+### Implementation (2026-12-02, uncommitted)
+
+**Toolkit 0.11.2** (`envlib-ingest-base`, `dev`):
+- `runner.py`: `CataloguePinError`, `load_catalogue(config)`, `publisher(config, local=None)` (used by `main`),
+  `CommonsPublisher(..., catalogue_db_key=None)` refusing another key in its constructor and keeping the pin,
+  `_assert_not_repointed` in `create` and `update`, `_assert_stored_id` in both publishers' `update` (the remote
+  one through `tsortho.update_and_publish(check_attrs=...)`), the member `db_url`'s trailing slash stripped, and
+  `LocalPublisher` creating its directory.
+- `fenz.py`: `mask_by` as a key or a list (an hour is kept when any listed series reported in it and both
+  neighbours).
+- Tests: `tests/test_runner_catalogue.py` (19) and two in `tests/test_fenz.py`; two test fakes adapted
+  (`LocalPublisher` now makes its directory; a fake `CommonsPublisher` takes keywords). 510 -> 531 tests, 22.1 s ->
+  22.2 s on Python 3.12; all pass on 3.10 and 3.11.
+- Mutants (copies restored, bytecode off): 21 of 21 killed (the pin in `load_catalogue` and in the constructor, the
+  default branch, the pin not passed (M3b survived first: the publisher now keeps `catalogue_db_key` and the test
+  requires it; re-mutated, killed), a missing `db_key`, the mask to one key, an intersection, no neighbours, the
+  slash strip, the mkdir, the re-point comparison (removed, bucket only, not in update, not in create), the
+  stored-id comparison, `check_attrs` never called or called after the merge, both publishers' stored-id call, and
+  `main` building its own commons publisher).
+- Against the live commons (read-only): FENZ's 11 config ids are all listed, the re-point check passes for each,
+  and it refuses a wrong member key.
+
+**`envlib-ingest-fenz-restricted`:** `config.py`, `stations.py` (generated from the drafts, then R5 and R6),
+`ingest.py` (`preflight`: toolkit >= 0.11.2, the licence URL, the tethys cache, `assert_member`), `backfill.py`,
+`redescribe.py` (with `envlib.set_license`), `test_no_commons.py`, `PROVENANCE.md`, the README (reading, runbook,
+transfer), `pyproject.toml`, `Dockerfile`, `docker-compose.yml`, `docker-swarm.yml`. Not locked: 0.11.2 is not on
+PyPI yet.
+
+**`envlib-ingest-fenz`:** `config.py`'s rain `mask_by` list; the 0.11.2 floor in `ingest.py`, `pyproject.toml` and
+the `Dockerfile`; image tag `0.2`; PROVENANCE (the rule, the 0.56 % and its rerun, `barnhill_hv` and
+`tuatapere_hv` as known limits).
+
+**Local verification (section C):**
+- `ingest.py check` per owner (live): ESNZ 58 stations (10-min rain 57, `cheviot_nw` out), MetService 57 (10-min
+  rain 55).
+- `--local` create per owner from one live run each, the raw documents recorded: units, bounds, standard names,
+  owner and licence right in all 18 datasets; every 10-min point value equal to the raw value converted (7,085 to
+  7,457 per dataset, 0 mismatched); hourly rain equal to the sum of its six 10-min slots (1,178 and 1,149 hours, 0
+  mismatched); station counts equal to what the run served (MetService's single-reading station is dropped by the
+  noon rule). The comparison fails when the unit offset is dropped from it (7,457 of 7,457 mismatched).
+- `--local` backfill per owner from the tethys slice, offline: every stored history value equal to tethys read
+  independently and converted (1.1 to 1.5 million per dataset, 0 mismatched), no live-era value changed;
+  `lincoln_nw` its own station from 2022-03-10, `lincoln_2_nw` with no history; the airports from 2021-01-27 for
+  temperature, RH and wind and from 2022-03-10 (Wellington 2023-01-11) for rain; MetService's hourly datasets at
+  57 stations after the backfill. Rain under R12: `hanmer_forest_nw` 3,982.8 of 3,995.4 mm, `puysegur_point_aws_ms`
+  6,144.5 of 6,151.8, `south_west_cape_aws_ms` 3,324.1 of 3,329.4 (the plan's table). The comparison fails under
+  the old temperature-only rule (12,470 mismatched).
+- The guards (functions called directly): the real `niwa.toml` and `metservice.toml` (trailing slash) pass; an ESNZ
+  toml in the `envlib` bucket, a MetService-keyed toml of another bucket and `fenz.toml` refuse; a `[catalogue]`
+  toml with the commons key refuses (the pin); a missing licence URL refuses `create`, `update` and `backfill`, not
+  `check` or `--local`; `test_no_commons.py` passes and fails on a planted commons read.
+- FENZ: `ngaumu_forest_2_hv` created locally (one API request), rain backfilled under the old rule, then rerun under
+  R12: 9,768 hours (1,072.8 mm) added, 0 of 24,862 stored hours changed, `kept_existing_differs` 0.
+
+**Not verified:** the images (they need base image 0.11.2), the locks, the first live publish creating the
+restricted catalogue, the transfer, and the owners' terms.
+
+
+### Code review `fenz-step4-code-1` (2026-12-02; Fable + Sonnet; results in `~/git/ai-review-harness/results/fenz-step4-code-1/`)
+
+Neither arm made an API request: both used the 2026-12-01 snapshot, the raw `_nw`/`_ms` documents of the local
+creates (2026-12-02) and the tethys slice, with a local moto S3 for the catalogue paths.
+
+| Arm | Model | Executed | Subagents | Commands | Wall time | Exit |
+|---|---|---|---|---|---|---|
+| Fable | claude-fable-5-2 (high) | yes: moto creates/updates/transfer, an independent tethys decoder, 10 extra mutants | 0 | 65 | 45 min | 0 |
+| Sonnet | claude-sonnet-5-5 (xhigh) | yes: the repo's scripts as `__main__` on moto, the transfer, 15 extra mutants | 0 | 107 | 49 min | 0 |
+
+Both: no path reaches the commons; the creates match the raw documents and the backfills match tethys decoded
+independently (0 mismatches); `stations.py` equals the drafts plus R5 and R6; FENZ's 0.11.1 datasets update under
+0.11.2 without a false refusal.
+
+| # | Finding | Arms | Verdict | How often | Remedy (Mike) |
+|---|---|---|---|---|---|
+| 1 | `--local ""` skipped the repo's guards and published for real (data into a wrong bucket on moto) | both | verified (read) | rare | fixed: refused in `runner.publisher`, `main` and `preflight` |
+| 2 | A start-up refusal exited before Sentry: a broken cron was silent | Fable | verified (read; and by an accidental live run, below) | rare, silent | fixed: `runner.main(..., preflight=)` runs the guards after Sentry and reports a refusal |
+| 3 | The licence guard demanded a URL of an open licence: the transfer could not run | both | verified (read) | every transfer | fixed: `LicenseRef-` only |
+| 4 | The repo test failed at transfer step 5; deleting `CATALOGUE` left it green | both | verified (read) | first transfer | fixed: config judged by a per-owner pin test (`TRANSFERRED` at a transfer) |
+| 5 | The stored-id check validates config's vocabulary: an envlib release dropping a term stops every update | both | verified (read) | rare, loud | **documented limit** (runner docstring, README) |
+| 6 | `assert_member` did not tie the bucket to the pinned URL | both | verified (read) | very rare | fixed |
+| 7 | 17 of 25 extra mutants survived; the restricted guards had no tests | both | accepted (ran) | — | fixed: tests for each; 40 of 40 toolkit and 17 of 17 restricted mutants killed |
+| 8 | `verify_create.py` compared no values for 4 of 9 datasets | Fable | verified (read) | — | **not redone**: both arms compared all 18 datasets against the raw documents (0 mismatched) |
+| 9 | `mask_by: []` silently disabled the rain mask | both | verified (read) | rare | fixed: refused in `FenzAdapter` |
+| 10 | Stale catalogue cache read by the re-point check | Sonnet | accepted (ran) | very rare | README note |
+| 11 | `redescribe.py` skipped the re-point check; PROVENANCE said "restored"; a numpy deprecation; the rerun's recomputed step; guards read `argv[:1]` | both | verified (read) | — | fixed or documented (the guards now read the parsed arguments) |
+| 12 | `taupo_aws_ms` tethys RH starts 2021-01-27, 14 months before its other series | Sonnet | accepted | — | kept (same station id and writer) |
+
+**After the fixes:** toolkit 547 tests pass on Python 3.10–3.12 (22.2 s); the restricted repo's 19 tests pass; ruff
+and black clean on touched files. `ingest.py check` per owner through the new hook: ESNZ 58, MetService 57.
+
+**An accidental live Sentry event (2026-12-02):** while confirming the licence refusal, I ran
+`FENZ_OWNER=esnz ingest.py update` with the real `niwa.toml`. It refused before any request ("no license_url for
+LicenseRef-ESNZ-Terms") and, by fix 2, sent one event to the Sentry project in `niwa.toml`. Nothing was written.
+
+### ESNZ goes ahead while consent is sought (Mike, 2026-12-03)
+
+ESNZ's DataHub Non-Commercial Use Licence (now `config.OWNERS['esnz']['license_url']`) bars making the data available
+for download to third parties without written consent. Mike will ask ESNZ about distribution to colleagues, but runs
+the ESNZ datasets meanwhile: the API serves only 24 hours, so waiting would leave a permanent gap, and a reply may
+take a long time. MetService also stays in the restricted catalogue (its Open Access tier may not cover these
+stations).

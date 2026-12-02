@@ -36,7 +36,10 @@ for a subhourly dataset), ``SLOTS`` (``{series_key: {ref: seconds}}``, each stat
 ``UPDATE_HOURS``, ``DEEP_DAYS``, ``DEEP_UTC_HOUR``, ``LEAD_HOURS``, ``HORIZON_MARGIN_HOURS``, ``LOCK_LEASE``
 and ``MEMBER_TOML``. Optional (0.11.0): ``SOURCE_REACH_HOURS`` (a source that serves only its last N hours;
 every window is clamped inside it), ``ACCEPTED_SUFFIXES`` and ``ACCEPTED_REFS`` (the operator guard: every ref
-written must carry an accepted suffix or be listed), and ``STOP_AFTER_FAILURES``.
+written must carry an accepted suffix or be listed), and ``STOP_AFTER_FAILURES``. Optional (0.11.2): ``CATALOGUE``
+(``{'env', 'toml', 'section', 'db_key'}``: a catalogue other than the commons, pinned to its key; see
+``load_catalogue``). Scripts beside ``main`` build their publisher with ``publisher(config, local)``, never from a
+toml themselves, so the pin holds for them too.
 
 **Optional adapter methods** (0.11.0): ``retired_stations(key)`` (history-only stations for the backfills) and
 ``record_values(name, ref, start, end)`` (values already at a dataset's interval, for ``backfill --as-given``).
@@ -733,11 +736,47 @@ def _build_kwargs(cfg):
     return kw
 
 
-class CommonsPublisher:
-    """Publishes to a member bucket and the commons catalogue (ECan's pattern: data first, then the entry)."""
+class CataloguePinError(ValueError):
+    """The catalogue credentials name another catalogue than the one ``config.CATALOGUE`` pins."""
 
-    def __init__(self, commons: dict, member: dict, data_dir):
+
+def _config_version_id(cfg) -> str:
+    """The ``dataset_version_id`` config's metadata hashes to (as ``Metadata.to_dict`` stamps it).
+
+    It validates config against envlib's vocabularies, as ``create`` always has. A known limit (code review
+    fenz-step4-code-1, Mike: documented rather than handled): an envlib release that drops a term a live config uses
+    makes every update of that repo refuse, loudly, until config is edited. It arrives only with an envlib release and
+    a base-image rebuild, both deliberate."""
+    return Metadata(**cfg['metadata']).to_dict()['envlib_dataset_version_id']
+
+
+def _assert_stored_id(attrs, cfg):
+    """THE STORED-ID CHECK (0.11.2): refuse to write into a dataset whose stamped ``dataset_version_id`` is not
+    config's, so two configs sharing a file or a working cache (two owners, one directory) never merge into one
+    dataset unnoticed (plan review fenz-step4-plan-1)."""
+    want = _config_version_id(cfg)
+    stored = attrs.get('envlib_dataset_version_id')
+    if stored != want:
+        msg = (f"{cfg['member_key']}: the stored dataset_version_id {stored!r} is not config's {want!r} (another "
+               'dataset in this file or remote?); refusing to write')  # fmt: skip
+        raise ValueError(msg)
+
+
+class CommonsPublisher:
+    """Publishes to a member bucket and a catalogue (ECan's pattern: data first, then the entry).
+
+    ``catalogue_db_key`` (0.11.2): the one catalogue key these credentials may name (``config.CATALOGUE``'s
+    ``db_key``). It is checked here too, where the connection is built, so a publisher built with the pin can never
+    hold another catalogue's credentials. None keeps the default (no pin): a script that builds its own publisher
+    without the pin bypasses it, which is why every script should use ``publisher(config, local)``."""
+
+    def __init__(self, commons: dict, member: dict, data_dir, *, catalogue_db_key=None):
+        if catalogue_db_key is not None and commons.get('db_key') != catalogue_db_key:
+            msg = (f"the catalogue credentials name {commons.get('db_key')!r}, not the pinned {catalogue_db_key!r}; "
+                   'refusing to publish')  # fmt: skip
+            raise CataloguePinError(msg)
         self.commons, self.member, self.data_dir = commons, member, str(data_dir)
+        self.catalogue_db_key = catalogue_db_key
 
     def _conn(self, creds, db_key, db_url=None):
         return ebooklet.S3Connection(access_key_id=creds['access_key_id'], access_key=creds['access_key'],
@@ -749,7 +788,7 @@ class CommonsPublisher:
         # member toml says so explicitly: a public member that merely forgot db_url would register entries no
         # public reader can open.
         key = cfg['member_key']
-        url = self.member.get('db_url')
+        url = (self.member.get('db_url') or '').rstrip('/')  # 'https://.../envlib/' would give '.../envlib//key'
         if not url and self.member.get('private') is not True:
             msg = 'the member toml has no db_url; set `private = true` for a private bucket'
             raise ValueError(msg)
@@ -769,8 +808,25 @@ class CommonsPublisher:
         # a cleanly absent remote is False; any other failure (network, credentials) propagates
         return bool(ebooklet.fsck(self._member(cfg)).db_object_exists)
 
+    def _assert_not_repointed(self, cat, cfg):
+        """THE RE-POINT CHECK (0.11.2): refuse when the catalogue already lists this dataset_version_id with
+        another bucket or db_key. envlib would replace that entry's remote without a word, so a second writer
+        with the same identity (a later direct feed of the same stations) would flip the entry between two
+        datasets (plan review fenz-step4-plan-1). ``register_from`` copies the same remote, so a transfer passes."""
+        want, conn = _config_version_id(cfg), self._member(cfg).to_dict()
+        for ref in cat.datasets:
+            if ref.metadata.get('dataset_version_id') != want:
+                continue
+            stored = ref.entry.get('remote_conn') or {}
+            if (stored.get('bucket'), stored.get('db_key')) != (conn.get('bucket'), conn.get('db_key')):
+                msg = (f"{cfg['member_key']}: the catalogue lists {want} at {stored.get('bucket')}/"
+                       f"{stored.get('db_key')}, not at this member's {conn.get('bucket')}/{conn.get('db_key')}; "
+                       'refusing to re-point it')  # fmt: skip
+                raise ValueError(msg)
+
     def create(self, cfg, stations, series):
         cat, cat_conn = self._cat()
+        self._assert_not_repointed(cat, cfg)
         # not leased: a first publish can hold the lock longer than an update's lease
         return build_and_publish(cat, self._work(cfg), self._member(cfg), cat_conn, Metadata(**cfg['metadata']),
                                  stations, series, **_build_kwargs(cfg))  # fmt: skip
@@ -781,10 +837,12 @@ class CommonsPublisher:
 
     def update(self, cfg, stations, series, *, lease=None, allow_prepend=False, fill_only=False, on_clash='raise'):
         cat, cat_conn = self._cat()
+        self._assert_not_repointed(cat, cfg)
         work = self._work(cfg)
         res = update_and_publish(cat, work, self._member(cfg), cat_conn, stations, series, variable=cfg['variable'],
                                  lock_lease=lease, allow_prepend=allow_prepend, fill_only=fill_only,
-                                 on_clash=on_clash)  # fmt: skip
+                                 on_clash=on_clash,
+                                 check_attrs=lambda attrs: _assert_stored_id(attrs, cfg))  # fmt: skip
         _prune(work)
         return res['merge']
 
@@ -794,6 +852,7 @@ class LocalPublisher:
 
     def __init__(self, data_dir):
         self.data_dir = str(data_dir)
+        os.makedirs(self.data_dir, exist_ok=True)  # it used to fail at the first write, after the whole fetch
 
     def path(self, cfg):
         return os.path.join(self.data_dir, f"{cfg['member_key']}.cfdb")
@@ -821,6 +880,7 @@ class LocalPublisher:
         on_clash='raise',
     ):
         with open_dataset(self.path(cfg), flag='w') as ds:
+            _assert_stored_id(ds.attrs, cfg)
             return merge_dataset(ds, stations, series, variable=cfg['variable'], allow_prepend=allow_prepend,
                                  fill_only=fill_only, on_clash=on_clash)  # fmt: skip
 
@@ -858,12 +918,71 @@ def _load_toml(env, default, section):
     return doc[section], doc
 
 
-def main(config, make_adapter, argv=None) -> int:
+_CATALOGUE_KEYS = ('env', 'toml', 'section', 'db_key')
+
+
+def _catalogue_option(config):
+    """``config.CATALOGUE`` checked, or None when the config doesn't set it (the commons default)."""
+    opt = getattr(config, 'CATALOGUE', None)
+    if opt is None:
+        return None
+    if not isinstance(opt, dict):
+        msg = f'config.CATALOGUE must be a dict with {_CATALOGUE_KEYS}, not {opt!r}'
+        raise TypeError(msg)
+    missing = [k for k in _CATALOGUE_KEYS if not isinstance(opt.get(k), str) or not opt.get(k)]
+    if missing:
+        msg = f'config.CATALOGUE lacks {missing}: a repo that names its catalogue must also pin its db_key'
+        raise ValueError(msg)
+    return opt
+
+
+def load_catalogue(config) -> dict:
+    """The catalogue's write credentials (0.11.2).
+
+    Without ``config.CATALOGUE``: the commons, from ``ENVLIB_COMMONS_TOML`` (default ``~/.envlib/commons.toml``),
+    section ``[commons]``, as before. With it, ``{'env', 'toml', 'section', 'db_key'}``: the toml named by the
+    environment variable ``env`` (default ``toml``), section ``section``, refused unless its ``db_key`` is the
+    pinned ``db_key`` (``CataloguePinError``). A repo for a catalogue other than the commons pins it this way."""
+    opt = _catalogue_option(config)
+    if opt is None:
+        return _load_toml('ENVLIB_COMMONS_TOML', '~/.envlib/commons.toml', 'commons')[0]
+    creds, _ = _load_toml(opt['env'], opt['toml'], opt['section'])
+    if creds.get('db_key') != opt['db_key']:
+        msg = (f"the catalogue toml's db_key {creds.get('db_key')!r} is not the pinned {opt['db_key']!r} "
+               f"(config.CATALOGUE); refusing to run")  # fmt: skip
+        raise CataloguePinError(msg)
+    return creds
+
+
+def publisher(config, local=None):
+    """The publisher every entry point uses (0.11.2): ``LocalPublisher(local)`` for a dry run, otherwise a
+    ``CommonsPublisher`` on the catalogue of ``load_catalogue(config)`` (pinned to ``config.CATALOGUE``'s key
+    when set) and the member bucket of ``ENVLIB_MEMBER_TOML`` (default ``config.MEMBER_TOML``). Its working
+    files go in ``INGEST_DATA_DIR`` (default: the system temp directory)."""
+    if local is not None:
+        if not str(local).strip():
+            msg = 'an empty --local directory: give a directory for a dry run, or no --local to publish'
+            raise ValueError(msg)
+        return LocalPublisher(local)
+    catalogue = load_catalogue(config)
+    member, _ = _load_toml('ENVLIB_MEMBER_TOML', config.MEMBER_TOML, 'member')
+    data_dir = os.environ.get('INGEST_DATA_DIR', tempfile.gettempdir())
+    os.makedirs(data_dir, exist_ok=True)
+    opt = _catalogue_option(config)
+    return CommonsPublisher(catalogue, member, data_dir, catalogue_db_key=opt['db_key'] if opt else None)
+
+
+def main(config, make_adapter, argv=None, *, preflight=None) -> int:
     """The council repo's entry point: ``sys.exit(runner.main(config, make_adapter))``.
 
-    Credentials: the commons from ``ENVLIB_COMMONS_TOML`` (default ``~/.envlib/commons.toml``), the member
-    bucket from ``ENVLIB_MEMBER_TOML`` (default ``config.MEMBER_TOML``). Sentry's DSN from ``SENTRY_DSN``, or
-    the member toml's ``[sentry] dsn``. ``--local DIR`` publishes to local files instead (a dry run).
+    ``preflight`` (0.11.2): a repo's own start-up guards, called with the parsed arguments once Sentry is up and
+    before any request, so a refusal (a ``SystemExit``, say) of a scheduled run is reported, not silent (code review
+    fenz-step4-code-1).
+
+    Credentials: the catalogue from ``load_catalogue(config)`` (the commons by default, or the catalogue pinned
+    by ``config.CATALOGUE``), the member bucket from ``ENVLIB_MEMBER_TOML`` (default ``config.MEMBER_TOML``);
+    both through ``publisher``. Sentry's DSN from ``SENTRY_DSN``, or the member toml's ``[sentry] dsn``.
+    ``--local DIR`` publishes to local files instead (a dry run).
     """
     p = argparse.ArgumentParser(description="Keep a station source's datasets up to date on the envlib commons.")
     p.add_argument('command', choices=('update', 'create', 'backfill', 'check'), nargs='?', default='update')
@@ -879,38 +998,41 @@ def main(config, make_adapter, argv=None) -> int:
     )
     p.add_argument('--local', help='publish to local cfdb files in this directory instead of the commons')
     args = p.parse_args(argv)
+    if args.local is not None and not args.local.strip():
+        p.error('--local needs a directory (an empty value would publish for real)')
     _assert_envlib()
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s', datefmt='%H:%M:%S')
-    member, member_doc = _load_toml('ENVLIB_MEMBER_TOML', config.MEMBER_TOML, 'member')
+    _, member_doc = _load_toml('ENVLIB_MEMBER_TOML', config.MEMBER_TOML, 'member')
     # a local dry run (--local) and `check` never report: the DSN is production's
-    dsn = None if (args.local or args.command == 'check') else (os.environ.get('SENTRY_DSN') or
+    dsn = None if (args.local is not None or args.command == 'check') else (os.environ.get('SENTRY_DSN') or
                                                                  member_doc.get('sentry', {}).get('dsn'))  # fmt: skip
     try:
         sentry_sdk.init(dsn=dsn, traces_sample_rate=0, integrations=[LoggingIntegration(event_level=None)])
     except Exception:  # a malformed DSN must never take the ingest down
         logger.warning('Sentry init failed; continuing without error reporting', exc_info=True)
+    if preflight is not None:
+        try:
+            preflight(args)
+        except BaseException as e:  # a SystemExit too: a refused scheduled run must raise an alarm
+            sentry_sdk.capture_exception(e)
+            sentry_sdk.flush()
+            raise
     adapter = make_adapter()
     if args.command == 'check':
         print(check(config, adapter))  # noqa: T201 - the command's output
         return 0
-    if args.local:
-        publisher = LocalPublisher(args.local)
-    else:
-        commons, _ = _load_toml('ENVLIB_COMMONS_TOML', '~/.envlib/commons.toml', 'commons')
-        data_dir = os.environ.get('INGEST_DATA_DIR', tempfile.gettempdir())
-        os.makedirs(data_dir, exist_ok=True)
-        publisher = CommonsPublisher(commons, member, data_dir)
+    pub = publisher(config, args.local)
     try:
         if args.command == 'update':
-            failed = update(config, adapter, publisher)
+            failed = update(config, adapter, pub)
             if failed:
                 logger.error('run finished with failures: %s', failed)
             return 1 if failed else 0
         if args.command == 'create':
             if args.dataset:
-                create(config, adapter, publisher, args.dataset)
+                create(config, adapter, pub, args.dataset)
             else:
-                logger.info('created: %s', create_all(config, adapter, publisher))
+                logger.info('created: %s', create_all(config, adapter, pub))
             return 0
         if not args.dataset:
             p.error('backfill needs --dataset')
@@ -920,7 +1042,7 @@ def main(config, make_adapter, argv=None) -> int:
         if not args.end:
             p.error('backfill needs --end (the first stamp the dataset held at create, for history only)')
         fn = backfill_values if args.as_given else backfill
-        res = fn(config, adapter, publisher, args.dataset, refs, start=args.start, end=args.end, lease=args.lease)
+        res = fn(config, adapter, pub, args.dataset, refs, start=args.start, end=args.end, lease=args.lease)
         print(res)  # noqa: T201 - the command's output
         return 0
     finally:

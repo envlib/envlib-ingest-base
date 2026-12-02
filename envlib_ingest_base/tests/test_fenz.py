@@ -1,6 +1,7 @@
 """fenz: the FENZ API adapter and the tethys history reader, against fake HTTP built the way each producer builds
 its data (the API's JSON; tethys's zstd-compressed netCDF3 chunks with int16 packing and float-day stamps)."""
 
+import copy
 import json
 import os
 import tempfile
@@ -202,6 +203,7 @@ TETHYS_DS = {
     'temperature|atmosphere|mean|1H': ('dsT1', 'temperature', 0.1, 'mean', '1H'),
     'precipitation|atmosphere|cumulative|1H': ('dsP1', 'precipitation', 0.1, 'cumulative', '1H'),
     'relative_humidity|atmosphere|mean|1H': ('dsR1', 'relative_humidity', 0.1, 'mean', '1H'),
+    'wind_speed|atmosphere|mean|1H': ('dsW1', 'wind_speed', 0.1, 'mean', '1H'),
     'temperature|atmosphere|instantaneous|10min': ('dsT10', 'temperature', 0.1, 'instantaneous', '10min'),
     'precipitation|atmosphere|cumulative|10min': ('dsP10', 'precipitation', 0.1, 'cumulative', '10min'),
 }
@@ -326,6 +328,67 @@ def _history(tmp_path):
             ('precipitation|atmosphere|cumulative|10min', SID): ('cust_hv', t10, [0.2] * len(t10))}  # fmt: skip
     tet = _tethys_reader(_tethys(recs), tmp_path)
     return _adapter(tethys=tet, datasets={'temp-1h': 'temp', 'rain-1h': 'rain'})
+
+
+_T1, _R1, _W1 = (
+    'temperature|atmosphere|mean|1H',
+    'relative_humidity|atmosphere|mean|1H',
+    'wind_speed|atmosphere|mean|1H',
+)
+_P1 = 'precipitation|atmosphere|cumulative|1H'
+
+
+def _masked_rain(tmp_path, mask_by):
+    """Hourly rain under ``mask_by``, from a station whose temperature probe died for a while (RH and wind still
+    reporting), with one whole outage (nothing reported), one stretch where only wind reported, and one where wind
+    and RH were dead but temperature reported. Hour 0 is 2021-01-26T20:00, four hours before ``HISTORY_FROM``."""
+    h0 = _epoch_s('2021-01-26T20:00')
+    hours = [h0 + 3600 * i for i in range(240)]
+    temp = [10.0] * 240
+    rh = [80.0] * 240
+    wind = [3.0] * 240
+    for i in range(50, 81):  # the dead temperature probe
+        temp[i] = np.nan
+    temp[120] = rh[120] = wind[120] = np.nan  # an outage: tethys stores 0.0 mm for it
+    for i in (199, 200, 201):  # only the anemometer reported
+        temp[i] = rh[i] = np.nan
+    for i in range(150, 161):  # the anemometer and the RH probe dead, the temperature probe alive
+        wind[i] = rh[i] = np.nan
+    recs = {(_T1, SID): ('cust_hv', hours, temp), (_R1, SID): ('cust_hv', hours, rh),
+            (_W1, SID): ('cust_hv', hours, wind), (_P1, SID): ('cust_hv', hours, [0.2] * 240)}  # fmt: skip
+    series = copy.deepcopy(SERIES)
+    series['rain']['tethys'] = {'hourly': _P1, 'ten_min': None, 'mask_by': mask_by}
+    src = fenz.FenzSource(http=_api(), pause=0, retries=1)
+    a = fenz.FenzAdapter(src, series, suffixes=('hv',), tethys=_tethys_reader(_tethys(recs), tmp_path),
+                         datasets={'rain-1h': 'rain'})  # fmt: skip
+    t, _v, _f = a.record_values('rain-1h', 'cust_hv')
+    return {str(x)[:13] for x in t}, (lambda i: str(np.datetime64('2021-01-26T20', 'h') + np.timedelta64(i, 'h')))
+
+
+def test_a_rain_mask_of_several_series_keeps_rain_while_any_of_them_reported(tmp_path):
+    kept, hour = _masked_rain(tmp_path, [_T1, _R1, _W1])
+    assert all(hour(i) in kept for i in range(50, 81))  # the dead temperature probe alone: the station reported
+    assert all(hour(i) in kept for i in (199, 200, 201))  # wind alone counts
+    assert all(hour(i) in kept for i in range(150, 161))  # temperature alone counts too
+    assert not {hour(119), hour(120), hour(121)} & kept  # the outage and both neighbours stay out
+    assert hour(118) in kept and hour(122) in kept
+    assert hour(4) in kept  # the first hour of the history: its neighbour before it lies outside the window
+
+
+def test_a_single_key_rain_mask_behaves_as_before(tmp_path):
+    kept, hour = _masked_rain(tmp_path, _T1)
+    assert not {hour(i) for i in range(49, 82)} & kept  # no temperature: out, with its neighbours
+    assert not {hour(i) for i in (198, 199, 200, 201, 202)} & kept
+    assert hour(48) in kept and hour(82) in kept
+    assert all(hour(i) in kept for i in range(150, 161))
+
+
+@pytest.mark.parametrize('mask', [[], [''], [None]])
+def test_an_empty_rain_mask_is_refused(mask):
+    series = copy.deepcopy(SERIES)
+    series['rain']['tethys']['mask_by'] = mask
+    with pytest.raises(ValueError, match='mask_by'):
+        fenz.FenzAdapter(fenz.FenzSource(http=_api(), pause=0, retries=1), series, suffixes=('hv',))
 
 
 def test_as_given_hourly_runs_from_history_start_to_the_seam_with_rain_masked(tmp_path):

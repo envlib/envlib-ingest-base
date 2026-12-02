@@ -794,6 +794,22 @@ sys.exit(runner.main(config, make_adapter))   # python ingest.py [update|create|
   licence policy. `CommonsPublisher` works with a private member bucket: its member toml has no `db_url` and
   says `private = true` (a missing `db_url` without it is refused, so a public member cannot register entries no
   reader can open).
+- **Another catalogue** (0.11.2). `config.CATALOGUE = {'env', 'toml', 'section', 'db_key'}` points a repo at a
+  catalogue other than the commons (the restricted catalogue for non-open licences, say): the credentials come
+  from the toml the environment variable `env` names (default `toml`), section `section`, and are refused unless
+  their `db_key` is the pinned `db_key` (`runner.CataloguePinError`), before any fetch. Without it, the commons
+  (`ENVLIB_COMMONS_TOML`, `[commons]`) as before. Every entry point builds its publisher with
+  `runner.publisher(config, local=None)`, and `CommonsPublisher` checks the pin itself, so a repo script never
+  reads a toml for the catalogue on its own.
+- **Refusals before a write** (0.11.2): an update or a backfill into a dataset whose stamped `dataset_version_id`
+  is not config's (two configs sharing a file or a working cache); and a publish when the catalogue already lists
+  the dataset id at another bucket or `db_key` (envlib would re-point the entry silently, so a second writer with
+  the same identity flips it between two datasets). A trailing slash on the member's `db_url` is ignored. A
+  `--local DIR` that does not exist is created, and an empty `--local` is refused (it used to publish for real).
+  **A known limit:** the stored-id check validates config against envlib's vocabularies, so an envlib release that
+  drops a term a live config uses makes every update of that repo refuse until config is edited.
+- **A repo's own guards** (0.11.2): `runner.main(config, make_adapter, preflight=fn)` calls `fn(args)` once Sentry is
+  up and before any request, and reports its refusal to Sentry, so a refused scheduled run is never silent.
 - **The config contract and the adapter interface** are in the `runner` module docstring and `runner.Adapter`.
 
 ## FENZ fire-weather stations (`fenz`)
@@ -818,9 +834,11 @@ predecessor system's (tethys's) FENZ history. The module docstring has the detai
   the read refuses; so does a station whose decoded length differs from the station list (a manifest that omits a
   station is completed from a sibling dataset's chunk keys). `record` returns a station's tethys 10-min readings
   from the seam (its first whole hour, or the series' `from` cutoff when later); `record_values` returns tethys's
-  hourly values from 2021-01-27 to the seam, with rain kept only for hours where tethys holds an hourly
-  temperature for the hour and both its neighbours (tethys stored 0.0 mm for outage hours, and its means bridge a
-  1-2 h gap).
+  hourly values from 2021-01-27 to the seam, with rain kept only for hours where the station reported: one of the
+  series named by `mask_by` holds an hourly value for the hour and for both its neighbours (tethys stored 0.0 mm
+  for outage hours, and its means bridge a 1-2 h gap). `mask_by` is one key, or (0.11.2) a list: with temperature,
+  RH and wind, a dead temperature probe alone no longer counts as an outage (one station lost a third of its rain
+  to a temperature-only mask).
   - **A missing 10-min record** (0.11.1): when an object of a station's 10-min record does not exist (HTTP 404),
     its hourly as-given values run to the end, and its 10-min backfill is refused by name. Any other error or
     refusal skips the station by name.
