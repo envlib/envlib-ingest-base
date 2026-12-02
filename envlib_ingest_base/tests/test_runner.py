@@ -361,7 +361,7 @@ def test_backfill_skips_a_subhourly_station_without_a_confirmed_start_and_an_unk
     pub = runner.LocalPublisher(tmp_path)
     runner.create(config, adapter, pub, 'flow-10min', now=T_END)
     config.DATASETS['flow-10min']['stations']['A'] = {'start': '2026-11-01'}
-    res = runner.backfill(config, adapter, pub, 'flow-10min', ['A', 'B', 'C', 'Z'])
+    res = runner.backfill(config, adapter, pub, 'flow-10min', ['A', 'B', 'C', 'Z'], end=adapter.now)
     assert res['merged'] == 1
     assert res['skipped'] == {'B': 'no confirmed start in the station table',
                               'C': 'no confirmed start in the station table',
@@ -481,7 +481,7 @@ def test_backfill_codes_are_strict(tmp_path):
     q[100] = 250.0  # unranked
     adapter.data[('rain', 'R')] = (t, v, q)
     with pytest.raises(ValueError, match='not in NEMS_RANK'):
-        runner.backfill(config, adapter, pub, 'rain-1h', ['R'])
+        runner.backfill(config, adapter, pub, 'rain-1h', ['R'], end=T_END)
 
 
 def test_a_confirmed_start_is_honoured_by_create_update_and_backfill(tmp_path):
@@ -724,3 +724,27 @@ def test_rain_after_an_outage_longer_than_the_window_is_kept_without_a_deep_swee
         # single build over the whole period stores it (its coverage passes). Everything else is identical.
         assert sorted(set(b) - set(a)) == [('R', before_outage[name])], name
         assert {k: b[k] for k in a} == a, name
+
+
+def test_the_backfill_command_needs_an_end(tmp_path, monkeypatch, capsys):
+    toml = tmp_path / 'member.toml'
+    toml.write_text('[member]\n')
+    monkeypatch.setenv('ENVLIB_MEMBER_TOML', str(toml))
+    monkeypatch.setattr(runner.sentry_sdk, 'init', lambda **_k: None)
+    config = make_config(MEMBER_TOML=str(toml))
+    with pytest.raises(SystemExit):
+        runner.main(config, FakeAdapter, ['backfill', '--local', str(tmp_path), '--dataset', 'flow-1h', '--stations',
+                                          'A'])  # fmt: skip
+    assert 'backfill needs --end' in capsys.readouterr().err
+
+
+def test_the_as_given_backfill_command_needs_an_end_too(tmp_path, monkeypatch, capsys):
+    toml = tmp_path / 'member.toml'
+    toml.write_text('[member]\n')
+    monkeypatch.setenv('ENVLIB_MEMBER_TOML', str(toml))
+    monkeypatch.setattr(runner.sentry_sdk, 'init', lambda **_k: None)
+    config = make_config(MEMBER_TOML=str(toml))
+    with pytest.raises(SystemExit):
+        runner.main(config, FakeAdapter, ['backfill', '--as-given', '--local', str(tmp_path), '--dataset', 'flow-1h',
+                                          '--stations', 'A'])  # fmt: skip
+    assert 'backfill needs --end' in capsys.readouterr().err

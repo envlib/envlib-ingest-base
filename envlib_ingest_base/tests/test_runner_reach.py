@@ -274,8 +274,8 @@ def test_the_heal_and_both_backfills_drop_an_unaccepted_ref(tmp_path, monkeypatc
     assert 'c_nw' not in {k[0] for k in _store(pub, config.DATASETS['temp-1h'])}
     src.retired = {'old_st': {'lon': 171.5, 'lat': -44.5, 'name': 'Old ST'}}
     src.values = {('temp-1h', 'old_st'): _hourly('2026-09-01T00:00', 10)}
-    runner.backfill(config, src, pub, 'temp-1h', ['old_st'])
-    runner.backfill_values(config, src, pub, 'temp-1h', ['old_st'])
+    runner.backfill(config, src, pub, 'temp-1h', ['old_st'], end=_first(pub, config, 'temp-1h'))
+    runner.backfill_values(config, src, pub, 'temp-1h', ['old_st'], end=_first(pub, config, 'temp-1h'))
     assert 'old_st' not in {k[0] for k in _store(pub, config.DATASETS['temp-1h'])}
     assert sum(a == 'operator-guard' for a, _, _ in alarms) >= 3
 
@@ -307,6 +307,11 @@ def test_no_accepted_suffixes_means_no_check(tmp_path):
 
 
 # --- failures -------------------------------------------------------------------------------------------------
+
+
+def _first(pub, config, name):
+    """The dataset's first stamp at create: every history backfill's ``end`` (0.11.1)."""
+    return pub.first_stamp(config.DATASETS[name])
 
 
 def _created(tmp_path, config, src):
@@ -454,7 +459,7 @@ def test_as_given_off_grid_stamps_are_refused(tmp_path):
     pub = _created(tmp_path, config, src)
     t, v = _hourly('2026-09-20T00:30', 5)
     src.values = {('temp-1h', 'a_hv'): (t, v), ('temp-1h', 'b_hv'): _hourly('2026-09-20T00:00', 5)}
-    res = runner.backfill_values(config, src, pub, 'temp-1h', ['a_hv', 'b_hv'])
+    res = runner.backfill_values(config, src, pub, 'temp-1h', ['a_hv', 'b_hv'], end=_first(pub, config, 'temp-1h'))
     assert 'off the 1h grid' in res['skipped']['a_hv'] and res['merged'] == 1
 
 
@@ -482,7 +487,7 @@ def test_both_backfills_take_retired_stations(tmp_path):
     src.retired = {'old_hv': {'lon': 171.0, 'lat': -44.0, 'name': 'Old'}, 'gone_hv': {'lon': 171.2, 'lat': -44.2,
                                                                                         'name': 'Gone'}}  # fmt: skip
     src.values = {('temp-1h', 'old_hv'): _hourly('2026-09-01T00:00', 10)}
-    runner.backfill_values(config, src, pub, 'temp-1h', ['old_hv'])
+    runner.backfill_values(config, src, pub, 'temp-1h', ['old_hv'], end=_first(pub, config, 'temp-1h'))
     runner.backfill(config, src, pub, 'temp-1h', ['gone_hv'], start='2026-10-02', end='2026-10-03')
     refs = {k[0] for k in _store(pub, config.DATASETS['temp-1h'])}
     assert {'old_hv', 'gone_hv'} <= refs
@@ -493,19 +498,25 @@ def test_a_ref_both_retired_and_live_is_refused(tmp_path):
     pub = _created(tmp_path, config, src)
     src.retired = {'a_hv': {'lon': 171.0, 'lat': -44.0, 'name': 'Old site'}}
     with pytest.raises(RuntimeError, match='both retired and live'):
-        runner.backfill(config, src, pub, 'temp-1h', ['a_hv'])
+        runner.backfill(config, src, pub, 'temp-1h', ['a_hv'], end=_first(pub, config, 'temp-1h'))
 
 
-def test_backfills_are_history_only_by_default(tmp_path):
+def test_backfills_need_an_end_and_the_create_stamp_keeps_them_history_only(tmp_path):
     config, src = make_config(), ReachSource()
     pub = _created(tmp_path, config, src)
     cfg = config.DATASETS['temp-1h']
     before = _store(pub, cfg)
     first = min(k[1] for k in before)
     src.values = {('temp-1h', 'a_hv'): _hourly('2026-09-20T00:00', 24 * 25)}
-    runner.backfill_values(config, src, pub, 'temp-1h', ['a_hv'])
-    runner.backfill(config, src, pub, 'temp-1h', ['b_hv'], start='2026-10-01')
+    for fn in (runner.backfill_values, runner.backfill):  # the old default end moved back with the first backfill
+        with pytest.raises(ValueError, match='needs an explicit end'):
+            fn(config, src, pub, 'temp-1h', ['a_hv'])
+    end = _first(pub, config, 'temp-1h')
+    runner.backfill_values(config, src, pub, 'temp-1h', ['a_hv'], end=end)
+    runner.backfill(config, src, pub, 'temp-1h', ['b_hv'], start='2026-10-01', end=end)
     after = _store(pub, cfg)
+    # the second backfill stores history although the first one moved the dataset's first stamp back to 09-20
+    assert any(k[0] == 'b_hv' and k[1] < first for k in after)
     assert {k: v for k, v in after.items() if k[1] >= first} == before  # the live period is untouched
     assert any(k[1] < first for k in after)
 
@@ -515,10 +526,10 @@ def test_as_given_refuses_values_at_another_interval_and_honours_the_station_tab
     pub = _created(tmp_path, config, src)
     src.values = {('temp-10min', 'a_hv'): _hourly('2026-09-20T00:00', 5)}
     with pytest.raises(RuntimeError, match="supplies '1h' values, the dataset is '10min'"):
-        runner.backfill_values(config, src, pub, 'temp-10min', ['a_hv'])
+        runner.backfill_values(config, src, pub, 'temp-10min', ['a_hv'], end=_first(pub, config, 'temp-10min'))
     config.DATASETS['temp-10min']['stations'] = {'b_hv': {}}
     src.values_freq = '10min'
-    res = runner.backfill_values(config, src, pub, 'temp-10min', ['a_hv'])
+    res = runner.backfill_values(config, src, pub, 'temp-10min', ['a_hv'], end=_first(pub, config, 'temp-10min'))
     assert res['skipped'] == {'a_hv': 'not in the dataset station table'}
 
 
@@ -527,11 +538,13 @@ def test_as_given_duplicates_and_failed_records_are_skipped_and_named(tmp_path):
     pub = _created(tmp_path, config, src)
     t, v = _hourly('2026-09-20T00:00', 3)
     src.values = {('temp-1h', 'a_hv'): (np.concatenate([t, t[:1]]), np.concatenate([v, [22.0]]))}
-    res = runner.backfill_values(config, src, pub, 'temp-1h', ['a_hv', 'b_hv'])
+    res = runner.backfill_values(config, src, pub, 'temp-1h', ['a_hv', 'b_hv'], end=_first(pub, config, 'temp-1h'))
     assert res['skipped']['a_hv'] == '1 duplicate stamp(s)'
     assert res['skipped']['b_hv'].startswith('record failed: KeyError')
     src.broken = {'b_hv'}
-    res = runner.backfill(config, src, pub, 'temp-1h', ['a_hv', 'b_hv'], start='2026-10-02')
+    res = runner.backfill(
+        config, src, pub, 'temp-1h', ['a_hv', 'b_hv'], start='2026-10-02', end=_first(pub, config, 'temp-1h')
+    )
     assert res['merged'] == 1 and res['skipped']['b_hv'].startswith('record failed: FileNotFoundError')
 
 
@@ -593,3 +606,38 @@ def test_a_failure_streak_does_not_carry_into_the_next_dataset(tmp_path):
     src.extra = {'z_hv': {'lon': 172.9, 'lat': -43.9, 'name': 'Zulu'}}
     src.dead = {'a_hv', 'z_hv'}
     assert runner.update(config, src, pub, now=src.now) == []
+
+
+def test_end_must_be_an_iso_date_or_date_time(tmp_path):
+    config, src = make_config(), ReachSource()
+    pub = _created(tmp_path, config, src)
+    src.values = {('temp-1h', 'a_hv'): _hourly('2026-09-20T00:00', 5)}
+    for bad in ('20261130', '2025-01', '2026-10-01 00:00', '2026-10-01T00:00+13:00'):
+        with pytest.raises(ValueError, match='not an ISO date'):
+            runner.backfill_values(config, src, pub, 'temp-1h', ['a_hv'], end=bad)
+    for good in ('2026-10-01', '2026-10-01T00:00Z', '2026-10-01T00:00:00'):
+        assert runner.backfill_values(config, src, pub, 'temp-1h', ['a_hv'], end=good)['merged'] == 1
+
+
+def test_create_logs_the_first_stamp_for_end(tmp_path, caplog):
+    config, src = make_config(), ReachSource()
+    caplog.set_level('INFO')
+    pub = _created(tmp_path, config, src)
+    first = str(_first(pub, config, 'temp-1h'))[:19]
+    assert f'temp-1h: first stamp {first}: pass it as --end' in caplog.text
+
+
+def test_two_batches_store_what_one_batch_stores(tmp_path):
+    config, src = make_config(), ReachSource()
+    src.values = {('temp-1h', r): _hourly('2026-09-20T00:00', 24 * 5) for r in ('a_hv', 'b_hv')}
+    (tmp_path / 'one').mkdir()
+    (tmp_path / 'two').mkdir()
+    one = _created(tmp_path / 'one', config, src)
+    end = _first(one, config, 'temp-1h')
+    runner.backfill_values(config, src, one, 'temp-1h', ['a_hv', 'b_hv'], end=end)
+    two = _created(tmp_path / 'two', config, src)
+    for batch in (['a_hv'], ['b_hv']):
+        runner.backfill_values(config, src, two, 'temp-1h', [batch[0]], end=end)
+    cfg = config.DATASETS['temp-1h']
+    assert _store(one, cfg) == _store(two, cfg)
+    assert sum(k[1] < str(end) for k in _store(two, cfg)) > 0

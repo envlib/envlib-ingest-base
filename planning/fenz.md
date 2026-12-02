@@ -112,9 +112,9 @@ unknown operators are left out.
 | wind_speed | atmosphere | `mean` | `point` | m/s, 2 decimals (the same as tethys) |
 | wind_direction | atmosphere | none (a linear mean of a direction is wrong) | `point` | degree |
 | temperature | **soil** (tethys's `pedosphere`) | `mean` | none | degC |
-| volumetric_water_content | soil | held until the unit is confirmed (Mike) | none | % ? |
+| volumetric_water_content | soil | `mean` (held in draft 4; released by Mike 2026-12-02, see "Assessment") | none | m3 m-3 (served values ÷ 100) |
 
-- **The count:** 10 datasets on the commons now, and up to 10 per operator in the separate catalogue.
+- **The count:** 11 datasets on the commons with soil moisture (10 in draft 4, before the 2026-12-02 ruling), and up to 10 per operator in the separate catalogue.
 - **Encodings:** blunt bounds, each with its reason in config.
 - **Units:** they come from config, never from tethys's attributes, which label RH and soil moisture as
   `m^3/m^3` although the values are 0–100.
@@ -464,3 +464,246 @@ base name, read at the station's own location.
 - **The proposal to decide in step 3:** drop the table for the three 10-min `point` datasets (temperature, RH and
   wind), so they take every site; a 30-min logger then has values only at :00 and :30. Keep the table for the
   10-min rain `sum`, where a coarse logger's intervals are refused and would alarm on every run.
+
+## Assessment (step 1, 2026-12-02)
+
+`envlib-ingest-fenz`'s `pull.py` and `assess.py`. The findings and the drafted tables are in that repo's
+`assessment/assessment.md`, and the rules that build the drafts are in `assess.py`'s docstring.
+
+- **The pull:** the `hv`, `nw` and `ms` sites only (332 requests), because council sites are skipped.
+- **The chunk scan:** `assess.py` reads every tethys chunk (0.4 GB) for its own `ref` and for the station list's
+  length check. The station lists alone miss most earlier names: `bottle_lake`, `ngaumu` and `waverly_st` are in
+  the chunks only.
+- **For step 5b, the tethys cache is not content-addressed.** `Tethys._raw` caches by key, and tethys rewrites its
+  newest chunks and station lists in place. A backfill run from an old cache stops at the cache's date, and one
+  run from a half-fresh cache is refused by the length check. Run each backfill from a fresh cache directory.
+
+**Decisions on the assessment (Mike, 2026-12-02):**
+- **Earlier names:** `kaitawa_hv` (at `waikaremoana_hv`), and `snowdon` and `snowdon_hv` (at the retired
+  `snowdon_b_hv`), are the same stations. They go into `EARLIER_NAMES` with the three accepted before.
+- **Lone readings are dropped.** A reading with no other reading of its series within 60 min is a sensor
+  failure. The assessment's pull had them at six dead sensors, each a single value at 00:00 UTC (the fire-weather
+  noon). tethys's 10-min history has 2,026 of them, 849 at 00:00 UTC. The rule applies to the live fetch and to the
+  tethys reader alike, so it is a toolkit change for the step-3 plan. Hourly values are unaffected either way,
+  because a mean or a sum needs two readings.
+- **Known limit: tethys's 10-min temperature is incomplete for three stations.** For `napier_hv`, `hokitika_hv`
+  and `long_gully_hv`, the station list counts more stamps than the chunks hold (napier: 7,526 listed, 55 in
+  the one chunk found). The backfill refuses these three station-dataset pairs, and their hourly records are
+  unaffected.
+- **`karikari_hv` is left out.** It was an alias of `aupouri_peninsula_hv`, stored 193 m away: its hourly
+  temperature is identical in 10,925 of 10,932 common hours, and its rain in all of them. Joining it would add no
+  data and cost the 7 hours where the copies disagree.
+- **Stuck sensors are published raw, as served.** `rotorua_hv`'s soil temperature has been exactly 0 since
+  2026-07-22, and `hakatere_hv`'s wind since 2026-11-17 (direction 0, speed 0 99.3 % of the time). tethys shows
+  such failures start and end, so a fixed exclusion would also drop good data. Filtering also has real limits:
+  calm nights read 0, high-country soil sits at 0 °C under snow, and a run sees only 24 h. PROVENANCE records the
+  known failures, and a quality-controlled product is backlog ("FENZ: a quality-controlled product").
+- **30-min loggers in the hourly datasets:** the 14 stations that log at 30 min give the same hourly output as
+  10-min stations (checked with the toolkit's `resample` on the pull: 23 hours from 48 readings, as from 144).
+- **Soil moisture is published as a volume fraction, `m3 m-3` (Mike, 2026-12-02).** It is CF's canonical unit for
+  `volume_fraction_of_condensed_water_in_soil`, and the commons' WRF 3 km soil moisture already uses it (cfdb-vars'
+  `soil_moisture`: `m3 m-3`, 3 decimals). The API serves it as "mm" with values of 2–56, and tethys holds 0–100, so
+  both the live factor and the tethys factor are 0.01. Taking the values as percent is the assumption: the only
+  label FENZ publishes is "OBS FWSYS soil moisture" (Mike), and Harvest's documents give % VWC, but nothing names
+  the sensor on FENZ's stations. Units are not identity fields in envlib, so a correction keeps the dataset id.
+  **Confirmed by FENZ to Mike, 2026-12-02:** the values are percent; the OPEN_WORK item is closed.
+  - **If it is really mm** (water in a layer of depth D, so VWC = mm ÷ D), tethys's hourly history (188 stations,
+    since 2021) puts D at about 100 mm, where the two readings coincide. Each station's 99th percentile, its wet
+    end, has a median of 46 across stations, a p90 of 54 and a maximum of 67: the saturation range of % VWC. A
+    shallower layer would exceed soil porosity at dozens of stations. A 300 mm layer would put `karamea_hv`
+    (median 40) and `lake_brunner_hv` (43) at about 0.13 all year. A single wrong depth is fixed by an exact
+    rescale. Depths that vary by station would need a per-station table, and the consistent wet ends give no sign
+    of that. One tethys spike of 303 falls outside 0–1 bounds.
+
+## Step 3: filling `envlib-ingest-fenz`, with toolkit 0.11.1 (plan approved 2026-12-02)
+
+The step-3 plan, draft 2, approved after plan review `fenz-step3-plan-1` (Fable + Sonnet). It fills the repo with
+configuration only (`config.py`, `stations.py`, `ingest.py`, `PROVENANCE.md`, the Docker and swarm files) and makes
+small toolkit changes (0.11.1): the unit `offset`, the 00:00 UTC lone-reading rule, the seam fallback for an
+unreadable tethys 10-min record, and a required backfill `--end`. Nothing in it writes to the live commons.
+
+### Decisions
+
+**G1 (Mike). Units, and the conversions that produce them.** Served values become `value × factor + offset`, on
+both paths. The served unit is still checked on every fetch, which raises `SeriesRefused` on a change.
+
+| Series | API type, served unit | Stored unit | Live factor, offset | tethys factor, offset |
+|---|---|---|---|---|
+| `temp` | air_temperature, °C | K | 1, +273.15 | 1, +273.15 |
+| `rh` | relative_humidity, % | 1 | 0.01, 0 | 0.01, 0 (tethys holds 0–100) |
+| `wind_speed` | wind_speed, kph | m/s | 1/3.6, 0 | 1, 0 (tethys holds m/s) |
+| `wind_dir` | wind_from_direction, ° | deg | 1, 0 | 1, 0 |
+| `rain` | precipitation_amount, mm | mm | 1, 0 | 1, 0 |
+| `soil_temp` | soil_temperature, °C | K | 1, +273.15 | 1, +273.15 |
+| `soil_moisture` | soil_moisture, "mm" | m3 m-3 | 0.01, 0 | 0.01, 0 |
+
+**G2 (Mike). The 11 datasets** (`processing_level='raw'`, owner `fenz`, `CC-BY-4.0`, `method='sensor_recording'`,
+`utc_offset '+00:00'`, `spatial_resolution 'point'`). Precipitation sets `standard_name=
+'lwe_thickness_of_precipitation_amount'` (as GDC); without it, envlib picks `precipitation_amount`, whose unit
+is kg m-2. The other standard names come from envlib's vocabulary.
+
+| Dataset | Variable, feature | Statistic, interval | Stations | tethys history |
+|---|---|---|---|---|
+| `precipitation` | precipitation, atmosphere | sum, 1h | all | as given to the seam (masked), then recomputed |
+| `temperature` | temperature, atmosphere | mean, 1h | all | as given to the seam, then recomputed |
+| `relative_humidity` | relative_humidity, atmosphere | mean, 1h | all | as given, then recomputed |
+| `wind_speed` | wind_speed, atmosphere | mean, 1h | all | as given, then recomputed |
+| `soil_temperature` | temperature, soil | mean, 1h | all | as given only (tethys has no 10-min soil) |
+| `volumetric_water_content` | volumetric_water_content, soil | mean, 1h | all | as given only |
+| `precipitation_10min` | precipitation, atmosphere | sum, 10min | **table** | 10-min, from each station's start |
+| `temperature_10min` | temperature, atmosphere | point, 10min | all | 10-min, from 2025-06-30 |
+| `relative_humidity_10min` | relative_humidity, atmosphere | point, 10min | all | 10-min, from 2025-03-11 |
+| `wind_speed_10min` | wind_speed, atmosphere | point, 10min | all | 10-min, from 2025-03-11 |
+| `wind_direction_10min` | wind_direction, atmosphere | point, 10min | all | 10-min, from 2025-03-12 |
+
+- **"All"** means every live `_hv` station with data, plus the retired ones in the backfills. A 30-min logger has
+  10-min points at :00 and :30 only.
+- **What create stores:** stations that served data, so 197, 196 or 151 on the snapshot, not 201. The four dead
+  stations join when they report.
+- **Lost alarm:** the point datasets have no fit alarm. A station whose stamps drift beyond ±60 s of the grid drops
+  out with a log line only (accepted with the table decision).
+- **No hourly wind direction:** a linear mean of a direction is wrong.
+
+**G3. Encoding bounds** (envlib's ruling: blunt plausibility limits, outside which a value is stored as missing).
+The review found that no bound rejects a genuine reading in the data checked.
+
+| Variable | Unit | Precision | Bounds | Why |
+|---|---|---|---|---|
+| precipitation | mm | 1 | 0 to 1000 | as GDC and ECan; FENZ serves 0.2 mm steps |
+| temperature (air) | K | 2 | 243.0 to 323.15 (about −30 to 50 °C) | rejects the −39 °C sensor floor. 243.0 rather than 243.15, because −30.0 + 273.15 falls just under 243.15 in floating point |
+| temperature (soil) | K | 2 | 263.15 to 333.15 (−10 to 60 °C) | rejects the 79.6 °C spike |
+| relative_humidity | 1 | 3 | 0 to 1 | as cfdb-vars' RH |
+| wind_speed | m/s | 2 | 0 to 75 | NZ's highest gust is about 70 m/s; rejects −0.65 and 92.85 |
+| wind_direction | deg | 0 | 0 to 360 | integers as served |
+| volumetric_water_content | m3 m-3 | 3 | 0 to 1 | as cfdb-vars' soil moisture; rejects tethys's spikes |
+
+**G4. `stations.py`, generated once from the assessment and edited by hand afterwards (as GDC's).**
+- **The identity tables:** the assessment's drafts with Mike's rulings applied:
+  - `CO_LOCATED`: 14 aliases;
+  - `RETIRED`: 20 refs (the draft's 21 without `karikari_hv`);
+  - `EXTRA_IDS`: 11 ids under 11 refs;
+  - `EARLIER_NAMES`: five refs. The review found that they match only pre-2021 chunks, so they admit no data.
+- **`SLOTS['rain']`:** each station's rain interval in seconds (600, 1800 or 3600). It comes from the pull, and
+  from tethys's 10-min record for retired stations and for live stations with no rain in the pull (the four dead
+  ones).
+- **`RAIN_10MIN`:** `{ref: {'start': ...}}` for every live or retired station whose rain fits 10 min. The starts
+  come from `intervals.monthly_fit` and `propose_start` over tethys's 10-min rain, added to `assess.py`.
+  - Stable stations get 2025-03-01, which the review measured.
+  - A station with no 10-min history in tethys starts at its first live day.
+  - `slopedown_hv` gets none (it logs at 30 min since 2025 Q3), so its 2025 Q2 10-min rain is left out.
+  - Retired stations in the table make the daily run log "no longer in the site list"; that is a log line only.
+- **New stations** join the hourly and point datasets automatically. For 10-min rain, the daily run logs them
+  until they are added.
+
+**G5. The run settings:**
+- `SOURCE_REACH_HOURS = 24`, `UPDATE_HOURS = 21` and `LEAD_HOURS = 2` (21 = 24 − 1 − 2, so the reach clamp is
+  exact);
+- `DEEP_DAYS = 1`: the daily run equals the others in window (the reach clamps both to 21 h) and adds the alias
+  and unit checks;
+- `DEEP_UTC_HOUR = 12`, which must be a run hour;
+- `HORIZON_MARGIN_HOURS = 24` and `LOCK_LEASE = 1500` (calibrated in the scratch week);
+- `STOP_AFTER_FAILURES = 10`: a hung API costs up to about 16–21 min before the run stops;
+- `ACCEPTED_SUFFIXES = ('hv',)`.
+- **Cron:** production `25 0,6,12,18 * * *`; scratch `40 0,6,12,18 * * *`.
+
+**G6 (Mike). The 00:00 UTC lone reading is dropped; rain is exempt.**
+- **The rule:** drop a reading stamped exactly 00:00:00 UTC (the fire-weather noon, 13:00 NZDT) when the series
+  has no other reading within 60 min on either side. Other readings are never dropped. The review showed that a
+  general 60-min rule removes real readings at gappy loggers (28 % of `slopedown_hv`'s hourly wind) and changes
+  hourly values.
+- **Where:** one helper, `_drop_lone_noon`.
+  - **Live:** `fetch` applies it to the whole served 24 h, before the window filter.
+  - **tethys:** applied inside the 10-min read that both `_seam` and `record` use, so the seam and the readings
+    agree.
+  - **Not applied** to rain series, or to tethys's hourly values.
+- **What stays:** a 00:00 value within 60 min of real readings is kept (9 in the review's 28-station sample).
+
+**G7. The tethys cache for backfills** is a fresh directory per backfill session, named by `FENZ_TETHYS_CACHE`.
+With it unset, `ingest.py` passes `tethys=None`, so a backfill refuses ("no tethys reader") rather than caching
+into a directory named `None`. The live update never reads tethys.
+
+**G8. Backfills always take `--end`** (toolkit 0.11.1, Mike). `backfill` and `backfill --as-given` refuse to run
+without it. The runbook gives the dataset's first stamp at create, records it in the README, and treats `merged:
+0` as a failure. GDC gets the same rule when it moves to 0.11.x.
+
+### Review
+**Round `fenz-step3-plan-1`** (2026-12-02; the brief and the frozen draft 1 are in the scratchpad, and the results
+are in `~/git/ai-review-harness/results/fenz-step3-plan-1/`). Neither arm made an API request: both worked from
+the saved pull and a slice of the tethys cache.
+
+| Arm | Model | Executed | Network | Subagents | Wall time | Exit |
+|---|---|---|---|---|---|---|
+| Fable | claude-fable-5-2 (high) | yes: a 0.11.1 prototype, create/update/backfill with `LocalPublisher`, mutants | none | 0 | 17 min | 0 |
+| Sonnet | claude-sonnet-5-5 (xhigh) | yes: a prototype subclass, create with and without the rule, replays, Decimal checks | none | 0 | 21 min | 0 |
+
+**What the review changed:**
+
+| Before (draft 1) | After (draft 2) | Why |
+|---|---|---|
+| Runbook batches with the default `end` | `--end` required (toolkit); the runbook records the create stamp | Later batches stored nothing, silently (both ran it) |
+| `_seam` errors propagate | An unreadable 10-min record counts as none; as-given runs to the end | 3 stations would lose about 4.4 years of hourly temperature (both) |
+| Lone rule: any reading with no neighbour within 60 min, rain included | 00:00:00 UTC readings only, rain exempt (Mike) | 2,021 real readings dropped, 9 % at 00:00; hourly values changed (both) |
+| Rule in `record`, "before the seam" | One helper in the 10-min read used by `_seam` and `record` | A latent hole at the seam (Sonnet) |
+| Rain table and `SLOTS` from the pull | Retired 10-min loggers included; dead live stations fall back to tethys | Their 10-min rain would be refused or missing (both) |
+| No precipitation standard name | `lwe_thickness_of_precipitation_amount` | envlib would pick kg m-2 for an mm unit (Sonnet) |
+| `m s-1`, `degree` | `m/s`, `deg` (Mike) | The WRF datasets' strings (both) |
+| Air temperature lower bound 243.15 K | 243.0 K | −30.0 °C rounds just under 243.15 (both) |
+| `Tethys(FENZ_TETHYS_CACHE)` | `tethys=None` when unset | It would cache into `./None` (both) |
+| Checks: 201 stations; 23.7 °C → 296.85 K; mask test; recompute = single build | Per-dataset counts; a °F order test; no mask test; gates against tethys's hourly and a build without the rule; tolerance; two batches against one | Each original check could not fail (both) |
+| README: recompute every hourly dataset | Soil skips it | No 10-min soil source (Sonnet) |
+
+**Verdicts:**
+
+| # | Finding | Arm | Verdict | How often |
+|---|---|---|---|---|
+| 1 | The default `end` moves after the first backfill | both | verified (read; both ran) | certain on first use |
+| 2 | Three stations lose all hourly temperature | both | verified (read) | certain, 3 stations |
+| 3 | The lone rule drops real data and changes hourly values | both | verified (ran `hawea_flat_hv`) | ordinary at gappy loggers |
+| 4 | Retired and dead stations miss 10-min rain | both | verified (read) | certain for those stations |
+| 5 | The seam is computed before the lone rule | Sonnet | accepted (read); latent | rare |
+| 6 | The 201-station expectation | both | verified (snapshot counts) | certain |
+| 7 | The factor/offset order mutant can't be killed | both | verified (read G1) | certain |
+| 8 | The rain-mask test can't fail | Fable | verified (read) | certain |
+| 9 | The precipitation standard name | Sonnet | verified (read) | certain |
+| 10 | Float ties need a tolerance | Sonnet | accepted (it ran Decimal against float) | 0.57 % of wind values |
+| 11 | Unit strings differ from cfdb-vars | both | verified (read) | design |
+| 12 | −30.0 °C falls outside the bound | both | verified (arithmetic) | rare |
+| 13 | `Tethys(None)` | both | verified (read) | uncommon |
+| 14 | The soil recompute step does nothing | Sonnet | verified | harmless |
+| 15 | A stuck −15.0 °C for 47 h passes (`kaiwhata_hv`, 2021) | Fable | accepted; Mike's stuck-sensor ruling | no action (QC backlog) |
+
+
+### Code review `fenz-step3-code-1` (2026-12-02; Fable + Sonnet; results in `~/git/ai-review-harness/results/fenz-step3-code-1/`)
+
+Neither arm requested the FENZ API: both worked from the saved pull and the tethys cache. Sonnet made about 6 reads
+of the public tethys bucket.
+- **Both arms found every stored value right:** about 120,000–140,000 created values against the raw responses, and
+  10–11 million backfilled values against tethys, with none wrong.
+- **They also found right:** the conversions, the tables (the drafts except `karikari_hv`), the `end` rule, and the
+  Docker and swarm files.
+
+| Arm | Model | Executed | Network | Subagents | Wall time | Exit |
+|---|---|---|---|---|---|---|
+| Fable | claude-fable-5-2 (high) | yes: create, 23-station backfills, 20+ mutants, CLI paths | none | 0 | 23 min | 0 |
+| Sonnet | claude-sonnet-5-5 (xhigh) | yes: create, 23-station backfills, 22 mutants, fault injection | ~6 GETs to the tethys bucket | 0 | 30 min | 0 |
+
+**What the review changed** (remedies decided with Mike):
+
+| Before | After | Why |
+|---|---|---|
+| `Tethys._raw` raised `FileNotFoundError` for any non-200; `_seam` caught it and `RuntimeError` | A 404 raises `TethysMissing`; 5xx, 429 and connection failures are retried with backoff; other statuses raise `TethysUnavailable`. `_seam` falls back on `TethysMissing` only (Mike) | One transient 503, or a length or operator refusal, stored as-given values over the 10-min era permanently and silently (both; verified by reading; both ran it) |
+| The noon rule judged every type but rain | It judges air temperature, RH and wind speed only (`NOON_RULE_TYPES`, Mike) | Dead vanes serve no 00:00 direction; the rule removed only real readings there (Fable; verified in the snapshot) |
+| Any `--end` string accepted | An ISO date or date-time in UTC only; `create` logs each dataset's first stamp "to pass as --end" (Mike) | `20261130` parses as a year; an early end truncates silently (Sonnet) |
+| `ingest.py`: a backfill without `FENZ_TETHYS_CACHE` skipped every station and exited 0 | Refused before it starts | Both |
+| The version guard crashed on `0.12.0rc1` | It parses the leading `X.Y.Z` | Both |
+| Descriptions said every dataset drops lone 00:00 readings | Only the six temperature, RH and wind-speed datasets say it, and only for 10-min readings | False for rain, direction and as-given hourly values (both) |
+| Runbook: "`merged: 0` is a failure" | Also: `kept_existing_differs` must be 0 in the recomputed step (0 on a healthy run, 11,355 after a 503); the full list of expected skips; any other skip means a rerun from a fresh cache | `merged` counts stations (both) |
+| Tests: 13 mutants | 25 mutants, all killed. New tests cover the retry, a lasting or permanent error, a refused 10-min record, direction left alone, a lone mid-record 00:00 dropped while rain is kept, two 10-min series through one adapter, the strict `--end`, the logged create stamp, `--as-given` without `--end`, and two batches against one | Six to eight survivors in the arms' runs (both) |
+| The README's tethys bullet was split by the 0.11.1 insertion | Restored | Sonnet |
+
+**Left as is:**
+- **A dropped conflicting duplicate can make a real 00:00 reading lone.** It was constructed only, and none is in the
+  data.
+- **`RUN_UTC_HOURS`** is documentation, and is now labelled so.
+- **The scratch cron** can overlap a production run on a hung API (noted in its file).
+- **A handful of lone 00:00 hourly values in tethys's as-given history** (about 1 in 100,000), by G6.

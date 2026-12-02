@@ -21,6 +21,11 @@ stored.
 station's tethys 10-min readings from its first whole hour (the seam), and ``record_values`` tethys's hourly values
 from ``HISTORY_FROM`` to that seam. Rain hours are kept only where tethys also holds an hourly temperature: tethys
 stored 0.0 mm for hours when the station was down, and its means drop hours with no reading.
+
+**Dead sensors** (0.11.1). A dead sensor serves one value at exactly 00:00 UTC (13:00 NZDT, the fire-weather
+"noon" hour) and nothing else. Such a lone 00:00 reading is dropped on the live and the tethys path alike
+(``_drop_lone_noon``; air temperature, RH and wind speed only). A tethys 10-min record that does not exist (HTTP 404)
+leaves the station's hourly values running to the end instead of refusing them.
 """
 
 from __future__ import annotations
@@ -66,6 +71,11 @@ OPERATORS = {
 _US = 'datetime64[us]'
 _TEN_MIN_US = 600 * 1_000_000
 _HOUR_US = 3600 * 1_000_000
+_DAY_US = 86400 * 1_000_000
+#: The API types the noon rule (``_drop_lone_noon``) judges: those whose dead sensors serve the lone 00:00 value. A dead
+#: rain gauge, wind vane or soil probe serves none, so for them the rule would only remove real readings (plan review
+#: fenz-step3-plan-1 for rain; code review fenz-step3-code-1 for direction).
+NOON_RULE_TYPES = ('air_temperature', 'relative_humidity', 'wind_speed')
 
 
 def _ceil_hour(t):
@@ -95,6 +105,23 @@ def _dedupe(t, v):
         logger.warning('dropped %d reading(s) at %d stamp(s) served with conflicting values', int(bad.sum()),
                        int(dup.sum()))  # fmt: skip
     return t[~bad], v[~bad]
+
+
+def _drop_lone_noon(t, v, what):
+    """Drop a reading stamped exactly 00:00:00 UTC that has no other reading within 60 min on either side. At a dead
+    sensor the API (and so tethys) serves one value at 00:00 UTC, 13:00 NZDT, the fire-weather "noon" hour, and
+    nothing else (Mike, 2026-12-02: a sensor failure). Only that stamp is judged: a general lone-reading rule also
+    removed real readings at gappy loggers and changed hourly values (plan review fenz-step3-plan-1). ``t`` is
+    sorted and unique, with NaNs already removed."""
+    if t.size == 0:
+        return t, v
+    i = t.astype('int64')
+    gap_l = np.diff(i, prepend=np.iinfo('int64').min // 2)
+    gap_r = np.diff(i, append=np.iinfo('int64').max // 2)
+    lone = (i % _DAY_US == 0) & (gap_l > _HOUR_US) & (gap_r > _HOUR_US)
+    if lone.any():
+        logger.info('%s: %d lone 00:00 UTC reading(s) dropped', what, int(lone.sum()))
+    return t[~lone], v[~lone]
 
 
 def _snap(t_us, what):
@@ -177,6 +204,11 @@ class FenzSource:
         return res
 
 
+def _convert(v, factor, offset):
+    """``value x factor + offset``: served units to the envlib unit (degC to K is factor 1, offset 273.15)."""
+    return v * float(1.0 if factor is None else factor) + float(0.0 if offset is None else offset)
+
+
 def _num(x):
     try:
         return float(x)
@@ -193,8 +225,10 @@ def _name(s):
 class FenzAdapter:
     """The runner's adapter (``runner.Adapter``) for one set of operators.
 
-    ``series``: ``{key: {'type': API type, 'unit': the served unit expected, 'factor': to the envlib unit,
-    'tethys': {'hourly': tethys parameter key or None, 'ten_min': key or None, 'from': ISO date or None}}}``.
+    ``series``: ``{key: {'type': API type, 'unit': the served unit expected, 'factor' and 'offset': to the envlib
+    unit (``value x factor + offset``; defaults 1 and 0), 'tethys': {'hourly': tethys parameter key or None,
+    'ten_min': key or None, 'from': ISO date or None, 'mask_by': key or None}, 'tethys_factor' and
+    'tethys_offset': the same for tethys's values, which tethys already converted in part (wind in m/s)}}``.
     ``suffixes``: the accepted id suffixes (e.g. ``('hv',)``). ``co_located``: ``{alias: kept ref}``.
     ``retired``: ``{ref: {'lon', 'lat', 'name'}}``, history-only stations for backfills. ``extra_ids``:
     ``{ref: [tethys station_id, ...]}``, older tethys records that join a station (coordinate corrections, and
@@ -231,6 +265,7 @@ class FenzAdapter:
         self.earlier_names = {k: list(v) for k, v in (earlier_names or {}).items()}
         self._identity_ok = False
         self._tseries = {}
+        self._ten = {}
         self._stations = None
         self._collisions = {}
         self._checked = False
@@ -272,10 +307,15 @@ class FenzAdapter:
         if unit != cfg['unit']:
             msg = f"{cfg['type']} served in {unit!r}, config expects {cfg['unit']!r}"
             raise SeriesRefused(msg)
-        snapped, ok = _snap(t.astype('int64'), f'fenz {ref} {cfg["type"]}')
+        what = f'fenz {ref} {cfg["type"]}'
+        snapped, ok = _snap(t.astype('int64'), what)
         t = snapped.astype(_US)
-        keep = ok & (t >= np.datetime64(start, 'us')) & (t <= np.datetime64(end, 'us')) & ~np.isnan(v)
-        t, v = _dedupe(t[keep], v[keep] * float(cfg.get('factor', 1.0)))
+        keep = ok & ~np.isnan(v)
+        t, v = _dedupe(t[keep], v[keep])
+        if cfg['type'] in NOON_RULE_TYPES:  # on the whole served 24 h, so a window edge never isolates a reading
+            t, v = _drop_lone_noon(t, v, what)
+        w = (t >= np.datetime64(start, 'us')) & (t <= np.datetime64(end, 'us'))
+        t, v = t[w], _convert(v[w], cfg.get('factor'), cfg.get('offset'))
         return t, v, np.full(t.size, np.nan)
 
     def check(self, key, refs) -> dict:  # noqa: ARG002
@@ -347,15 +387,38 @@ class FenzAdapter:
             raise KeyError(msg)
         return [Tethys.station_id(st['lon'], st['lat']), *self.extra_ids.get(ref, [])]
 
+    def _ten_min(self, key, ref):
+        """The station's tethys 10-min readings for one series: NaNs removed and, for ``NOON_RULE_TYPES``, the lone
+        00:00 UTC readings dropped (``_drop_lone_noon``). ``_seam`` and ``record`` both read this, so the seam and the
+        readings agree."""
+        k = (key, ref)
+        if k not in self._ten:
+            cfg = self.series[key]
+            t, v = self._tethys_series(cfg['tethys']['ten_min'], ref)
+            ok = ~np.isnan(v)
+            t, v = t[ok], v[ok]
+            if cfg['type'] in NOON_RULE_TYPES:
+                t, v = _drop_lone_noon(t, v, f'tethys {ref} {cfg["type"]}')
+            self._ten[k] = (t, v)
+        return self._ten[k]
+
     def _seam(self, ref, key):
         """Where the as-given hourly values stop and the 10-min record starts, for this station and series: its
         first whole hour of tethys 10-min data, or the series' ``from`` cutoff when that is later (so the two
-        backfills meet without a hole). None without any 10-min data."""
+        backfills meet without a hole). None without any 10-min data, and None when an object of the 10-min record
+        does not exist (HTTP 404), so the hourly values run on (napier_hv's 10-min temperature chunk is missing; plan
+        review fenz-step3-plan-1). Only a 404: a transient error, an operator refusal or a length mismatch raises, so
+        the station is skipped by name rather than given as-given values over its 10-min era (code review
+        fenz-step3-code-1). ``record`` still refuses the missing record by name."""
         cfg = self.series[key]['tethys']
-        tk = cfg.get('ten_min')
-        if not tk:
+        if not cfg.get('ten_min'):
             return None
-        t, _v = self._tethys_series(tk, ref)
+        try:
+            t, _v = self._ten_min(key, ref)
+        except TethysMissing as e:  # a 404 only: any other error or refusal skips the station by name
+            logger.warning('fenz %s %s: the tethys 10-min record cannot be read (%s); the hourly values run to the '
+                           'end', ref, key, e)  # fmt: skip
+            return None
         if t.size == 0:
             return None
         seam = _ceil_hour(t[0])
@@ -386,16 +449,17 @@ class FenzAdapter:
         cfg = self.series[key]['tethys']
         if not cfg.get('ten_min'):
             return _empty()
-        t, v = self._tethys_series(cfg['ten_min'], ref)
+        t, v = self._ten_min(key, ref)
         lo = self._seam(ref, key)
-        keep = ~np.isnan(v)
+        keep = np.ones(t.size, bool)
         if lo is not None:
             keep &= t >= lo
         if start is not None:
             keep &= t >= np.datetime64(start, 'us')
         if end is not None:
             keep &= t <= np.datetime64(end, 'us')
-        t, v = t[keep], v[keep] * float(self.series[key].get('tethys_factor', 1.0))
+        s = self.series[key]
+        t, v = t[keep], _convert(v[keep], s.get('tethys_factor'), s.get('tethys_offset'))
         return t, v, np.full(t.size, np.nan)
 
     def record_values(self, name, ref, start=None, end=None) -> tuple:  # noqa: ARG002 - one series per name
@@ -410,7 +474,8 @@ class FenzAdapter:
         seam = self._seam(ref, key)
         if seam is not None:
             keep &= t < seam
-        t, v = t[keep], v[keep] * float(self.series[key].get('tethys_factor', 1.0))
+        s = self.series[key]
+        t, v = t[keep], _convert(v[keep], s.get('tethys_factor'), s.get('tethys_offset'))
         if cfg.get('mask_by'):
             # tethys stored 0.0 mm for hours when the station was down. Its hourly temperature mean drops hours
             # with no reading but bridges a 1-2 h gap, so an hour is kept only when it AND both neighbours hold a
@@ -432,6 +497,15 @@ class FenzAdapter:
         return self.datasets[name]
 
 
+class TethysMissing(FileNotFoundError):  # noqa: N818 - named for what it means, as runner.SeriesRefused
+    """A tethys object that does not exist (HTTP 404)."""
+
+
+class TethysUnavailable(RuntimeError):  # noqa: N818
+    """A tethys object that could not be read: an HTTP status other than 200 or 404, after the retries for a
+    transient one (5xx, 429), or a connection failure."""
+
+
 class Tethys:
     """A plain-HTTP reader of the public tethys bucket (no tethysts, which pins pandas below 2). Objects are
     cached on disk, so a backfill resumes without re-downloading.
@@ -441,10 +515,11 @@ class Tethys:
     chunk's own ``ref`` must pass ``accept`` (the operator check), and each station's decoded length must equal
     the station list's ``dimensions.time`` (manifests omit some stations; their chunks are found by key)."""
 
-    def __init__(self, cache_dir, base_url=TETHYS_URL, http=None):
+    def __init__(self, cache_dir, base_url=TETHYS_URL, http=None, *, retries=4, backoff=2.0):
         self.cache_dir = os.path.expanduser(str(cache_dir))
         self.base = base_url.rstrip('/') + '/'
         self.http = http or urllib3.PoolManager(timeout=urllib3.Timeout(connect=10.0, read=120.0))
+        self.retries, self.backoff = int(retries), float(backoff)
         self.z = zstandard.ZstdDecompressor()
         self._ds = None
         self._stations = {}
@@ -459,16 +534,35 @@ class Tethys:
         if os.path.exists(path):
             with open(path, 'rb') as f:
                 return f.read()
-        r = self.http.request('GET', self.base + key, headers={'User-Agent': 'envlib-ingest'})
-        if r.status != 200:  # noqa: PLR2004
-            msg = f'HTTP {r.status} for {key}'
-            raise FileNotFoundError(msg)
+        r = self._get(key)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         tmp = path + '.part'
         with open(tmp, 'wb') as f:
             f.write(r.data)
         os.replace(tmp, path)
         return r.data
+
+    def _get(self, key):
+        """GET one object: a 404 raises ``TethysMissing``; a 5xx, a 429 or a connection failure is retried with
+        backoff (a backfill session reads thousands of objects); any other status raises ``TethysUnavailable``."""
+        err = None
+        for attempt in range(self.retries):
+            try:
+                r = self.http.request('GET', self.base + key, headers={'User-Agent': 'envlib-ingest'})
+            except urllib3.exceptions.HTTPError as e:
+                err = TethysUnavailable(f'{type(e).__name__} for {key}: {e}')
+            else:
+                if r.status == 200:  # noqa: PLR2004
+                    return r
+                if r.status == 404:  # noqa: PLR2004
+                    msg = f'HTTP 404 for {key}'
+                    raise TethysMissing(msg)
+                err = TethysUnavailable(f'HTTP {r.status} for {key}')
+                if r.status != 429 and r.status < 500:  # noqa: PLR2004 - a permanent refusal (403, say)
+                    raise err
+            if attempt + 1 < self.retries:
+                time.sleep(self.backoff * (attempt + 1))
+        raise err
 
     def _json(self, key):
         return json.loads(self.z.decompress(self._raw(key), max_output_size=1 << 31))

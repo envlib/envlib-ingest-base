@@ -264,7 +264,7 @@ SID = fenz.Tethys.station_id(172.4, -43.3)  # cust_hv's live location
 
 
 def _tethys_reader(http, tmp_path):
-    return fenz.Tethys(tmp_path / 'tcache', http=http)
+    return fenz.Tethys(tmp_path / 'tcache', http=http, backoff=0)
 
 
 def test_tethys_stamps_are_snapped_and_conflicts_dropped(tmp_path):
@@ -457,3 +457,168 @@ def test_decoded_values_are_the_packing_decimals(tmp_path):
     _t, v = _tethys_reader(http, tmp_path).series('precipitation|atmosphere|cumulative|1H', [SID],
                                                   accept=lambda _r: True)  # fmt: skip
     assert v.tolist() == [0.3, 0.7]
+
+
+# --- 0.11.1: the noon rule, the unit offset and the seam fallback (plan review fenz-step3-plan-1) ---------------
+
+
+def _served(readings):
+    """A response serving ``{type: [(iso, value), ...]}`` (other types absent), as the API builds it."""
+    return {'data': [{'type': typ, 'unit': TYPES[typ], 'observations': [{'date': f'{iso}:00Z', 'value': str(v)}
+                                                                        for iso, v in rows]}
+                     for typ, rows in readings.items()]}  # fmt: skip
+
+
+def _fetch_served(readings, key='temp', start='2026-11-30T00:00', end='2026-12-02T00:00'):
+    a = _adapter(_api(**{f'{fenz.API}/cust_hv/observedweather': Resp(200, _served(readings))}))
+    t, v, _q = a.fetch(key, 'cust_hv', np.datetime64(start), np.datetime64(end))
+    return [str(x)[5:16] for x in t], list(v)
+
+
+def test_a_dead_sensors_lone_noon_reading_is_dropped():
+    # glendhu_hv on 2026-12-01: one temperature at 00:00 UTC (13:00 NZDT) and nothing else in the 24 h
+    assert _fetch_served({'air_temperature': [('2026-12-01T00:00', 5.9)]}) == ([], [])
+
+
+def test_the_noon_rule_judges_only_the_00_00_stamp():
+    # a gappy 30-min logger: every reading here is lone, but only the 00:00 one is the dead-sensor signature
+    rows = [('2026-11-30T21:30', 1.0), ('2026-12-01T00:00', 2.0), ('2026-12-01T02:30', 3.0)]
+    t, _v = _fetch_served({'air_temperature': rows})
+    assert t == ['11-30T21:30', '12-01T02:30']
+
+
+def test_a_noon_reading_exactly_60_min_from_a_neighbour_is_kept():
+    rows = [('2026-11-30T23:00', 1.0), ('2026-12-01T00:00', 2.0)]  # an hourly logger
+    assert _fetch_served({'air_temperature': rows})[0] == ['11-30T23:00', '12-01T00:00']
+    rows = [('2026-12-01T00:00', 2.0), ('2026-12-01T01:00', 3.0)]
+    assert _fetch_served({'air_temperature': rows})[0] == ['12-01T00:00', '12-01T01:00']
+
+
+def test_rain_is_exempt_from_the_noon_rule():
+    assert _fetch_served({'precipitation_amount': [('2026-12-01T00:00', 0.2)]}, key='rain')[0] == ['12-01T00:00']
+
+
+def test_the_noon_rule_runs_before_the_window_filter():
+    # the 23:50 reading is outside the window, yet it is the 00:00 reading's neighbour: the 00:00 reading stays
+    rows = [('2026-11-30T23:50', 1.0), ('2026-12-01T00:00', 2.0)]
+    assert _fetch_served({'air_temperature': rows}, start='2026-12-01T00:00')[0] == ['12-01T00:00']
+
+
+FAHRENHEIT = {'type': 'air_temperature', 'unit': '°C', 'factor': 5 / 9, 'offset': 255.37222222222222,
+              'tethys_factor': 5 / 9, 'tethys_offset': 255.37222222222222,
+              'tethys': {'hourly': 'temperature|atmosphere|mean|1H',
+                         'ten_min': 'temperature|atmosphere|instantaneous|10min'}}  # fmt: skip
+
+
+def _k(f):
+    return f * 5 / 9 + 255.37222222222222  # factor first: (f + offset) * factor would differ
+
+
+def test_factor_then_offset_on_every_path(tmp_path):
+    a = _history(tmp_path)
+    a.series = {**a.series, 'temp': FAHRENHEIT}
+    a.source = fenz.FenzSource(http=_api(), pause=0, retries=1)
+    _t, v, _q = a.fetch('temp', 'cust_hv', np.datetime64('2026-11-30'), np.datetime64('2026-12-02'))
+    assert v[-1] == pytest.approx(_k(10 + 143 * 0.1 + 7), abs=1e-9)
+    _t, v, _q = a.record('temp', 'cust_hv')
+    assert v[0] == pytest.approx(_k(8.0), abs=1e-9)
+    _t, v, _f = a.record_values('temp-1h', 'cust_hv')
+    assert v[0] == pytest.approx(_k(10.0 + 0.0), abs=1e-9)  # 2021-01-27T00:00 is hour 0 of the day: 10.0
+
+
+def test_a_stray_noon_reading_at_the_head_of_a_tethys_record_moves_neither_seam_nor_record(tmp_path):
+    h0 = _epoch_s('2021-01-27T00:00')
+    hours = [h0 + 3600 * i for i in range(24 * 30)]
+    stray = _epoch_s('2021-02-15T00:00')  # a dead sensor's lone 00:00 value, 5 days before the 10-min era
+    t10 = [stray] + [_epoch_s('2021-02-20T03:10') + 600 * i for i in range(30)]
+    recs = {('temperature|atmosphere|mean|1H', SID): ('cust_hv', hours, [10.0] * len(hours)),
+            ('temperature|atmosphere|instantaneous|10min', SID): ('cust_hv', t10, [8.0] * len(t10))}  # fmt: skip
+    a = _adapter(tethys=_tethys_reader(_tethys(recs), tmp_path), datasets={'temp-1h': 'temp'})
+    assert a.record('temp', 'cust_hv')[0][0] == np.datetime64('2021-02-20T04:00')
+    assert a.record_values('temp-1h', 'cust_hv')[0][-1] == np.datetime64('2021-02-20T03:00')  # no 5-day hole
+
+
+def test_an_unreadable_ten_min_record_leaves_the_hourly_values_running(tmp_path):
+    h0 = _epoch_s('2021-01-27T00:00')
+    hours = [h0 + 3600 * i for i in range(24 * 30)]
+    t10 = [_epoch_s('2021-02-20T03:10') + 600 * i for i in range(30)]
+    recs = {('temperature|atmosphere|mean|1H', SID): ('cust_hv', hours, [10.0] * len(hours)),
+            ('temperature|atmosphere|instantaneous|10min', SID): ('cust_hv', t10, [8.0] * len(t10))}  # fmt: skip
+    http = _tethys(recs)
+    del http.routes[fenz.TETHYS_URL + f'tethys/v4/dsT10/20220323T000000Z/{SID}/c0.results.nc.zst']  # napier_hv's 404
+    a = _adapter(tethys=_tethys_reader(http, tmp_path), datasets={'temp-1h': 'temp'})
+    t, _v, _f = a.record_values('temp-1h', 'cust_hv')
+    assert t[-1] == np.datetime64('2021-02-25T23:00')  # the whole hourly record, not cut at a seam
+    with pytest.raises(FileNotFoundError, match='404'):  # the 10-min record itself is still refused
+        a.record('temp', 'cust_hv')
+
+
+# --- code review fenz-step3-code-1: a 404 only for the seam, retries, the noon rule's types, the 10-min cache --------
+
+
+def _ten_min_history(*, temp10=None, rain10=None):
+    h0 = _epoch_s('2021-01-27T00:00')
+    hours = [h0 + 3600 * i for i in range(24 * 30)]
+    t10 = [_epoch_s('2021-02-20T03:10') + 600 * i for i in range(30)]
+    recs = {('temperature|atmosphere|mean|1H', SID): ('cust_hv', hours, [10.0] * len(hours)),
+            ('temperature|atmosphere|instantaneous|10min', SID): temp10 or ('cust_hv', t10, [8.0] * len(t10)),
+            ('precipitation|atmosphere|cumulative|10min', SID): rain10 or ('cust_hv', t10,
+                                                                             [0.2] * len(t10))}  # fmt: skip
+    return _tethys(recs)
+
+
+def _chunk_url(ds):
+    return fenz.TETHYS_URL + f'tethys/v4/{ds}/20220323T000000Z/{SID}/c0.results.nc.zst'
+
+
+def test_a_transient_error_is_retried(tmp_path):
+    http = _ten_min_history()
+    good, calls = http.routes[_chunk_url('dsT10')], []
+    http.routes[_chunk_url('dsT10')] = lambda: (calls.append(1), Resp(503, b'busy') if len(calls) == 1 else good)[1]
+    a = _adapter(tethys=_tethys_reader(http, tmp_path), datasets={'temp-1h': 'temp'})
+    assert a.record('temp', 'cust_hv')[0].size == 30 - 5  # the first 5 readings precede the seam (04:00)
+    assert len(calls) == 2
+
+
+def test_a_lasting_or_permanent_error_is_not_a_missing_record(tmp_path):
+    for status, tries in ((503, 4), (403, 1)):
+        http = _ten_min_history()
+        calls = []
+        http.routes[_chunk_url('dsT10')] = lambda s=status, c=calls: (c.append(1), Resp(s, b'no'))[1]
+        a = _adapter(tethys=_tethys_reader(http, tmp_path / str(status)), datasets={'temp-1h': 'temp'})
+        with pytest.raises(fenz.TethysUnavailable, match=f'HTTP {status}'):
+            a.record_values('temp-1h', 'cust_hv')  # not "no 10-min data": the station is skipped by name
+        assert len(calls) == tries
+
+
+def test_a_refused_ten_min_record_refuses_the_hourly_values_too(tmp_path):
+    t10 = [_epoch_s('2021-02-20T03:10') + 600 * i for i in range(30)]
+    http = _ten_min_history(temp10=('lincoln_nw', t10, [8.0] * len(t10)))  # another operator's chunk
+    a = _adapter(tethys=_tethys_reader(http, tmp_path), datasets={'temp-1h': 'temp'})
+    with pytest.raises(RuntimeError, match='not an accepted operator'):
+        a.record_values('temp-1h', 'cust_hv')
+
+
+def test_the_noon_rule_leaves_wind_direction_alone():
+    # a dead vane serves no 00:00 value: a lone 00:00 direction is a real reading from a gappy logger
+    rows = [('2026-11-30T22:00', 300), ('2026-12-01T00:00', 310), ('2026-12-01T02:00', 320)]
+    a = _adapter(_api(**{f'{fenz.API}/cust_hv/observedweather': Resp(200, _served({'wind_from_direction': rows}))}))
+    a.series = {**a.series, 'dir': {'type': 'wind_from_direction', 'unit': '°', 'tethys': {}}}
+    t, _v, _q = a.fetch('dir', 'cust_hv', np.datetime64('2026-11-30'), np.datetime64('2026-12-02'))
+    assert t.size == 3
+
+
+def test_the_tethys_path_drops_a_lone_noon_temperature_mid_record_but_keeps_rain(tmp_path):
+    base = _epoch_s('2021-02-20T03:10')
+    t10 = [base + 600 * i for i in range(30)] + [_epoch_s('2021-02-22T00:00')] + [_epoch_s('2021-02-23T03:00')]
+    http = _ten_min_history(temp10=('cust_hv', t10, [8.0] * len(t10)), rain10=('cust_hv', t10, [0.2] * len(t10)))
+    a = _adapter(tethys=_tethys_reader(http, tmp_path), datasets={'temp-1h': 'temp'})
+    lone = np.datetime64('2021-02-22T00:00')
+    assert lone not in a.record('temp', 'cust_hv')[0]
+    assert lone in a.record('rain', 'cust_hv')[0]
+
+
+def test_two_ten_min_series_of_one_station_through_one_adapter(tmp_path):
+    a = _adapter(tethys=_tethys_reader(_ten_min_history(), tmp_path), datasets={'temp-1h': 'temp'})
+    assert a.record('temp', 'cust_hv')[1][0] == 8.0
+    assert a.record('rain', 'cust_hv')[1][0] == 0.2  # not the temperature record, cached under the same station

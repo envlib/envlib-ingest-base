@@ -23,7 +23,7 @@ the station's alarm flags it).
   creates or backfills.
 - ``create [--dataset NAME]``: the first publish, from the last ``DEEP_DAYS``; without ``--dataset``, every
   dataset whose remote is missing, fetching each series once.
-- ``backfill --dataset NAME --stations A,B [--start --end --lease]``: supervised. Merges history from the
+- ``backfill --dataset NAME --stations A,B --end END [--start --lease]``: supervised. Merges history from the
   adapter's record store (a council's raw cache) into the live dataset, extending its axis backwards and
   filling only what is missing (``merge_dataset(allow_prepend=True, fill_only=True)``). It also repairs a
   hole older than the deep window, and gives a late-joining station its history.
@@ -517,7 +517,11 @@ def create(config, adapter, publisher, name, *, now=None, fetcher=None, stations
         msg = f'{name}: every station with data was refused by the operator guard; nothing to create'
         raise RuntimeError(msg)
     logger.info('%s: creating with %d stations from %s', name, len(series), pub_start)
-    return publisher.create(cfg, {r: st[r] for r in series}, series)
+    out = publisher.create(cfg, {r: st[r] for r in series}, series)
+    first = publisher.first_stamp(cfg)
+    logger.info('%s: first stamp %s: pass it as --end to every history backfill of this dataset', name,
+                str(first)[:19])  # fmt: skip
+    return out
 
 
 def create_all(config, adapter, publisher, *, now=None) -> list:
@@ -532,11 +536,26 @@ def create_all(config, adapter, publisher, *, now=None) -> list:
     return todo
 
 
-def _history_end(publisher, cfg, end):
-    """A backfill is history only by default: without an explicit ``end`` it stops at the dataset's first stored
-    stamp, so it never writes into the live period (code review fenz-code-1). An explicit ``end`` repairs a later
-    hole on purpose."""
-    return publisher.first_stamp(cfg) if end is None else np.datetime64(end, 'us')
+_ISO_UTC = re.compile(r'\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?)?Z?')
+
+
+def _history_end(name, end):
+    """Every backfill names its ``end`` (0.11.1). The old default, the dataset's first stored stamp, moved back with
+    the first backfill, so every later batch and the recomputed step after an as-given one stored nothing and
+    reported success (plan review fenz-step3-plan-1). Pass the dataset's first stamp at create to backfill history
+    only, or a later instant to repair a hole on purpose."""
+    if end is None:
+        msg = (f'{name}: a backfill needs an explicit end (--end); for history only, pass the first stamp the dataset '
+               'held at create (logged by `create`)')  # fmt: skip
+        raise ValueError(msg)
+    if isinstance(end, str):
+        # an ISO date-time in UTC only: numpy reads '20261130' as the year 20261130 and '2025-01' as a month, and a
+        # backfill to the wrong end stores partial history without a word (code review fenz-step3-code-1)
+        if not _ISO_UTC.fullmatch(end):
+            msg = f'{name}: --end {end!r} is not an ISO date or date-time in UTC (YYYY-MM-DD[THH:MM[:SS]][Z])'
+            raise ValueError(msg)
+        end = end.removesuffix('Z')
+    return np.datetime64(end, 'us')
 
 
 def _merge_history(config, publisher, name, cfg, stations, series, skipped, lease, how):
@@ -560,14 +579,14 @@ def backfill(config, adapter, publisher, name, refs, *, start=None, end=None, le
     and named; the others merge. ``start``/``end`` bound a batch: only whole intervals inside ``[start, end)``
     are stored, computed from readings with a head start and a lag, so batches meet without a seam (except
     where an outage longer than the lead begins just before ``end``: the last-reading rule then trims one
-    interval from the earlier batch). Without ``end`` the batch stops at the dataset's first stored stamp
-    (history only). Quality codes are strict: an unranked code raises.
+    interval from the earlier batch). ``end`` is required (0.11.1): the dataset's first stamp at create for history
+    only. Quality codes are strict: an unranked code raises.
     """
     cfg = config.DATASETS[name]
     if not publisher.exists(cfg):
         msg = f'{name}: the remote does not exist; `create` it first'
         raise RuntimeError(msg)
-    end = _history_end(publisher, cfg, end)
+    end = _history_end(name, end)
     stations = _backfill_stations(adapter, cfg['series'])
     table = cfg.get('stations')
     f_us = _freq_us_of(cfg)
@@ -626,8 +645,8 @@ def backfill_values(config, adapter, publisher, name, refs, *, start=None, end=N
     removed, ending at the station's 10-min seam). The batch is refused when the adapter's ``frequency`` is not
     the dataset's interval. A station is skipped and named when its record cannot be read, holds a stamp off the
     grid or a duplicate stamp, or is outside the dataset's station table (whose confirmed ``start`` applies).
-    Only labels in ``[floor(start), floor(end))`` are kept; without ``end`` the batch stops at the dataset's
-    first stored stamp (history only). The merge fills only what is missing. A dataset with quality codes is
+    Only labels in ``[floor(start), floor(end))`` are kept; ``end`` is required (0.11.1). The merge fills only
+    what is missing. A dataset with quality codes is
     refused: as-given values carry none."""
     cfg = config.DATASETS[name]
     if cfg.get('quality_code'):
@@ -636,7 +655,7 @@ def backfill_values(config, adapter, publisher, name, refs, *, start=None, end=N
     if not publisher.exists(cfg):
         msg = f'{name}: the remote does not exist; `create` it first'
         raise RuntimeError(msg)
-    end = _history_end(publisher, cfg, end)
+    end = _history_end(name, end)
     stations = _backfill_stations(adapter, cfg['series'])
     table = cfg.get('stations')
     f_us = _freq_us_of(cfg)
@@ -898,6 +917,8 @@ def main(config, make_adapter, argv=None) -> int:
         refs = [r.strip() for r in (args.stations or '').split(',') if r.strip()]
         if not refs:
             p.error('backfill needs --stations')
+        if not args.end:
+            p.error('backfill needs --end (the first stamp the dataset held at create, for history only)')
         fn = backfill_values if args.as_given else backfill
         res = fn(config, adapter, publisher, args.dataset, refs, start=args.start, end=args.end, lease=args.lease)
         print(res)  # noqa: T201 - the command's output

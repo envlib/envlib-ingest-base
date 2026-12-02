@@ -786,9 +786,10 @@ sys.exit(runner.main(config, make_adapter))   # python ingest.py [update|create|
   refuses the batch; a station with stamps off the grid, duplicate stamps, a failed read, or no place in the
   dataset's station table is skipped and named. The merge fills only what is missing. An adapter's optional
   `retired_stations(key)` adds history-only stations to both backfills (a ref both retired and live is refused).
-- **Backfills are history only by default** (0.11.0): without `--end`, a raw or as-given backfill stops at the
-  dataset's first stored stamp, so it never writes into the live period. An explicit `--end` repairs a later
-  hole on purpose. A station whose record cannot be read is skipped and named; the others merge.
+- **Every backfill names its `--end`** (0.11.1). Pass the first stamp the dataset held at create to backfill
+  history only, or a later instant to repair a hole on purpose. 0.11.0 defaulted to the dataset's first stored
+  stamp, which moved back with the first backfill, so later batches stored nothing and reported success. A station
+  whose record cannot be read is skipped and named; the others merge.
 - **envlib >= 0.2.0** is required (0.11.0) and asserted at start-up: older envlib never checks a catalogue's
   licence policy. `CommonsPublisher` works with a private member bucket: its member toml has no `db_url` and
   says `private = true` (a missing `db_url` without it is refused, so a public member cannot register entries no
@@ -820,6 +821,17 @@ predecessor system's (tethys's) FENZ history. The module docstring has the detai
   hourly values from 2021-01-27 to the seam, with rain kept only for hours where tethys holds an hourly
   temperature for the hour and both its neighbours (tethys stored 0.0 mm for outage hours, and its means bridge a
   1-2 h gap).
+  - **A missing 10-min record** (0.11.1): when an object of a station's 10-min record does not exist (HTTP 404),
+    its hourly as-given values run to the end, and its 10-min backfill is refused by name. Any other error or
+    refusal skips the station by name.
+  - **Retries** (0.11.1): a 5xx, a 429 or a connection failure is retried with backoff (`retries`, `backoff`).
+- **Units** (0.11.1): each series converts served values as `value x factor + offset`, and tethys's values with
+  `tethys_factor` and `tethys_offset` (°C to K is factor 1, offset 273.15).
+- **Dead sensors** (0.11.1): a dead sensor serves one value at exactly 00:00 UTC (13:00 NZDT, the fire-weather
+  noon) and nothing else. For air temperature, RH and wind speed (`NOON_RULE_TYPES`), a reading at 00:00 UTC with
+  no other reading within 60 min is dropped, live and from tethys's 10-min readings. Dead rain gauges, wind vanes
+  and soil probes serve no such value, so those series are not judged. Other lone readings are kept: a general
+  rule removed real readings at gappy loggers.
 
 ---
 
