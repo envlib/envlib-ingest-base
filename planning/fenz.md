@@ -731,7 +731,7 @@ of the public tethys bucket.
   pushes config's description and attribution to the live datasets; neither is an identity field.
 - **Soil moisture's unit:** FENZ confirmed it is percent (Mike); it is stored as a fraction.
 
-**Step 4, `envlib-ingest-fenz-restricted` (Mike's intent, 2026-12-02; its plan is still to write):**
+**Step 4, `envlib-ingest-fenz-restricted` (Mike's intent, 2026-12-02; the plan built on it is "Step 4" below, and it went live on 2026-12-02):**
 - **The stations:** NIWA's (`_nw`, owner `esnz`, Earth Sciences New Zealand) and MetService's (`_ms`), with non-open
   licences.
 - **Their own envlib catalogue,** reached by an explicit URL, for Mike and his colleagues. It is separate from the
@@ -1078,8 +1078,9 @@ the `Dockerfile`; image tag `0.2`; PROVENANCE (the rule, the 0.56 % and its reru
 - FENZ: `ngaumu_forest_2_hv` created locally (one API request), rain backfilled under the old rule, then rerun under
   R12: 9,768 hours (1,072.8 mm) added, 0 of 24,862 stored hours changed, `kept_existing_differs` 0.
 
-**Not verified:** the images (they need base image 0.11.2), the locks, the first live publish creating the
-restricted catalogue, the transfer, and the owners' terms.
+**Not verified then:** the images (they need base image 0.11.2), the locks, the first live publish creating the
+restricted catalogue, the transfer, and the owners' terms. The first three were verified on 2026-12-03 ("Step 4
+production" below); the transfer and the owners' terms remain.
 
 
 ### Code review `fenz-step4-code-1` (2026-12-02; Fable + Sonnet; results in `~/git/ai-review-harness/results/fenz-step4-code-1/`)
@@ -1125,3 +1126,49 @@ for download to third parties without written consent. Mike will ask ESNZ about 
 the ESNZ datasets meanwhile: the API serves only 24 hours, so waiting would leave a permanent gap, and a reply may
 take a long time. MetService also stays in the restricted catalogue (its Open Access tier may not cover these
 stations).
+
+### Step 4 production (2026-12-02/03; Mike ran every write)
+
+- **Released:** toolkit 0.11.2 on PyPI (its wheel's 12 modules equal the reviewed working tree, built before commit)
+  and base image `0.11.2` (Python 3.12.13, envlib 0.2.0, cfdb 0.12.1, ebooklet 0.13.2, numpy 2.5.5). Both FENZ repos
+  locked on 0.11.2; the restricted repo's 19 tests pass in its own environment. Images `envlib-ingest-fenz:0.2` and
+  `envlib-ingest-fenz-restricted:0.1` built; `check` inside them: 201, 58 and 57 stations.
+- **The licences** (Mike, 2026-12-03): ESNZ's DataHub Non-Commercial Use Licence (v1.5, November 2025) and
+  MetService's data access policy, in `config.OWNERS`. ESNZ runs while Mike asks ESNZ about distribution
+  ("ESNZ goes ahead while consent is sought").
+- **Mike ran:** the image pushes; ESNZ's and MetService's `create` (19:30–19:38 UTC) and `backfill.py ends` and `run`
+  (19:47–19:58 UTC); the swarm deploy of both crons; FENZ's rain repair and its redeploy on image `0.2`.
+- **Checked read-only (2026-12-02 20:36 UTC):**
+  - the restricted catalogue: 18 entries (ESNZ 9 in `niwa-env`, MetService 9 in `metservice`), no recorded policy
+    (any licence); the commons: none of theirs, policy `open`, FENZ's 11 entries;
+  - spans: hourly 2021-01-27 to now (ESNZ 59 stations, MetService 57); 10-min from 2026-12-01T22:00 (ESNZ 57–58,
+    MetService 55–56); both `ends.json` at 2026-12-01T22:00;
+  - values equal the local checks: `hanmer_forest_nw` history rain 3,982.8 mm; Christchurch and Chatham Island
+    temperature from 2021-01-27T08; Wellington rain from 2023-01-11T05; `lincoln_nw` 25,091 hours; `lincoln_2_nw` 21
+    live hours; `white_island_aws_ms` 6,045 hours to 2024-09-09;
+  - FENZ's rain repair: `ngaumu_forest_2_hv`'s 34,609 history hours equal the local before/after file (0 missing, 0
+    differing, 3,890.0 mm). The catalogue entry's `modified_at` did not move (fill-only, inside the axis);
+  - FENZ's datasets advanced at the 18:25 UTC run.
+- **Still to confirm:** the first scheduled runs after the deploy (FENZ 00:25, ESNZ 00:35, MetService 00:45 UTC).
+
+## Tracker history (the OPEN_WORK item's status text up to 2026-12-03, verbatim)
+
+- [ ] **[ingest/fenz] FENZ's stations into envlib** (added 2026-12-01, Mike: next after GDC). **Status 2026-12-02:** the plan is approved (draft 4, after plan review `fenz-plan-1`), and its record, with the code review and the open step-3 decision, is `planning/fenz.md`. Step 2 is done: toolkit 0.11.0 (the FENZ adapter and tethys reader, the reach clamp, the last-reading rule, the as-given backfill, and the operator and station-ref guards) passed code review `fenz-code-1` (Fable + Sonnet; 491 tests, 33 of 33 mutants killed). It is released (PyPI; the wheel equals git `979b028`; the Python 3.10 CI fix is `5eb798c`, test-only), and its base image `envlib-ingest-base:0.11.0` is published (Python 3.12, envlib 0.2.0, cfdb 0.12.1, ebooklet 0.13.2; the fenz, hilltop and runner modules import). Both repos exist (Mike, 2026-12-02: `envlib/envlib-ingest-fenz` and `envlib/envlib-ingest-fenz-restricted` on GitHub, `main`, initial commit only). **Step 1, the assessment, ran 2026-12-02** (uncommitted in `envlib-ingest-fenz`: `pull.py`, `assess.py`, `assessment/`). One pull of 332 sites (`hv`, `nw` and `ms`, councils skipped) found no failures and every unit as expected. Every tethys chunk was scanned for its ref and length. The drafts of `CO_LOCATED`, `RETIRED`, `EXTRA_IDS`, `EARLIER_NAMES` and the 10-min station tables pass the adapter's identity check; Mike ruled on the drafts' questions (`planning/fenz.md`, "Assessment"). **Step 3 is built, 2026-12-02, uncommitted** (plan approved after plan review `fenz-step3-plan-1`, Fable + Sonnet; record in `planning/fenz.md`, "Step 3"). It has two parts:
+  - **Toolkit 0.11.1** on `dev`, not released: the unit `offset`, the 00:00 UTC lone-reading rule, the seam fallback and a required backfill `--end`. Code review `fenz-step3-code-1` (Fable + Sonnet) is done and its fixes applied: 510 tests pass on Python 3.10–3.12, and 25 of 25 mutants are killed.
+  - **`envlib-ingest-fenz`:** `config.py`, `stations.py`, `ingest.py` (which refuses toolkit < 0.11.1), `PROVENANCE.md`, the Docker and swarm files, and the README runbook. Local verification passed (`--local` create and backfills; values against the raw sources).
+
+  **Released 2026-12-02:** toolkit 0.11.1 is on PyPI (the wheel equals git `be138ec`), and base image `0.11.1` was checked (envlib 0.2.0, cfdb 0.12.1, ebooklet 0.13.2, numpy 2.5.5; the suite passes under numpy 2.5.5). The FENZ repo now floors `>=0.11.1`, re-locked. Its image `mullenkamp/envlib-ingest-fenz:0.1` builds and was checked locally (not pushed): `ingest.py check` from inside it shows 201 stations and no alarms. **FENZ IS LIVE (2026-12-02).** Mike pushed the image, skipped the scratch week (envlib has almost no users yet; issues are fixed in place), and ran the production steps:
+  - `create` (01:08–01:13 UTC);
+  - the tethys backfill with `backfill.py`, about 1 h, with nothing unexpected;
+  - `redescribe.py` (short descriptions, Mike);
+  - the deploy of `docker-swarm.yml`.
+  In the commons: 11 entries, owner `fenz`. Hourly from 2021-01-27; 10-min from 2025-03-01 (temperature from 2025-06-30, direction from 2025-03-12). **Step 4 is built, 2026-12-02, uncommitted** (plan approved after plan review `fenz-step4-plan-1`, Fable + Sonnet; record in `planning/fenz.md`, "Step 4"):
+  - **Toolkit 0.11.2** on `dev`, not released: `config.CATALOGUE` (a catalogue other than the commons, pinned to its key inside `CommonsPublisher`), `runner.publisher`, the rain mask over several series (temperature, RH or wind), the stored-id and re-point refusals, the `db_url` trailing-slash fix, and `LocalPublisher` creating its directory. 547 tests pass on Python 3.10–3.12 after code review `fenz-step4-code-1`; a `preflight` hook in `runner.main` reports a repo's start-up refusals to Sentry.
+  - **`envlib-ingest-fenz-restricted`:** ESNZ's (`_nw`, owner `esnz`) and MetService's (`_ms`) stations, 9 datasets each, for the restricted catalogue. Local verification passed (live `check` and `--local` creates against the raw responses; offline backfills against tethys; the guards with real refusing inputs).
+  - **`envlib-ingest-fenz`:** the wider rain mask and the 0.11.2 floor (image tag `0.2`). The live history lost 0.56 % of its rain to the temperature-only mask; a one-station local rerun restored exactly the missing hours and changed none.
+  **Next:**
+  - **Released 2026-12-03:** 0.11.2 on PyPI (the wheel equals the reviewed working tree, built before commit) and base image `0.11.2` (envlib 0.2.0, cfdb 0.12.1, ebooklet 0.13.2). Both FENZ repos locked on 0.11.2; images `envlib-ingest-fenz:0.2` and `envlib-ingest-fenz-restricted:0.1` build, and `check` inside them shows 201, 58 and 57 stations. The licence URLs are set (Mike, 2026-12-03; ESNZ's DataHub Non-Commercial licence, MetService's data access policy). ESNZ runs while Mike asks ESNZ about distribution (`planning/fenz.md`);
+  - **RESTRICTED IS LIVE (2026-12-02/03; Mike ran every write).** Checked read-only: the restricted catalogue holds 18 entries (ESNZ 9 in `niwa-env`, MetService 9 in `metservice`), the commons none of theirs; hourly from 2021-01-27 (ESNZ 59 stations with `lincoln_nw`, MetService 57), 10-min from the create (2026-12-01T22:00); history values equal the local checks (e.g. `hanmer_forest_nw` 3,982.8 mm, the airport joins from 2021-01-27). FENZ's rain repair ran: `ngaumu_forest_2_hv` equals the local before/after file over 34,609 hours (0 missing, 0 differing). **Still to confirm:** the first scheduled runs of the restricted crons (00:35 and 00:45 UTC) and FENZ's on image 0.2 (00:25 UTC) extend the entries;
+  - code review `fenz-step4-code-1` (Fable + Sonnet) is done and its fixes applied (Mike chose the remedies; the vocabulary-drift refusal is a documented limit): 547 toolkit tests, 40 of 40 and 17 of 17 mutants killed;
+  - confirm the first cron runs extend the FENZ entries;
+  - FENZ's CC BY statement (`config.ATTRIBUTION` is provisional; `redescribe.py` updates it).

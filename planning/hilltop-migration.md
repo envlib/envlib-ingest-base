@@ -167,15 +167,34 @@ The record of the OPEN_WORK item "Move the Hilltop councils from tethys to envli
 ## Toolkit 0.11.0 and GDC (2026-12-02)
 
 Toolkit 0.11.0 was released for FENZ (record: `planning/fenz.md`). It changes the runner for every source. GDC
-stays on 0.10.0 for its scratch week and moves to 0.11.x (now 0.11.1) after the A5 checks, which brings two changes:
+stays on 0.10.0 for its scratch week and moves to 0.11.x (now 0.11.2) after the A5 checks, which brings two changes:
 - **The last-reading rule:** no stored interval ends after a station's last reading, so GDC's newest complete hour
   appears one hourly run later. GDC's replay tests still pass under it (code review `fenz-code-1`).
 - **History-only backfills by default:** without `--end`, a backfill stops at the dataset's first stored stamp.
   Phase B batches are unaffected; a repair inside the live period needs an explicit `--end`.
   - **Superseded by 0.11.1 (2026-12-02):** the default moved back with the first backfill, so later batches stored
     nothing (plan review `fenz-step3-plan-1`). From 0.11.1 every backfill needs an explicit `--end`, as an ISO date
-    or date-time in UTC, and `create` logs each dataset's first stamp to pass. GDC moves straight to 0.11.1, and
-    Phase B's runbook passes `--end` on every batch.
+    or date-time in UTC, and `create` logs each dataset's first stamp to pass. GDC moves straight to 0.11.2 (the
+    latest), and Phase B's runbook passes `--end` on every batch.
+  - **0.11.2 (2026-12-03) adds two refusals to every update** (FENZ plan step 4): an update or backfill refuses a
+    dataset whose stored `dataset_version_id` is not config's, and a publish refuses when the catalogue lists the id
+    at another bucket or `db_key`. FENZ's live datasets passed both under 0.11.2; at GDC's move, `check` and the
+    first update show whether GDC's do (a scratch dataset created from an older config would refuse loudly).
 
 The guards are opt-in or inert for GDC. The operator guard is off without `ACCEPTED_SUFFIXES`, and the station_ref
 guard cannot trip, because no two of GDC's assessed sites share a location.
+
+## The tracker item's detail (moved from OPEN_WORK 2026-12-03, verbatim)
+
+These sub-bullets of the OPEN_WORK item "Move the Hilltop councils from tethys to envlib, and keep tethys fed until its last consumer moves" were moved here unchanged when the item passed the tracker's size limit. The item keeps a short version, its statuses and its close-check.
+
+  - **Decisions so far (Mike, 2026-11-28):**
+    - **Two products per council and variable.** An **hourly** dataset (mean for flow and stage, sum for rain) carries the whole record. A **subhourly** dataset at the council's current logging interval for that variable holds each station only from the start of its current interval. The interval is chosen per council and per variable, except that **flow and stage share one interval**, because flow is rated from stage. Sites log at different intervals even within one council and variable, so the dataset takes **the coarsest interval among its sites, leaving out the few very coarse sites** that would lower the resolution of nearly all the others (Mike, 2026-11-28). Every included site's interval must divide the dataset's interval. A left-out site is in the hourly dataset only.
+    - **Each council's intervals are decided from an explicit site assessment, never computed at run time** (`frequency_interval` is hashed into `dataset_id`). The assessment shows, for each site and variable, the current interval, where that interval starts, the record length, whether the site is active, its owner and its importance, and a map of the sites. Its question is which sites each candidate interval would leave out. If an important site would be left out, the coarser interval is accepted instead (Mike, 2026-11-28). The chosen interval and the assessment are recorded in the council's config. The downstream service needs about one week of history. There are no daily datasets and no irregular-cadence datasets.
+    - **Subhourly flow and stage use `statistic='mean'`** (Mike, 2026-12-01; this replaces `'point'` of 2026-11-28): an integrated value over the logged readings, like the rain sum. Tethys `last_value` becomes the 10-min mean from HH:00. Every value, hourly and subhourly, is computed by the toolkit from raw readings; Hilltop's server-side aggregation is never used, because it fills unmarked gaps (plan 2 review).
+    - **Where the code lives.** The Hilltop adapter is a toolkit module (`envlib_ingest_base.hilltop`, an optional extra) over `hilltop-py`. Each council gets its **own private repo** (`envlib-ingest-<council>`, GDC first as `envlib-ingest-gdc`), holding its config, deployment and PROVENANCE (Mike, 2026-12-01; this replaces the one shared `envlib-ingest-hilltop` repo of 2026-11-28). The reasons are in `planning/hilltop-migration.md`, "Repo per council". **The repo is the council, not the data system:** councils change systems (Hilltop to KiWIS or Aquarius, say), and then only the adapter its config names changes. So the toolkit holds one adapter per system (`HilltopSource` first) and a system-agnostic runner over a small adapter interface, which keeps each council repo to config. If a new system's site ids differ from the old refs, the council's config maps them, so `station_ref` and each station's history continue. The envlib→tethys job lives in tethys-repos because it needs the legacy stack.
+    - **The envlib→tethys job rewrites each tethys chunk from envlib on every run and never merges.** Then the item "tethys-utils overwrites a station's history when a catalogue fetch fails" cannot remove history.
+    - **GDC goes first.** Councils move one at a time. GDC runs a week side by side in scratch first; if that week is clean, later councils may go straight to production (Mike, 2026-12-01). The old extraction is scaled to zero, not deleted.
+  - **Prerequisite:** a missed-update alarm (the item "Nothing on the estate detects a pipeline that simply STOPPED"), because tethys's freshness will depend on two jobs in series. **Deferred (Mike, 2026-12-01):** plan 3 waits until every real-time source ingests into envlib. Runs fail far more often than they stop, and the failures are mostly B2/Cloudflare timeouts (the item "B2/Cloudflare timeouts are the main cause of ingest failures"). The design to use when it comes: Sentry Crons check-ins from the runner and ECan's engine, one monitor per cron job, so a failed run and a missing run each raise one incident, with per-dataset failures as detail rather than separate emails.
+  - **Evidence:** the GDC measurements (2026-11-27 and 2026-11-28), the rain-resampling test, the checks before plan 1 and plan 1's own measurements are in `planning/hilltop-migration.md`. In short: the logging intervals vary by site, outages come back as gaps rather than zeros, the `HBRC …` sites on GDC's server are left out on licence, SiteID is a complete and unique `station_ref`, and GDC serves only the last 100 years. hilltop-py needed a release after all (2.4.1): 2.4.0 deletes non-ASCII text from every value and hides server errors.
+  - **Plan 2 inherits three requirements from plan 1's review** (Mike, 2026-11-29): a per-station `slot` in config, a `fit_report` alarm on every subhourly update, and a cache refresh policy. They are listed in `planning/hilltop-migration.md`, "Requirements plan 2 inherits from plan 1's review".

@@ -879,3 +879,25 @@ separately-maintained requirements files to drift out of sync (the cfdb floor in
 rides in via `requires_dist`). From 0.10.0 the image installs the `[hilltop]` extra, so it carries
 hilltop-py and pandas for the Hilltop councils, although the toolkit's core stays pandas-free. Downstream
 repos build `FROM` this image and install any other runtime deps they need.
+
+## Scheduling on the swarm (swarm-cronjob)
+
+The ingest repos run as Docker Swarm services with `replicas: 0`, started by the
+[swarm-cronjob](https://github.com/crazy-max/swarm-cronjob) controller from each service's
+`swarm.cronjob.schedule` label. Two facts about the production swarm (checked 2026-12-03):
+
+- **Schedules are read in the controller's timezone, not UTC.** The controller runs with
+  `TZ=Etc/GMT-12`, a fixed UTC+12 with no daylight saving, and its log is stamped `+12`. An hourly
+  schedule is unaffected. So is one whose hours repeat every 12 h or less (`0,6,12,18`, `*/3`), because
+  a 12 h shift maps the set onto itself: FENZ's `25 0,6,12,18` runs at 00:25, 06:25, 12:25 and 18:25 UTC.
+  A daily schedule, or any hour set that a 12 h shift changes, fires 12 h away from the UTC hour written
+  in it. The runner picks its daily deep run from its own UTC clock (`DEEP_UTC_HOUR`), so a run that
+  never lands on that hour never runs the deep window. Moving the controller to a daylight-saving zone
+  (`Pacific/Auckland`) would shift every run by an hour for half the year.
+- **"Last run" in Swarmpit or `docker service ps` can be wrong after a redeploy.** Updating a service
+  (`docker stack deploy` with a new image) drops the newest finished task from its task list, so the
+  service looks hours staler than it is. Check instead:
+  - the controller's log: `docker service logs --since 12h swarm-cronjob_swarm-cronjob | grep <service>`
+    (one "Start job" line per run, stamped `+12`);
+  - the catalogue entries' `modified_at`, which every successful publish advances.
+
