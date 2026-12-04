@@ -5,7 +5,8 @@ record. Implementation notes and results are added below it as the work proceeds
 
 *Draft 4 (2026-12-01), for the OPEN_WORK item "FENZ's stations into envlib" (`envlib-ingest-base`). It follows
 plan-review round `fenz-plan-1` (Fable + Sonnet) and your decisions in the synthesis. The reviewed draft 3 is frozen
-at `the session scratchpad (`plan-frozen-fenz-plan-1.md`)`, and the review record is at the end.*
+verbatim in the round's brief (`~/git/ai-review-harness/results/fenz-plan-1/<arm>.brief.md`), and the review record
+is at the end.*
 
 ## Core
 
@@ -306,7 +307,7 @@ caches a failure, so a dead site costs one set of retries, not six.
 
 ## Review
 
-**Round `fenz-plan-1`** (2026-12-01; the brief and the frozen draft 3 are in the scratchpad, and the results are
+**Round `fenz-plan-1`** (2026-12-01; the brief, with the frozen draft 3, and the results are
 in `~/git/ai-review-harness/results/fenz-plan-1/`):
 
 | Arm | Model | Executed | Live requests | Subagents | Wall time | Exit |
@@ -630,7 +631,7 @@ without it. The runbook gives the dataset's first stamp at create, records it in
 0` as a failure. GDC gets the same rule when it moves to 0.11.x.
 
 ### Review
-**Round `fenz-step3-plan-1`** (2026-12-02; the brief and the frozen draft 1 are in the scratchpad, and the results
+**Round `fenz-step3-plan-1`** (2026-12-02; the brief, with the frozen draft 1, and the results
 are in `~/git/ai-review-harness/results/fenz-step3-plan-1/`). Neither arm made an API request: both worked from
 the saved pull and a slice of the tethys cache.
 
@@ -978,7 +979,7 @@ and base image.
 
 ### Review
 
-**Round `fenz-step4-plan-1`** (2026-12-02; brief and frozen draft 2 in the scratchpad; results in
+**Round `fenz-step4-plan-1`** (2026-12-02; the brief, with the frozen draft 2, and the results in
 `~/git/ai-review-harness/results/fenz-step4-plan-1/`). Neither arm made an API request: both used the saved
 snapshot and a tethys cache slice of every `nw`/`ms` station, and a local moto S3 for the catalogue experiments.
 
@@ -1155,8 +1156,8 @@ stations).
 
 For the OPEN_WORK item "FENZ: history before 2021 from FENZ's own 2021 archive". FENZ's dump of 2021-05-10
 (`~/data/fenz-data/2021-05-10`) was read file by file. No FENZ API request and no catalogue write was made. The
-commons datasets and tethys's public bucket were read. The scripts and their outputs are in the session scratchpad
-(`archive/`: `convert.py`, `scan.py`, `mapping.py`, `phase.py`, `overlap.py`), and they are lost on reboot unless kept.
+commons datasets and tethys's public bucket were read. The scripts and their outputs are kept in
+`envlib-ingest-fenz/assessment/archive-2021/assessment/` (`convert.py`, `scan.py`, `mapping.py`, `phase.py`, `overlap.py`).
 
 **What the dump is.** Its `index.json` names 870 files, all present. That is 130 stations × five variables (air
 temperature, RH, wind speed, wind direction and rain), plus soil temperature and moisture at 110 stations. The two
@@ -1256,7 +1257,8 @@ returns the whole axis silently. Plain `int` bounds work. Reproduced locally on 
 
 *Draft 2 (2026-12-03), for the OPEN_WORK item "FENZ: history before 2021 from FENZ's own 2021 archive"
 (`envlib-ingest-base`). It follows plan review `fenz-archive-plan-1` (Fable + Sonnet) and Mike's rulings in the
-synthesis. The reviewed draft 1 is frozen at `<scratchpad>/plan-frozen-fenz-archive-plan-1.md`, and the review record
+synthesis. The reviewed draft 1 is kept verbatim in the round's brief
+(`~/git/ai-review-harness/results/fenz-archive-plan-1/<arm>.brief.md`), and the review record
 is at the end. The assessment and the earlier rulings are in `planning/fenz.md`, "Pre-2021 history: the 2021 archive
 assessment".*
 
@@ -1478,7 +1480,7 @@ The 0.11.3 release and base image after the code review.
 
 ### Review
 
-**Round `fenz-archive-plan-1`** (2026-12-03; brief and frozen draft 1 in the scratchpad; results in
+**Round `fenz-archive-plan-1`** (2026-12-03; the brief, with the frozen draft 1, and the results in
 `~/git/ai-review-harness/results/fenz-archive-plan-1/`). Neither arm made an API request. They worked from 11
 stations' archive files, the API snapshot, a tethys cache slice and read-only reads of the commons.
 
@@ -1574,7 +1576,7 @@ own go.
 - **`run`** (rerun after the stop) and **`former`:** every batch passed its row and skip checks. The rerun added no
   row.
 - **`verify`:** 51 live rows checked, none holds anything from the archive.
-- **Independent checks** (the raw JSON with its own rules; scratchpad `verify_archive.py`):
+- **Independent checks** (the raw JSON with its own rules; `envlib-ingest-fenz/assessment/archive-2021/verification/verify_archive.py`):
   - 0 stored values changed in any dataset;
   - only the five moved refs gained a second row, at their old sites, and the only other new row is
     `ashburton_plains_2_hv`;
@@ -1652,11 +1654,13 @@ Docker Hub (Mike). `envlib-ingest-fenz`: floor `>=0.11.3` in `pyproject.toml`, t
   - **`years`:** the same table as on 2026-12-03.
 - **Production:** Mike ran `precheck`, `run`, `former` and `verify` against the commons, with a fresh `INGEST_DATA_DIR`,
   between the 06:25 and 12:25 UTC cron slots; the gate refused none (`~/data/fenz-backfill/archive-gate.json`).
-- **Checked read-only afterwards** (scratchpad `check_prod.py`): each of the 11 live datasets equals the dry run in
+- **Checked read-only afterwards** (`envlib-ingest-fenz/assessment/archive-2021/verification/check_prod.py`): each of the 11 live datasets equals the dry run in
   every row and every value over the dry run's time axis (0 rows missing, 0 values differing, 0 dry-run values absent
   live). They start 1996-02-12T05 (hourly; 10-min temperature, RH and wind), 2018-04-15 (soil) and 2012-11-01 (10-min
   rain), with 227, 187, 209 and 224 rows. The catalogue entries agree.
-- **Still to confirm:** the first cron runs after the backfill (from 12:25 UTC 2026-12-04).
+- **The first cron runs after the backfill** (checked read-only at 18:17 UTC 2026-12-04): FENZ's 12:25 UTC run extended all 11
+  datasets (10-min to 12:10-12:20, hourly to 11:00), and ESNZ's and MetService's 12:35 and 12:45 runs extended theirs. The
+  11 FENZ datasets still equal the dry run in every row and value over its time axis.
 
 ## Tracker history (the OPEN_WORK item's status text up to 2026-12-03, verbatim)
 
