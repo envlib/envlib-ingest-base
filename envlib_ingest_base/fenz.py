@@ -22,6 +22,10 @@ station's tethys 10-min readings from its first whole hour (the seam), and ``rec
 from ``HISTORY_FROM`` to that seam. Rain hours are kept only where tethys also holds an hourly temperature: tethys
 stored 0.0 mm for hours when the station was down, and its means drop hours with no reading.
 
+**FENZ's own archive** (``FenzArchiveAdapter``, 0.11.3). FENZ's dump of its station archive (2021-05-10: one CliDB
+product per station and variable, from 1996 to 2021-05-05), read as raw readings for ``runner.backfill``: the ordinary
+flag only, then the same snap, duplicate and lone-00:00 rules as the live and tethys paths.
+
 **Dead sensors** (0.11.1). A dead sensor serves one value at exactly 00:00 UTC (13:00 NZDT, the fire-weather
 "noon" hour) and nothing else. Such a lone 00:00 reading is dropped on the live and the tethys path alike
 (``_drop_lone_noon``; air temperature, RH and wind speed only). A tethys 10-min record that does not exist (HTTP 404)
@@ -69,6 +73,9 @@ OPERATORS = {
 }
 
 _US = 'datetime64[us]'
+#: The archive's ordinary ``dataFlags`` (with null ``QAFlags``): logger readings. ``73``/``5`` marks the daily noon
+#: observation, ``QAFlags`` 2 a suspect value (the 2021 archive assessment, envlib-ingest-base ``planning/fenz.md``).
+ARCHIVE_ORDINARY_FLAG = 68
 _TEN_MIN_US = 600 * 1_000_000
 _HOUR_US = 3600 * 1_000_000
 _DAY_US = 86400 * 1_000_000
@@ -509,6 +516,146 @@ class FenzAdapter:
             msg = f'{name}: not in FenzAdapter(datasets=...)'
             raise KeyError(msg)
         return self.datasets[name]
+
+
+class FenzArchiveAdapter:
+    """FENZ's own station archive (a dump of 2021-05-10: one CliDB product per station and variable, one JSON file
+    each), as the runner's history source for ``runner.backfill`` (0.11.3). It holds no identity logic: the caller's
+    tables decide every mapping.
+
+    ``series``: as ``FenzAdapter``'s (``'type'``, ``'factor'``, ``'offset'``), plus ``'archive_factor'`` and
+    ``'archive_offset'`` where the archive's unit differs from the API's (wind speed: m/s in the archive, kph from the
+    API). ``ids``: ``{ref: CliDB id}`` (``'CLIDB_39797'`` or ``'41.21445S 173.62416E V1.0'``); each must be a station
+    in ``stations`` or ``retired``, and no id may serve two refs. ``files``: ``{series key: (folder, measurement)}``,
+    literal, because the archive's names are irregular (the folder ``CLiDB precipitation_amout`` holds
+    ``CliDB precipitation_amount+<id>.json``).
+
+    ``record(key, ref, start=None, end=None)`` returns ``(times, values, quality codes)`` in the envlib unit, quality
+    codes NaN. The rules, in this order (plan review fenz-archive-plan-1; only orders 1-before-4 and 1-before-5 change
+    real results, and the tests pin both):
+
+    1. keep only the ordinary flag: ``dataFlags`` 68 with null ``QAFlags`` and a value. This drops the daily noon
+       observations (``73``/``5``, a separate measurement), suspect values (``QAFlags`` 2) and the rare others;
+    2. convert to the envlib unit;
+    3. ``_snap`` to the 10-min grid (within ``SNAP_S``; farther stamps are dropped and logged);
+    4. ``_dedupe`` (conflicting copies of a stamp are all dropped). After step 1, so a logger reading that shares
+       00:00 with a noon observation survives;
+    5. ``_drop_lone_noon`` for ``NOON_RULE_TYPES``, judged on logger readings only and on the whole record;
+    6. the window ``[start, end]``.
+
+    A ref with no file, or a file with no readings, returns an empty record. ``counts[key]`` totals what each rule
+    dropped (each station counted once), for the provenance record.
+    """
+
+    def __init__(self, archive_dir, series, *, ids, stations, retired=None, files):
+        self.root = os.path.expanduser(str(archive_dir))
+        self.series = series
+        self.ids = dict(ids)
+        self._stations = {r: dict(s) for r, s in stations.items()}
+        self._retired = {r: dict(s) for r, s in (retired or {}).items()}
+        self.files = {k: tuple(v) for k, v in files.items()}
+        both = sorted(set(self._stations) & set(self._retired))
+        if both:
+            msg = f'refs both live and retired: {both}'
+            raise ValueError(msg)
+        shared = sorted(i for i in set(self.ids.values()) if list(self.ids.values()).count(i) > 1)
+        if shared:  # one archive file read into two rows
+            msg = f'archive ids given to more than one ref: {shared}'
+            raise ValueError(msg)
+        unlisted = sorted(set(self.ids) - set(self._stations) - set(self._retired))
+        if unlisted:
+            msg = f'archive ids for refs that are not a listed station: {unlisted}'
+            raise ValueError(msg)
+        missing = sorted({f for f, _m in self.files.values() if not os.path.isdir(os.path.join(self.root, f))})
+        if missing:  # a misspelt folder would make every station an empty record
+            msg = f'archive folder(s) not found under {self.root}: {missing}'
+            raise ValueError(msg)
+        self.counts = {}
+        self._cache = (None, None)  # ((key, ref), (t, v)): the current station only
+        self._counted = set()
+
+    def stations(self, key) -> dict:  # noqa: ARG002 - one station list for every series
+        return {r: dict(s) for r, s in self._stations.items()}
+
+    def retired_stations(self, key) -> dict:  # noqa: ARG002
+        return {r: dict(s) for r, s in self._retired.items()}
+
+    def _path(self, key, ref):
+        if ref not in self.ids:
+            msg = f'{ref}: not in the archive ids'
+            raise KeyError(msg)
+        if key not in self.files:
+            msg = f'{key}: no archive file for this series'
+            raise KeyError(msg)
+        folder, meas = self.files[key]
+        return os.path.join(self.root, folder, f'{meas}+{self.ids[ref]}.json')
+
+    def _read(self, path):
+        """The file's readings as arrays: ``(times us, values, dataFlags, QAFlags)``; flags -1 where null."""
+        with open(path) as f:
+            doc = json.load(f)
+        products = doc.get('Products') or []
+        if len(products) != 1:
+            msg = f'{path}: {len(products)} products, expected one'
+            raise ValueError(msg)
+        data = products[0].get('data') or []
+        stamps = [r['tupleTime'] for r in data]
+        bad = [s for s in stamps if not s.endswith('+00:00')]
+        if bad:
+            msg = f'{path}: {len(bad)} stamp(s) not in UTC, e.g. {bad[0]!r}'
+            raise ValueError(msg)
+        t = np.array([s[:-6] for s in stamps], 'datetime64[us]')
+        v = np.array([np.nan if r['value'] is None else r['value'] for r in data], 'float64')
+        df = np.array([-1 if r['dataFlags'] is None else r['dataFlags'] for r in data], 'int64')
+        qa = np.array([-1 if r['QAFlags'] is None else r['QAFlags'] for r in data], 'int64')
+        return t, v, df, qa
+
+    def _readings(self, key, ref):
+        if self._cache[0] == (key, ref):
+            return self._cache[1]
+        path = self._path(key, ref)
+        what = f'fenz archive {ref} {key}'
+        if not os.path.exists(path):
+            logger.info('%s: no archive file', what)
+            t, v = np.array([], _US), np.array([], 'float64')
+        else:
+            t, v, df, qa = self._read(path)
+            n = self.counts.setdefault(key, {})
+            first = (key, ref) not in self._counted
+            self._counted.add((key, ref))
+            ordinary = (df == ARCHIVE_ORDINARY_FLAG) & (qa == -1)
+            if first:
+                for a, b in sorted(set(zip(df[~ordinary].tolist(), qa[~ordinary].tolist(), strict=True))):
+                    name = f'flag {"null" if a == -1 else a}/{"null" if b == -1 else b}'
+                    n[name] = n.get(name, 0) + int(((df == a) & (qa == b)).sum())
+            keep = ordinary & ~np.isnan(v)  # 1. the ordinary flag
+            s = self.series[key]
+            factor = s['archive_factor'] if 'archive_factor' in s else s.get('factor')
+            offset = s['archive_offset'] if 'archive_offset' in s else s.get('offset')
+            t, v = t[keep], _convert(v[keep], factor, offset)  # 2. the envlib unit
+            snapped, ok = _snap(t.astype('int64'), what)  # 3. the 10-min grid
+            t, v = snapped[ok].astype(_US), v[ok]
+            n_snapped = t.size
+            t, v = _dedupe(t, v)  # 4. conflicting copies
+            n_deduped = t.size
+            if s['type'] in NOON_RULE_TYPES:  # 5. lone 00:00 readings, on the whole record
+                t, v = _drop_lone_noon(t, v, what)
+            if first:
+                for name, k in (('off grid', int((~ok).sum())), ('duplicates', n_snapped - n_deduped),
+                                ('lone 00:00', n_deduped - t.size), ('kept', t.size)):  # fmt: skip
+                    if k:
+                        n[name] = n.get(name, 0) + k
+        self._cache = ((key, ref), (t, v))
+        return t, v
+
+    def record(self, key, ref, start=None, end=None) -> tuple:
+        t, v = self._readings(key, ref)
+        keep = np.ones(t.size, bool)
+        if start is not None:
+            keep &= t >= np.datetime64(start, 'us')
+        if end is not None:
+            keep &= t <= np.datetime64(end, 'us')
+        return t[keep], v[keep], np.full(int(keep.sum()), np.nan)
 
 
 class TethysMissing(FileNotFoundError):  # noqa: N818 - named for what it means, as runner.SeriesRefused

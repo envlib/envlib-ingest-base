@@ -1151,6 +1151,513 @@ stations).
   - FENZ's datasets advanced at the 18:25 UTC run.
 - **Still to confirm:** the first scheduled runs after the deploy (FENZ 00:25, ESNZ 00:35, MetService 00:45 UTC).
 
+## Pre-2021 history: the 2021 archive assessment (2026-12-03, read-only)
+
+For the OPEN_WORK item "FENZ: history before 2021 from FENZ's own 2021 archive". FENZ's dump of 2021-05-10
+(`~/data/fenz-data/2021-05-10`) was read file by file. No FENZ API request and no catalogue write was made. The
+commons datasets and tethys's public bucket were read. The scripts and their outputs are in the session scratchpad
+(`archive/`: `convert.py`, `scan.py`, `mapping.py`, `phase.py`, `overlap.py`), and they are lost on reboot unless kept.
+
+**What the dump is.** Its `index.json` names 870 files, all present. That is 130 stations × five variables (air
+temperature, RH, wind speed, wind direction and rain), plus soil temperature and moisture at 110 stations. The two
+soil files of `CLIDB_39776` are empty. Each file holds one CliDB product (`status` OK, none disabled), and every
+product ends 2021-05-05T12:00Z. 19 stations start in 1996 (the earliest 1996-02-12), 54 in 2017, and soil from
+2018-04. The fields `_value_1`, `minusError`, `plusError` and `productID` are always null. Every stamp is UTC
+(`+00:00`). `~/data/fenz-data/refenzdata` (2023) holds the station metadata and a 12-hour sample of the same 130
+stations, and adds no history.
+
+**The answers to the item's questions.**
+- **Flags.** `dataFlags`/`QAFlags` take three forms besides the ordinary `68`/null:
+  - `73`/`5` occurs only at exactly 00:00 UTC (noon NZST), on about 120 stations, for temperature, RH and wind speed
+    (about 20,500 readings each; none on rain). 68 % of them stand alone, and whole months consist of them (437
+    station-months of temperature). Their values vary realistically, so they are not the dead-sensor pattern. Where
+    logger readings surround them they differ from those readings by a median 1.55 °C (ordinary readings: 0.10 °C),
+    so they are a separate daily noon observation, not a logger reading.
+  - `68`/`2` marks suspect values. In temperature (15,729) and RH (23,575) the median is close to its neighbours,
+    with a heavy tail (17 °C and 49 % at the 99th percentile). In rain all 260 are spikes (median 99.6 mm in one slot,
+    22,398 mm in total). One of them, 63 mm at `bucklands_hv` 2021-04-13T02:00, is also in the live commons hourly
+    rain, because the API served it unflagged and tethys stored it.
+  - `68`/`1` (rain, 7) and null/`7` (RH 3, wind speed 73, all at 00:00) are rare.
+- **Gaps are empty in the dump.** No station holds every hour of its span. Hourly coverage is a median 99.5 %
+  (p10 93 %), and the longest gaps reach 92 days (711 days for wind direction and rain). Rain is not zero-filled
+  when a station is down: rain readings in hours when no temperature, RH or wind reading exists come to 8,739 readings
+  and 24.8 mm in all, almost all zeros.
+- **Timestamps.** The dump's stamps follow one convention across every sampling era, and it is the API's:
+  - the summer (DJF) diurnal temperature peak, from logger readings on the hour, moves a median −2.6 min between a
+    station's hourly era and its 10-/30-min era (41 stations; p10 −16, p90 +6 min);
+  - the dump's peak (DJF 2019–2021) and the commons' raw 10-min record (DJF 2026) differ by a median −2.6 min
+    (95 stations; p10 −16, p90 +6). The peak is at about 14:15 NZST;
+  - the dump resampled by the toolkit matches the stored hourly values (tethys's, 2021-01-27 to 2021-05-05) at lag 0:
+    temperature at 113 of 123 stations, RH 112 of 124, wind speed 112 of 124 and rain 122 of 123. The others are
+    30-min loggers, where lag 0 and lag 1 fit almost equally: there the stored hourly values sit about half an hour
+    from the toolkit's convention.
+- **The tethys problems came from the import** (`tethys-extraction-fenz/backload/2021-05-10/backload.py`, through
+  `tethys_utils` `discrete_resample` with `closed='right'`), verified at Snowdon (`snowdon_b_hv`):
+  - tethys's pre-2021 temperature holds all 189,552 hours of its span. The dump lacks 913 of them in 2016 (January
+    2016 has only noon readings), and tethys holds straight lines between those noons (12.0 to 17.6 °C at +0.24 °C an
+    hour on 2016-01-10). tethys's pre-2021 rain hours equal the dump's exactly;
+  - tethys's hourly-era values are labelled 1 h early against the toolkit's resampling of the dump (MSD 0.001 at lag
+    −1 in 2005, 2010 and 2016), and its 10-min-era values are not (best lag −0.15 h in 2019 and 2020). That is the
+    ~1 h jump seen at the era change.
+- **Sampling eras.** Of the 130 temperature records, 75 are 10-min throughout, 8 are 30-min throughout, and most of the
+  rest are hourly and then 10-min (or 30-min). The change came in 2012–2018 (2017 for 54 stations). Hourly-era rain is
+  an hourly total ("within the past hour"; 0.1 mm steps in 19,499 of its 519,135 positive readings); 10-min rain is
+  in 0.2 mm steps.
+- **Stations.** All 130 CliDB ids appear in the 2026 API site list by `externalId`:
+  - 112 carry a live `_hv` ref;
+  - 18 carry no id in the list (retired). 17 of them are at the coordinates of a `stations.RETIRED` ref (0 m). The
+    18th is "Ashburton Plains 2 Raws" (`CLIDB_42725`, 171.62430 E 43.74333 S, 2017-03-29 to 2021-05-05), which has no
+    ref in tethys or the commons;
+  - 9 live refs now stand elsewhere: `herbert_hv` 173 m and `onamalutu_hv` 224 m (both in `stations.EXTRA_IDS`), and
+    7 moves of 1 km or more: `koromiko_hv` 1.18 km, `belmont_hv` 2.75 km, `butchers_dam_hv` 3.0 km, `nelson_creek_hv`
+    4.9 km, `barnhill_hv` 5.6 km, `tanner_road_hv` 17.7 km and `naseby_forest_hv` 44 km. Under the rule for tethys's
+    relocated refs, their old-location history is left out;
+  - 92 of the commons' 221 stations have no file in the dump, and no file lies within 3 km of any of them. 33 of
+    those carry CliDB numbers in the dump's own range (39729–43211), so the dump does not cover every station FENZ ran
+    in 2021.
+- **Units and ranges.** Temperature °C, RH %, rain mm, soil temperature °C and soil moisture % (the stored values
+  match after ÷100). **Wind speed is m/s in the dump** (the API serves kph): against the stored values the m/s reading
+  gives a median difference of 0.095 m/s, and the kph reading 1.84. Every logger reading lies inside the commons'
+  encoding bounds after conversion. The extremes (−35 and 49 °C) are flagged readings. RH is 0 in 2,114 logger
+  readings, and soil moisture sits at 1.0 % in 504.
+- **Order and stamps.** Files are sorted. About 100 stamps per variable are duplicated, most with different values
+  (22–23 per variable pair a `73`/`5` noon reading with a logger reading). About 6,700 stamps per variable lie off
+  the 10-min grid, most a minute early (:59, :29), and some at :15, :25 and :45.
+- **Against the stored data (2021-01-27 to 2021-05-05).** The dump and the stored hourly values agree where both
+  exist: rain equal hour for hour (median and p95 difference 0; totals equal once flagged readings are included),
+  temperature within a median 0.11 K, RH 0.003, wind speed 0.095 m/s, soil temperature 0.025 K and soil moisture 0.
+  The stored data holds 1,780 temperature hours (0.6 %) and 3,483 wind-speed hours (1.2 %) for which the dump has no
+  reading, and about half of them are exact straight lines (`rai_valley_hv` 718 h, `hautu_hv` 299 h). That is
+  tethys's interpolation in the live record, and it is small: runs of 6 h or more of exactly linear hourly
+  temperature are 0.02–0.04 % of stored hours a year in 2021–2025, against 0.01 % in 2026.
+
+**Mike's rulings (2026-12-03):**
+- **Noon observations are dropped:** every `73`/`5` reading, removed before deduplication (so a logger reading at
+  the same stamp survives), and every lone 00:00 UTC reading by the existing noon rule (no other logger reading
+  within 60 min, judged after the `73`/`5` readings are removed). Ordinary 00:00 logger readings stay (temperature:
+  440,099 kept, 20,869 `73`/`5` and 6,028 lone readings dropped).
+- **`QAFlags` 2 values are stored as missing** (no quality-code variable), with their counts in PROVENANCE. Mike
+  asked about a NEMS flag; it was not chosen because the live datasets have no quality-code plane (declared at
+  build), only the archive's values would carry codes, and the mapping of FENZ's undocumented flags would be an
+  inference.
+- **The archive goes into both the hourly and the 10-min datasets.** Mike hopes for a later dump from FENZ to fill
+  the 10-min gap from 2021-05 to 2025-06.
+- **The overlap is fill-only:** the stored values agree within tolerance, so only missing values are added.
+- **Moved stations:** the five moved sites (`barnhill_hv`, `butchers_dam_hv`, `belmont_hv`, `nelson_creek_hv`,
+  `naseby_forest_hv`) keep their own rows at the old coordinates, with the archive and tethys's old-site record from
+  2021-01-27 to the move in 2023-03 (this reverses step 3's ruling for them); `koromiko_hv` and `tanner_road_hv` join
+  their existing rows (the overlap shows the same instrument; their CliDB coordinates disagree with the API's); Ashburton
+  Plains 2 (`CLIDB_42725`) becomes the retired station `ashburton_plains_2_hv`.
+
+**A cfdb finding on the way.** Slicing a variable with numpy-integer bounds (`v[:, np.int64(10):np.int64(20)]`)
+returns the whole axis silently. Plain `int` bounds work. Reproduced locally on cfdb 0.12.1.
+
+## The archive backfill (plan approved 2026-12-03)
+
+*Draft 2 (2026-12-03), for the OPEN_WORK item "FENZ: history before 2021 from FENZ's own 2021 archive"
+(`envlib-ingest-base`). It follows plan review `fenz-archive-plan-1` (Fable + Sonnet) and Mike's rulings in the
+synthesis. The reviewed draft 1 is frozen at `<scratchpad>/plan-frozen-fenz-archive-plan-1.md`, and the review record
+is at the end. The assessment and the earlier rulings are in `planning/fenz.md`, "Pre-2021 history: the 2021 archive
+assessment".*
+
+### Core
+
+**Purpose:** backfill FENZ's 11 live commons datasets from FENZ's 2021 archive (130 stations, 1996-02-12 to
+2021-05-05), so they reach back to 1996 instead of 2021-01-27.
+
+**Mechanism:** a new archive adapter in the toolkit returns each station's raw readings, as the tethys 10-min reader
+does. The existing `runner.backfill` turns them into each dataset's values and merges them fill-only, so nothing
+stored changes. tethys plays no part, except that the stored values the gate compares against came from it.
+- **Readings kept:** the ordinary flag only (`dataFlags` 68, no `QAFlags`); then snapping, deduplication and the
+  lone-00:00 noon rule. Wind speed is m/s in the archive.
+- **Where it goes:** the hourly datasets up to 2021-01-27, and the 10-min datasets up to the archive's end. The five
+  moved stations get rows at their old sites, from the archive only. Ashburton Plains 2 becomes
+  `ashburton_plains_2_hv`.
+- **The gate:** before a station is written, its identity is checked twice, and nothing writes a station that fails.
+  - Its CliDB coordinates must equal the row it goes to, apart from a reviewed list.
+  - Its rain must equal the stored rain hour for hour over 2021-01-27 to 2021-05-05.
+
+**Top risks:**
+- (a) **A station written into the wrong row.** It is caught by the gate and by checks on every merge report.
+- (b) **Irreversible writes to 11 public datasets.** They are fill-only, every check runs locally first on copies
+  of the live datasets, and Mike runs each write.
+
+### Context
+
+- **The archive:** `~/data/fenz-data/2021-05-10` (870 files, `index.json`; one CliDB product per file).
+- **The assessment:** gaps are empty; stamps follow the API's convention in every era; wind speed is m/s; all 130
+  CliDB ids map by `externalId`; over 2021-01-27 to 2021-05-05 the archive holds no hour the stored datasets lack
+  (except wind at `crofoot_hv`, whose stored record disagrees).
+- **The machinery to reuse:**
+  - `runner.backfill`: raw readings → `dataset_values` → `_merge_history` with `allow_prepend=True` and
+    `fill_only=True`;
+  - `fenz._snap`, `fenz._dedupe`, `fenz._drop_lone_noon`, `fenz._convert`, `NOON_RULE_TYPES`;
+  - `envlib-ingest-fenz/backfill.py`: batches, skip checks.
+  - `cfdb` `Coordinate.prepend` moves the axis origin, so no stored chunk is rewritten. Both arms confirmed that only
+    the coordinate chunks change.
+- **Mike's rulings:**
+  - **2026-12-03, at the assessment:** drop the noon observations and the `QAFlags` 2 values, with no quality-code
+    plane; the archive goes into the hourly and the 10-min datasets; the five moved sites keep their own rows;
+    `koromiko_hv` and `tanner_road_hv` join their existing rows; Ashburton Plains 2 becomes `ashburton_plains_2_hv`.
+  - **At the synthesis:**
+    - the former sites take the archive only, with no tethys old-site record;
+    - no overlap pass for rows that already hold values;
+    - the first rain reading after an outage stays as the live path treats it, documented as a known limit.
+
+### Decisions
+
+**A1. Toolkit: `fenz.FenzArchiveAdapter(archive_dir, series, *, ids, stations, retired, files)`.** It holds no
+identity logic: the repo's tables decide every mapping.
+- **Inputs:**
+  - `ids`: `{ref: CliDB id}`. `stations()` and `retired_stations()` return what the repo passes.
+  - `files`: `{series key: (folder, measurement)}`, a literal table, because FENZ's names are irregular (for
+    example `CLiDB precipitation_amout` holds `CliDB precipitation_amount+<id>.json`).
+- **Reading:** `record(key, ref, start, end)` reads one file and caches the parsed arrays for the current station only.
+- **The order of the rules** (Sonnet showed only these two orders change real results, and the tests pin both):
+  1. keep only `dataFlags` 68 with null `QAFlags`. This drops `73`/`5`, `68`/`2`, `68`/`1` and null/`7`;
+  2. convert (`archive_factor`/`archive_offset` per series, else the API's);
+  3. `_snap` (stamps more than 60 s off the grid are dropped and logged);
+  4. `_dedupe` (conflicting copies dropped);
+  5. `_drop_lone_noon` for `NOON_RULE_TYPES`;
+  6. the window.
+  - The quality codes are NaN.
+  - Because the flag filter runs first, a logger reading sharing 00:00 with a noon observation survives, and loneness
+    is judged on logger readings.
+- **Missing data:** a ref with no file, or an empty file, returns an empty record.
+
+**A2. Rain slots.** The archive's hourly rain datasets take no slot: the adapter's config view sets no `SLOTS` entry
+for the hourly datasets.
+- Under today's 600 s slots the toolkit loses whole hours at era seams and in 30-min eras. Both arms measured it: 636
+  hours (119.6 mm) at 8 stations, against 58 hours (22.2 mm) with no slot. No value was stored wrong either way.
+- The 10-min rain dataset keeps `SLOTS` (600 s), as live.
+- Hourly and 30-min totals never enter it: both arms found 0 in about 2.1 M outputs, `lower_wairau_hv`'s
+  600/3600/600 eras included.
+
+**A3. The 10-min rain table (`stations.RAIN_10MIN`).**
+- **Table stations:** for archive stations already in the table, `start` moves back to the first month of their
+  archive 10-min era, generated from the scan and reviewed. Both arms found no table station whose start is after
+  2025-03-01 and which has an archive 10-min era, so no start moves forward.
+- **Retired stations:** retired archive stations with a 10-min rain era join the table with that start. The deep run
+  then logs them as "station table refs no longer usable", as it already does for `hokitika_hv`.
+- **Left out:** `alfredton_south_hv` (10-min in the archive, 30-min now), as a known limit.
+
+**A4. Identity tables (`envlib-ingest-fenz/stations.py`).**
+- `ARCHIVE_IDS`: `{ref: CliDB id}` for the 124 stations that join existing rows: 107 live and 17 retired. That is the
+  129 mapped stations minus the five former sites.
+- `FORMER_SITES`: `{ref: {'clidb', 'lon', 'lat', 'name'}}` for `barnhill_hv`, `butchers_dam_hv`, `belmont_hv`,
+  `nelson_creek_hv` and `naseby_forest_hv`. The coordinates are the archive's (`refenzdata`), and the name is the live
+  station's.
+- `ARCHIVE_ONLY`: `ashburton_plains_2_hv` at (171.624298, −43.743328), "Ashburton Plains 2".
+- **Disjointness:** `ARCHIVE_IDS`, `FORMER_SITES` and `ARCHIVE_ONLY` are disjoint, asserted at import. The run builds
+  its adapters only from these tables, never from the full mapping.
+- `config.ARCHIVE_FILES`: the literal folder and measurement names per series. `archive_factor` 1.0 for wind speed.
+
+**A5. The former sites.** A second `FenzArchiveAdapter` with `stations=FORMER_SITES` and no retired stations. They get
+new rows at their old coordinates. Their live rows get nothing, and a check confirms it.
+
+**A6. The gate (`archive.py precheck`, read-only; `run` calls it itself and writes only the stations it passes).**
+- **Coordinates:** each station's CliDB coordinates (`refenzdata` by `externalId`) are compared with the coordinates
+  of the row it would be written to:
+  - 0 m is required, except for the reviewed list (`haurangi_hv` 3 m, `herbert_hv` 173 m, `onamalutu_hv` 224 m,
+    `koromiko_hv` 1,180 m, `tanner_road_hv` 17.7 km);
+  - the station id the adapter would write must be an existing row of that ref in that dataset, or a new row the
+    plan expects: the five former sites, `ashburton_plains_2_hv`, and retired stations with no row in a 10-min
+    dataset.
+- **Data:** over 2021-01-27 to 2021-05-05, against the stored values.
+  - **Rain:** the hours differing by more than 0.05 mm must be 0. The `bucklands_hv` hour 2021-04-13T02 is excused,
+    by that hour alone. Healthy stations show 0; a 1 h shift shows 91–234; double units show 68–192.
+  - **Temperature:** lag 0 must fit at least 1.5× better than ±1 h, apart from the named 30-min loggers. Unit errors
+    are caught by medians.
+  - **Others:** wind speed, RH and soil are checked by median difference against bounds calibrated from the
+    assessment.
+  - Every bound must first fail on a planted 1 h shift and a planted unit error.
+- **Who it covers:** the five former sites and `ashburton_plains_2_hv` have no stored values, so only the coordinate
+  check covers them.
+- **Failures:** a failure of the coordinate check or the rain check excludes the station from every dataset. A
+  failure in another series excludes the station from that series' datasets. `crofoot_hv` wind is the one expected
+  case, and the precheck names it for Mike.
+
+**A7. `archive.py run` and `former`** (`--local DIR`, `--dataset`, `--batch`).
+- **Ends:**
+  - hourly datasets end 2021-01-27T00:00 for stations with stored rows, and at the archive's end for the new rows (the
+    five former sites, `ashburton_plains_2_hv`);
+  - the 10-min datasets end at the archive's end, because nothing is stored before 2025-06-30.
+- **After every batch:** `new_rows_for_existing_refs` must be 0, and `new_stations` must equal the expected count for
+  that batch (in `former` and for `ashburton_plains_2_hv`: exactly one new row per ref per dataset, the first time).
+- **Skips:** the expected skips are derived exactly: the 89 live stations with no archive file, and `CLIDB_39776`'s
+  empty soil files. Any other "empty record" stops the run.
+- **Reruns:** "exactly the expected state per dataset" replaces "must not exist yet", so a rerun after a partial run
+  is safe.
+- **The five live rows:** after the run they must hold nothing before their first stored stamp (2023-03-26T05, and
+  2023-03-20T13 for `nelson_creek_hv`).
+
+**A8. What stays as it is.**
+- **No rain mask on the archive:** it does not zero-fill outages.
+- **No quality-code plane.**
+- **The stored values from 2021-01-27 on are untouched**, including the QA-2 readings the API passed on (rain 1,
+  temperature 34, RH 74, wind 7).
+- **The first rain reading after an outage** is treated as on the live path (Mike).
+
+### Steps
+
+#### A. Toolkit 0.11.3 (`envlib-ingest-base`, branch `dev`)
+- `fenz.FenzArchiveAdapter` (A1).
+- **Tests, failure-first, each with an `ok_` control,** from small files in the archive's exact format:
+  - every flag form;
+  - a noon observation and a logger reading at one stamp (the logger one survives);
+  - a lone 00:00 logger reading next to a QA-2 reading (dropped);
+  - wind m/s against kph;
+  - :59 snapped and :15 dropped;
+  - conflicting duplicates;
+  - a missing file and an empty file;
+  - a ref outside `ids`.
+- **Real-data rain cases through `runner.dataset_values` with no slot:** an hourly→10-min seam; a 30-min era with a
+  stray reading (`rai_valley_hv`'s 2014-06-18 pattern); an hourly→30-min seam. Each stored hour must equal the plain
+  sum of its readings, and the same cases with slot 600 must show the loss.
+- **Mutants:** the flag filter after deduplication; the noon rule before the flag filter; each rule removed; the kph
+  factor. Then the suite's runtime before and after. README and changelog. Mike releases it and the base image.
+
+#### B. `envlib-ingest-fenz`
+- `stations.py` (A3, A4); `config.py` (`ARCHIVE_FILES`, `archive_factor`); `archive.py` (A6, A7); toolkit floor 0.11.3
+  in `ingest.py`, `pyproject.toml` and the `Dockerfile`.
+- `PROVENANCE.md`: a section "History from FENZ's 2021 archive". It covers what the archive is, the flag and noon
+  rules with counts (temperature: 20,869 `73`/`5`, 15,729 `68`/`2`, 6,218 lone 00:00), the units, the eras, and the
+  former sites. Its known limits:
+  - hourly-era means are 2-point means, about 1 % of them across a one-hour gap;
+  - hourly-era wind and temperature are point readings in the 10-min datasets;
+  - QA-2 drops leave partial hours (for example `bucklands_hv` 2020-09-04T14 holds 1.4 mm without its 95 mm spike);
+  - the first rain reading after an outage counts as one slot;
+  - conflicting duplicates at logger changeovers go absent (`rai_valley_hv` 2013-09: 86.8 mm);
+  - 33 stations FENZ ran in 2021 are not in the archive;
+  - the 10-min gap from 2021-05 to 2025-06;
+  - the five former sites' gap from 2021-05 to 2023-03;
+  - `alfredton_south_hv` has no 10-min rain from the archive;
+  - the CliDB coordinates of `koromiko_hv` and `tanner_road_hv` disagree with the API's;
+  - the stored record's tethys artefacts (interpolated stretches, the half-hour offset at 30-min loggers, the
+    `bucklands_hv` 63 mm spike).
+- The statements that the history starts in 2021 are updated: PROVENANCE, the README and the `fenz.py` docstring. The
+  README runbook covers the new commands.
+
+#### C. Local verification (no catalogue writes)
+- Local copies of the 11 live datasets (read-only downloads), then `precheck`, `run` and `former` with `--local` into
+  the copies.
+- **The checks:**
+  - every value stored before the run is unchanged;
+  - the five former sites have one new row each, at their old coordinates, and their live rows hold nothing before
+    their first stored stamp;
+  - `ashburton_plains_2_hv` is new;
+  - no other ref gains a row;
+  - the first stamps per dataset are as expected (hourly 1996-02-12T05 after `former`; 10-min rain 2012-11-20);
+  - the dropped counts equal the PROVENANCE counts.
+- **An independent recomputation for 10 stations across the eras,** not through the adapter's code: rain as the plain
+  sum of the raw readings per hour, and a separate trapezoid for a sample of mean hours.
+- **The gate fails on purpose:** a planted wrong CliDB id (Fable's mutation, `koromiko_hv` given Lower Wairau's file),
+  a moved ref through the ordinary adapter, and a 1 h shift.
+- **Size:** the 10-min datasets' key count and file size before and after (the index growth Sonnet estimated at
+  about 7×). The image builds and imports.
+
+#### D. Production (Mike runs each write; a read-only check after each)
+1. `archive.py precheck` against the commons, with its report reviewed (`crofoot_hv` wind, any others).
+2. `archive.py run`: the hourly datasets, then the 10-min datasets.
+3. `archive.py former`.
+4. The image tag bump and redeploy (for the floor only).
+
+#### E. Records
+`planning/fenz.md` (this plan, its review and the implementation), the OPEN_WORK item, memory. Commits on Mike's
+word; source stays for his review with a walkthrough.
+
+### Needed from you
+The 0.11.3 release and base image after the code review.
+
+### Verification
+- **Toolkit:** pytest on Python 3.10–3.12 with runtimes; the failure-first tests and mutants; ruff and black on the
+  touched files.
+- **Repo:** section C, each check stating what it ran and what it compared.
+- **Not verified by this plan:** the upload time and remote index size of the production run, and whether FENZ's flags
+  mean what the assessment inferred.
+
+### Review
+
+**Round `fenz-archive-plan-1`** (2026-12-03; brief and frozen draft 1 in the scratchpad; results in
+`~/git/ai-review-harness/results/fenz-archive-plan-1/`). Neither arm made an API request. They worked from 11
+stations' archive files, the API snapshot, a tethys cache slice and read-only reads of the commons.
+
+| Arm | Model | Executed | Subagents | Commands | Wall time | Exit |
+|---|---|---|---|---|---|---|
+| Fable | claude-fable-5-2 (high) | yes: archive-adapter prototype, local merges, mutations, the former sites | 0 | 44 | 20.5 min | 0 |
+| Sonnet | claude-sonnet-5-5 (xhigh) | yes: the same, plus planted-hole fill tests and rule-order permutations | 0 | 85 | 27 min | 0 |
+
+(`arm_activity.py` reported Fable as "nothing executed" because it reads each command's first word, `cd`. Fable ran
+Python in 48 commands and Sonnet in 96.)
+
+**What the review changed:**
+
+| Before (draft 1) | After (draft 2) | Why |
+|---|---|---|
+| `ARCHIVE_IDS` held all 129 refs | The five former sites are a separate, disjoint table, asserted; a check that their live rows stay empty | The moved refs' old-site history landed in the live rows with clean reports (both ran it) |
+| Precheck: live coordinates against the live row | CliDB coordinates against the target row; failures exclude a station from every write | The check was vacuous, and a wrong CliDB id wrote 47,532 hours (both mutated it) |
+| Precheck kept failures out of the overlap pass only | `run` calls the gate itself and writes only stations that pass | A failed station still got its history (Fable) |
+| Merge reports checked for `kept_existing_differs` | `new_rows_for_existing_refs` 0 and `new_stations` as expected, every batch | An extra row showed up only as a count (Sonnet) |
+| One absolute tolerance per series | Rain equality per hour; a relative lag test for temperature; planted failures | No absolute bound separates a 1 h shift from a 30-min logger's noise (both) |
+| Rain under `SLOTS` (600 s); a clean synthetic test | No slot for the hourly datasets; real-data seam and 30-min tests | 636 hours lost at seams and 30-min eras (both; verified) |
+| Former sites: archive plus tethys's old-site record to 2023-03 | Archive only (Mike) | The tethys part brought a refusal (`barn_hill`), a rain-mask loss of 1,033 mm, and 14 hours shared with the live rows (both; verified) |
+| An overlap pass, fill-only, 2021-01-27 to 2021-05-05 | None for rows with stored values (Mike); the comparison stays as the gate | It fills 0 hours (both; verified on `overlap.json`) |
+| `former` refused when its rows exist | "Exactly the expected state per dataset" | A partial run could not be resumed (both) |
+| Expected skips by reason | Derived exactly; any other empty record stops the run | A typo'd id passed as one more "no file" station (Sonnet) |
+| Lone 00:00: 6,028 | 6,218 | Re-derived under A1's order (before the brief) |
+| — | PROVENANCE limits: 2-point hourly means, partial hours after QA-2 drops, post-outage rain readings (Mike), changeover duplicates | Both |
+| — | `config.ARCHIVE_FILES` literal names | Irregular folder names would read as "empty record" everywhere (Sonnet) |
+
+**Verdicts:**
+
+| # | Finding | Arm | Verdict | How often |
+|---|---|---|---|---|
+| 1 | Moved refs into the live rows | both | verified (read; both ran it) | ordinary |
+| 2 | The gate is vacuous; wrong ids pass; history ungated | both | verified (read; both mutated it) | rare, irreversible |
+| 3 | Merge reports unchecked for extra rows | Sonnet | accepted (both arms' runs show it) | rare, irreversible |
+| 4 | The tolerance cannot be calibrated as one absolute number | both | accepted (both ran it) | certain |
+| 5 | Slot-600 rain loss | both | verified (ran a synthetic seam: 6 hours lost with slot 600, none without) | ordinary |
+| 6 | Barnhill old site (`barn_hill`, the hole, the mask) | both | verified (ran) | certain; moot after Mike's ruling |
+| 7 | 14 hours shared between old-site and live rows | Fable | verified (ran at Naseby, 14 of 14) | certain; moot after Mike's ruling |
+| 8 | `former` neither rerunnable nor checked | both | verified (read) | certain on a rerun |
+| 9 | The coordinate rule and retired stations in the 10-min datasets | Fable | accepted | certain |
+| 10 | The overlap pass fills nothing | both | verified (`overlap.json`) | certain |
+| 11 | Post-outage rain reading stored as one slot | Fable | accepted | uncommon, small |
+| 12 | Changeover duplicates; partial hours after QA-2 drops; 2-point means | both | accepted | small |
+| 13 | 10-min index about 7× larger | Sonnet | accepted-unverified (estimate) | once |
+
+**Next review:** I'd nominate a **code review after steps A and B** (Fable alone, or Fable + Sonnet). Its trigger is
+that the adapter's rules and the gate are the correctness gate, written by one author with their tests. It gets its
+own go.
+
+### Implementation (2026-12-03, uncommitted)
+
+**Toolkit 0.11.3** (`envlib-ingest-base`, branch `dev`):
+- `fenz.FenzArchiveAdapter` and `fenz.ARCHIVE_ORDINARY_FLAG` (A1); the version, the package and module docstrings and
+  a README entry ("FENZ fire-weather stations").
+- `tests/test_fenz_archive.py`, 30 tests (42 after the code review):
+  - the adapter's tests are built from files in the archive's exact format;
+  - five rain-era tests run through `runner.dataset_values`, and their counts are exact. With no slot, only the first
+    hour (which has no reading before it) is not stored, at an hourly→10-min seam, at a 30-min stray reading and at an
+    hourly→30-min seam. With slot 600, 7 and 8 hours are lost. Every stored hour equals the plain sum either way.
+  - Two of my first test series had a gap at the seam, which the toolkit rightly refused; I closed them.
+- **Suite:** 577 passed in 23.4 s (547 in 23.4 s before), and the FENZ tests pass on Python 3.10 and 3.11. ruff and
+  black are clean on the touched files; the package's 19 other ruff findings predate this change.
+- **Mutants** (copies, no bytecode): 19 of 19 killed after re-mutation. The first pass left 2 survivors (a cache not
+  keyed by series; a station counted twice), both closed by a new test.
+
+**`envlib-ingest-fenz`:**
+- `stations.py`: `ARCHIVE_IDS` (124), `FORMER_SITES` (5), `ARCHIVE_ONLY`, disjointness asserted at import;
+  `RAIN_10MIN` starts from `propose_start` over the archive (99 moved back; 14 retired stations and
+  `ashburton_plains_2_hv` added; `alfredton_south_hv` and `motukarara_hv` keep none).
+- `config.py`: `ARCHIVE_DIR`, `ARCHIVE_FILES` (each literal name resolves: 130 files per series, 110 for soil) and
+  `archive_factor` 1.0 for wind speed.
+- `archive.py` (A6, A7), the README runbook, and the PROVENANCE section with the drop counts and the known limits.
+- **A deviation from the plan, small:** the cron's toolkit floor stays 0.11.2. Only `archive.py` needs 0.11.3, and it
+  checks that itself. It runs where the archive is, not in the image. So the `Dockerfile`, the image tag and the
+  redeploy (step D4) are dropped. `pyproject.toml` moves to 0.11.3 once it is on PyPI, because `uv lock` cannot
+  resolve it before.
+
+**Local verification (copies of the 11 live datasets, no catalogue write, no FENZ API request: `--sites` read the
+2026-12-01 snapshot):**
+- **The gate:** 0 of 130 stations refused. `crofoot_hv`'s wind is kept out (median difference 2.598 m/s).
+  `--plant shift` and `--plant units` each left 0 survivors among the 124 stations with evidence.
+- **Defects found and fixed on the way:**
+  - The Bucklands excused hour is labelled 2021-04-13T01, not T02: the spike reading is stamped 02:00, and the hour
+    is labelled at its start.
+  - The wind check compared medians only, so crofoot passed. It now also bounds the median difference.
+  - The planted-shift test demanded that the unit checks fail a shift. It now judges each station's identity on rain
+    and temperature.
+  - The expected-empty check ignored the 10-min rain table's start. That stopped the first `run` loudly, at
+    `hakatere_hv` and `kaiwhata_hv`.
+  - `verify` read the five live rows through an adapter that excludes them, and a `former` rerun would have refused.
+- **`run`** (rerun after the stop) and **`former`:** every batch passed its row and skip checks. The rerun added no
+  row.
+- **`verify`:** 51 live rows checked, none holds anything from the archive.
+- **Independent checks** (the raw JSON with its own rules; scratchpad `verify_archive.py`):
+  - 0 stored values changed in any dataset;
+  - only the five moved refs gained a second row, at their old sites, and the only other new row is
+    `ashburton_plains_2_hv`;
+  - the first stamps are 1996-02-12T05 (hourly; 10-min temperature, RH and wind) and 2012-11-01 (10-min rain);
+  - rain equals the plain hourly sums in 1,089,361 of 1,089,361 hours at 10 stations, and temperature a hand
+    trapezoid in 11,198 of 11,198 sampled hours.
+  - The trapezoid check first failed 14 hours: it fell back to 30-min steps when one 10-min reading was missing. That
+    is a defect of the check, now restricted to an hour's own spacing.
+  - Planted failures: one rain value +0.4 mm is caught. A wrong CliDB id (`koromiko_hv`, 13.2 km), a moved ref
+    through the ordinary table (Naseby, 44 km) and an unexcused spike (Bucklands) are refused, and no other station.
+- **Sizes (local files):** hourly 3–13 MB → 4–27 MB; 10-min 2–19 MB → 4–63 MB. Remote index growth and upload time are
+  not measured.
+
+### Code review `fenz-archive-code-1` (2026-12-03; Fable + Sonnet; results in `~/git/ai-review-harness/results/fenz-archive-code-1/`)
+
+Both arms executed: `archive.py` on copies of the live datasets with the 11-station archive subset, independent
+parsers, mutants, interrupted runs. No FENZ API request, no write. Neither found a defect in what would ship: no
+stored value changed, every recomputed value matched (Fable: all 11 datasets; Sonnet: about 1.29 M hourly values and
+the 10-min datasets), refused stations were never written, interrupted and repeated runs ended identical, and the
+cron's behaviour is unchanged. Their findings were about guards and checks narrower than the docs claimed.
+
+| Arm | Model | Executed | Wall time | Exit |
+|---|---|---|---|---|
+| Fable | claude-fable-5-2 (high) | yes | 38.7 min | 0 |
+| Sonnet | claude-sonnet-5-5 (xhigh) | yes | 75 min | 0 |
+
+**Verdicts and remedies:**
+
+| # | Finding (arm) | Verdict | How often | Remedy (Mike's ruling where marked) |
+|---|---|---|---|---|
+| 1 | `run` exits 0 with refusals; `--plant` passes on 0 tested (both) | verified (read) | uncommon | unreviewed refusals stop every command before any write; the number tested is printed and 0 fails |
+| 2 | The expected-empty check is circular: a missing file passes (both; Sonnet removed two) | verified (read) | uncommon | `index.json` decides: every listed file must be on disk (checked at start) and non-empty where expected |
+| 3 | A whole-entry swap in `FORMER_SITES`/`ARCHIVE_ONLY` passes (Sonnet ran it) | verified (read) | rare | the ref is tied to its site: the site list's `externalId` (live and moved refs), an id-less site-list entry at a retired row's coordinates, FENZ's name as the ref for the archive-only station; ids and sites unique (asserted) |
+| 4 | `new_stations` checked with `>`; `clashed` not fatal (Sonnet) | verified (read) | rare | exact equality and `clashed` fatal |
+| 5 | Nothing tests that `run` obeys the gate (both) | accepted (both ran it) | regression | `gate_mutants.py`: 8 cases with their reasons, including `run` on a fresh copy |
+| 6 | Adapter mutants survive (both) | accepted | - | 12 tests added (42); the adapter refuses one id for two refs; 30 of 30 mutants killed |
+| 7 | `verify_archive.py` covered hourly rain and temperature only (both) | verified (read) | - | every series, both directions, fill-only after 2021-01-27, the reviewed decisions |
+| 8 | Docs: the gap claim, slots of the 15 added stations, 30 tests, the working cache after a kill (both) | verified (Fable's gap and the slots, ran) | - | corrected |
+| a | Hourly means bridge gaps up to 3x the local spacing, 9.5 h at Molesworth (Fable) | verified (ran) | uncommon | PROVENANCE corrected; no toolkit change (Mike) |
+| b | `crofoot_hv` wind refused on 99 stored hours (Fable) | verified: the stored 2021 hours are daily 00:00 values; levels agree | - | let in by a reviewed override (Mike) |
+| c | `koromiko_hv` wind direction differs from the live record, TV 0.39 (Sonnet) | accepted | - | left out (Mike) |
+| d | RH, wind, direction and soil unchecked before 2021; a shift confined to them unchecked (Sonnet) | verified (read) | unknown | `archive.py years`: a per-year table a person scans before production; documented (Mike) |
+| e | The batch checks fire after the merge, in production after the publish (Sonnet) | verified (read) | rare | accepted as a limit; a fresh same-day dry run with the live site list before production (Mike) |
+
+**After the fixes (fresh copies of the live datasets, whole archive, `--sites` snapshot):**
+- **The gate:** 0 refused; Crofoot's wind let in, Koromiko's direction left out. `--plant shift` and `units`: 124
+  tested, 0 survivors.
+- **`run`, `former`, `verify`:** clean.
+- **`verify_archive.py`:** 0 values changed; 0 added after 2021-01-27 to an existing row; rain 1,146,250 hours, and the
+  sampled means of every series, equal; the 10-min points match the raw readings both ways at the 11 sample stations (13.1 M
+  stored, 12 readings not stored); Koromiko's direction absent, Crofoot's wind present.
+- **`gate_mutants.py`:** 8 of 8 as expected.
+- **Gate mutants** (`mutate_archive.py`; each check's unmutated baseline stays alive): 13 of 13 killed, among them
+  the lag test set to 0 and removed. A first variant with `LAG_RATIO` at 0.1 survived: it is not inert (a shift's
+  lag-0 misfit is still large enough to fail).
+- **The years table** (`archive-years.tsv`, 8,027 station-series-years): most large changes in wind direction are
+  years with little preferred direction (resultant length 0.15 or less). Three stand out: `kaiwhata_hv`'s direction
+  turns from about 220 to 350 degrees from 2018 on; `awatere_valley_hv`'s 2005 sits about 80 degrees off; and
+  `okato_hv` in 1997 has a median wind of 0.3 m/s (3.4-4.0 other years), a fixed direction and a high RH into 1998.
+
+**Release (2026-12-04):** 0.11.3 on PyPI (the wheel's 12 modules equal the reviewed working tree) and its base image on
+Docker Hub (Mike). `envlib-ingest-fenz`: floor `>=0.11.3` in `pyproject.toml`, the lock moved with `uv lock
+--upgrade-package envlib-ingest-base`, and `archive.py` starts and `verify` passes on the released package. The
+`Dockerfile` and the cron stay on 0.11.2.
+
+### Production (2026-12-04; Mike ran every write)
+
+- **The same-day dry run** (`~/data/fenz-backfill/dryrun-20261204`, `archive.py copies`, then the live site list):
+  Mike ran `copies`, `precheck` and `--plant shift`; I ran `--plant units`, `run`, `former`, `verify` and `years`.
+  - **The gate:** 0 of 130 stations refused against the live site list; both planted errors failed all 124 tested
+    stations.
+  - **`run` and `former`:** 55 batches, none unexpected.
+  - **`verify_archive.py`** against a pristine copy taken before `run`: 0 values changed, nothing added after
+    2021-01-27, rain and every series' sampled means equal to the raw files, and the 10-min readings equal both ways.
+  - **`years`:** the same table as on 2026-12-03.
+- **Production:** Mike ran `precheck`, `run`, `former` and `verify` against the commons, with a fresh `INGEST_DATA_DIR`,
+  between the 06:25 and 12:25 UTC cron slots; the gate refused none (`~/data/fenz-backfill/archive-gate.json`).
+- **Checked read-only afterwards** (scratchpad `check_prod.py`): each of the 11 live datasets equals the dry run in
+  every row and every value over the dry run's time axis (0 rows missing, 0 values differing, 0 dry-run values absent
+  live). They start 1996-02-12T05 (hourly; 10-min temperature, RH and wind), 2018-04-15 (soil) and 2012-11-01 (10-min
+  rain), with 227, 187, 209 and 224 rows. The catalogue entries agree.
+- **Still to confirm:** the first cron runs after the backfill (from 12:25 UTC 2026-12-04).
+
 ## Tracker history (the OPEN_WORK item's status text up to 2026-12-03, verbatim)
 
 - [ ] **[ingest/fenz] FENZ's stations into envlib** (added 2026-12-01, Mike: next after GDC). **Status 2026-12-02:** the plan is approved (draft 4, after plan review `fenz-plan-1`), and its record, with the code review and the open step-3 decision, is `planning/fenz.md`. Step 2 is done: toolkit 0.11.0 (the FENZ adapter and tethys reader, the reach clamp, the last-reading rule, the as-given backfill, and the operator and station-ref guards) passed code review `fenz-code-1` (Fable + Sonnet; 491 tests, 33 of 33 mutants killed). It is released (PyPI; the wheel equals git `979b028`; the Python 3.10 CI fix is `5eb798c`, test-only), and its base image `envlib-ingest-base:0.11.0` is published (Python 3.12, envlib 0.2.0, cfdb 0.12.1, ebooklet 0.13.2; the fenz, hilltop and runner modules import). Both repos exist (Mike, 2026-12-02: `envlib/envlib-ingest-fenz` and `envlib/envlib-ingest-fenz-restricted` on GitHub, `main`, initial commit only). **Step 1, the assessment, ran 2026-12-02** (uncommitted in `envlib-ingest-fenz`: `pull.py`, `assess.py`, `assessment/`). One pull of 332 sites (`hv`, `nw` and `ms`, councils skipped) found no failures and every unit as expected. Every tethys chunk was scanned for its ref and length. The drafts of `CO_LOCATED`, `RETIRED`, `EXTRA_IDS`, `EARLIER_NAMES` and the 10-min station tables pass the adapter's identity check; Mike ruled on the drafts' questions (`planning/fenz.md`, "Assessment"). **Step 3 is built, 2026-12-02, uncommitted** (plan approved after plan review `fenz-step3-plan-1`, Fable + Sonnet; record in `planning/fenz.md`, "Step 3"). It has two parts:

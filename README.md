@@ -850,6 +850,21 @@ predecessor system's (tethys's) FENZ history. The module docstring has the detai
   no other reading within 60 min is dropped, live and from tethys's 10-min readings. Dead rain gauges, wind vanes
   and soil probes serve no such value, so those series are not judged. Other lone readings are kept: a general
   rule removed real readings at gappy loggers.
+- **`FenzArchiveAdapter(archive_dir, series, ids=, stations=, retired=, files=)`** (0.11.3) reads FENZ's own archive
+  (a 2021 dump: one CliDB product per station and variable, one JSON file each) as a history source for
+  `runner.backfill`.
+  - **No identity logic:** `ids` maps each ref to its CliDB id, `stations` and `retired` are returned as given, and
+    `files` names each series' folder and measurement literally (the archive's names are irregular). An id for an
+    unlisted ref, one id for two refs, a ref both live and retired, or a missing folder refuses at construction.
+  - **The rules, in order:** keep only the ordinary flag (`dataFlags` 68, null `QAFlags`), convert (with
+    `archive_factor`/`archive_offset` where the archive's unit differs: wind speed is m/s there), snap, drop
+    conflicting duplicates, then the lone-00:00 rule on the whole record. The flag filter comes before deduplication,
+    so a logger reading that shares 00:00 with a daily noon observation (`73`/`5`) survives.
+  - **Missing data:** a missing file or an empty product is an empty record; a stamp not in UTC, or more than one
+    product in a file, refuses. `counts` totals what each rule dropped.
+  - **Rain slots:** pass no slot (no `SLOTS` entry) for the archive's hourly rain. A 10-min slot loses whole hours
+    next to an era change and in 30-min eras (plan review fenz-archive-plan-1); with no slot each reading is judged by
+    its own spacing, and no value differs either way.
 
 ---
 
