@@ -184,6 +184,111 @@ stays on 0.10.0 for its scratch week and moves to 0.11.x (now 0.11.2) after the 
 The guards are opt-in or inert for GDC. The operator guard is off without `ACCEPTED_SUFFIXES`, and the station_ref
 guard cannot trip, because no two of GDC's assessed sites share a location.
 
+## Plan 2, step A5: the scratch week's checks (2026-12-05)
+
+Run on 2026-12-04 between 19:20 and 21:30 UTC, after 90 hourly runs. The scripts are in `envlib-ingest-gdc/checks/a5/`
+(its README gives each command), and their inputs, outputs and logs are in `~/data/gdc-a5/`. The step's text is plan 2
+draft 4, A5, recovered from the plan session's transcript (the plan file was overwritten).
+
+- **Mike's rulings (2026-12-05):**
+  - **No deep history in the raw datasets.** They are real-time products. Older history is a council QA product, asked
+    of each council explicitly (whether the council answers "pull it from Hilltop" or runs a query itself). This
+    replaces phase B.
+  - **They take the 60 days of raw readings already cached** for the site assessment (2026-10-01 22:03 to 2026-11-30
+    21:45 UTC, 120 series, 0.378 GB from GDC): every subhourly station's `start` is 2026-10-02T00:00 in
+    `stations.py`, and production gets the same backfill right after its `create`.
+  - Server-side aggregation stays unused. Mike asked again; a real-time outage would read as 0 mm (East Cape at
+    Lighthouse, 2026-11-03 to 11-04, 29 hours of `Total` = 0.0), and the 7-day sweep cannot repair it, because the
+    readings never arrive.
+- **Check 1, replay** (`fetch_raw.py`, `replay_compare.py`). One fresh fetch of all 170 usable series over
+  2026-11-23T23:00 to 2026-12-04T19:37 UTC (46 s, 28 MB stored), built once with the runner's own `dataset_values`
+  and `build_local`, against the cron copy. Stage hourly: all 8,495 values identical. Every difference is one of:
+  - **GDC revised flow at 2600, 350, 396 and 397 between 2026-12-03 12:20 and 12-04 12:20 UTC.** Stage at those sites
+    is unchanged, so it looks like a re-rating. Stamps before 2026-11-27T12:00, the start of the last deep sweep, keep
+    the old values (Taruheru 2600: 4 to 8 times GDC's current values). This is the 7-day ruling working as designed.
+  - **Codes only at rain 176:** stored code 0 for 2026-11-24 01:00 to 11:00, now graded 500 by GDC.
+  - **The newest edge:** the 19:00 and 19:10 intervals arrived after the 19:20 run.
+  - No extra interval at an irregular station (D9) was found. The stored `dataset_version_id` equals config's for all
+    six datasets, so 0.11.2's stored-id refusal passes.
+- **Check 2, raw readings** (`raw_oracle.py`). An oracle with no toolkit code judges only clean intervals (the trapezoid
+  mean with readings at both ends and no wide gap; the right-closed sum with a reading in every slot) and the worst
+  NEMS code. The single build agrees at every clean interval (214,803), and no clean interval is missing. On the
+  cron copy every mismatch is one of check 1's differences.
+- **Check 3, tethys `gdc-env` 1H** (`tethys_fetch.py`, `tethys_compare.py`; joined on `station_id`). Every envlib
+  station is in tethys; tethys's extra stations are exactly the sites the licence rule leaves out (538, 5546, the ten
+  HBRC sites, the FENZ stations 2889 and 2890). The hours present match exactly. Flow 7,443 of 7,482 values equal,
+  stage 8,464 of 8,495, rain 14,705 of 14,706. The differences: tethys's 2026-12-04 18:00 hour (written at 18:45
+  while still filling; tethys has no coverage rule), older tethys values at 128 (11-24 01:00 to 11:00) and 541 (11-24
+  11:00) that GDC has since replaced (the fresh fetch matches envlib), and four single hours in the last decimal.
+  Tethys's hourly products: rain is a right-closed pandas sum labelled at interval start, with no coverage rule;
+  flow and stage are `discrete_resample` means; `last_value` is the reading interpolated to HH:00
+  (`tethys-extraction-gdc/env-raw/env_data.py`).
+- **Check 4, `last_value`.** Tethys's `last_value` equals the fresh reading interpolated to HH:00 at 7,139 of 7,150
+  hours (the 11 are 128's older values). Moving it to the 10-min mean from HH:00 (decided 2026-12-01) changes the
+  value by at most 1 % at 83 % of hours and 5 % at 96 %; the largest change is 50 % at Wharekahika (453).
+- **Check 5, runs and load.** swarm-cronjob started all 90 runs, 2026-12-01 02:20 to 2026-12-04 19:20 UTC, with no
+  gap; every run whose status it recorded completed (exit 0). The swarm keeps the last 5 tasks' logs: each run takes
+  about 4.5 min, most of it the fetch. From GDC: about 2 MB per hourly run and 45 MB per daily sweep (the plan's table
+  said 3 and 60 MB), with 170 GetData requests and 3 SiteLists. Pushed per run: about 0.32 MB of data groups, and each
+  dataset's commit reports a db object of about 0.87 MB (the backlog item "Each GDC commit reports a 0.87 MB db
+  object"). Alarms: scratch has no Sentry, so `alarm_replay.py` replays `fit_alarm` over all 90 run windows: 0 alarms
+  in 10,699 station-windows. It cannot see the daily unit check or fetch failures.
+- **Check 6, lease.** A 10-min dataset's whole session (values, merge, push, commit) takes 18 to 28 s on hourly runs,
+  against `LOCK_LEASE = 1500`. The 12:20 UTC deep run was not among the retained logs, so it is still to be measured.
+- **Check 7, the backfill (reduced by the rulings above).** GDC moved to toolkit 0.11.3 first (the floor, the
+  Dockerfile's base image and the image tag 0.2; the base image's packages match the lock and PyPI; `check` passes).
+  All 119 table stations fitted their interval over the cache (`fit_alarm` over each cached record: no alarm).
+  `checks/a5/backfill_60d.sh scratch 2026-11-24T01:00` then backfilled `--start 2026-10-02T00:00` in about 4 min,
+  2026-12-04 20:25 to 20:29 UTC: 1,273 hours and 7,638 10-min steps prepended in each dataset, `kept_existing` 0, and
+  only inactive sites skipped (empty record). Each push carried the new chunks plus, for the 10-min datasets, one
+  partly filled remote group repacked (60 to 116 existing members, 5 to 61 KB). The gate (`backfill_gate.py`, before
+  and after snapshots) passes:
+  - (a) every stored history value and code equals the runner's single build from the cache (1,049,697 values);
+  - (b) the oracle agrees at all 1,048,910 clean history intervals, with none missing;
+  - (c) the live period is unchanged at every station, from 2026-11-24T01:00 to 8 h before the first snapshot;
+  - (d) against tethys over the overlap: stage 12,851 of 12,859 equal. Flow 10,210 of 11,353: seven stations differ
+    in unbroken stretches from tethys's first hour (2026-11-07 12:00), with stage unchanged, so GDC revised the flow
+    after tethys fetched it. Rain 72,268 of 72,493: 160 of the 225 differences fall in the 11:00 UTC hour (23:00 to
+    24:00 NZST), where tethys holds 0 mm and the cache has rain (230 mm against tethys's 4.5 mm in all 225), which
+    looks like a seam in tethys's extraction at NZST midnight.
+  - **The first cron run after the backfill** (21:20 UTC, still toolkit 0.10.0) merged all six datasets normally. Gated
+    against the post-backfill snapshot, history and the older live period are unchanged. Against a fresh fetch
+    (21:30), its new hours match, except at station 188 (Maraetaha), which went quiet at 19:45 (rain at 19:49).
+    The cron stored 188's 19:00 hour from 45 min of readings (coverage exactly 0.75) and a 19:40 10-min rain total
+    from 9 of 10 minutes. The single build, now on toolkit 0.11.3, refuses both under the last-reading rule (0.11.0),
+    so this comparison differs in the toolkit version as well as the time: it shows what GDC's move to 0.11.3 fixes.
+- **Production (2026-12-05).** `create` (Mike, 04:54 to 04:57 UTC): six datasets with first stamp 2026-11-28T04:00, each
+  catalogue entry's id equal to config's and its remote under `envlib/gdc-env`; a `--local` dry run with the production
+  config had given the same first stamp minutes before. Then `backfill_60d.sh production 2026-11-28T04:00` (Mike,
+  05:00 to 05:04 UTC): 1,372 hours and 8,232 10-min steps prepended in each dataset, `kept_existing` 0, as in the dry
+  run. The gate passes (1,132,164 history values equal the single build from the cache; the oracle agrees at all
+  1,131,328 clean intervals; the live period unchanged) and its mutant fails as it should.
+  - **The history is GDC's data as served on 2026-11-30, accepted (Mike, 2026-12-05: "just meant as a raw short term
+    dataset").** Between the cache pull and 2026-12-05, GDC changed 12 of 119 series over 11-24 to 11-30, the span
+    both copies hold. Values changed at flow 2600 (the re-rating: the cache's values are about 7 times today's), 128
+    (about 6 %, with code 0 becoming 400), 350, 396 and 397, and at stage 128 (+4 cm, code 400). Only codes changed at
+    rain 128 and 176 and at 188's three series. Stage 5762 gained 125 late readings. The live period from
+    2026-11-28T04:00 was fetched on the day of `create`, so those six series step at the seam (Taruheru flow drops
+    about sevenfold). Revisions before 11-24 were not measured. Re-pulling the cache before the backfill would have
+    avoided the step; a later council would check the cache's age, and re-pull it if GDC-style batch processing has
+    happened since.
+  - **Deployed and checked.** Mike deployed `docker-swarm.yml` as the stack `gdc-env-envlib` (image `envlib-ingest-gdc:0.2`,
+    hourly at :35; swarm-cronjob registered it at 05:19 UTC). Its first run (05:35:33 to 05:39:50 UTC) merged all six
+    datasets with no warning, alarm or hole. A fresh fetch at 05:40 (`A5_PUB_START=2026-11-28T04:00`,
+    `A5_DB_URL=…/envlib/gdc-env`) equals the stored values from the first stamp to the newest hour in all six datasets
+    (140,871 values), except 42 10-min rain values from readings that arrived after the run.
+- **The checks' own failures, each a defect in the check:** the first tethys join found no common station, because a
+  partly pulled EDataset file reads unpulled chunks as fill (`replay_compare.py` now loads each copy whole); and the
+  first backfill gate compared packed stored values with unpacked floats (it now allows half a unit of the last
+  decimal). Every comparison was made to fail on planted defects: `replay_compare_mutant.py`, `raw_oracle_mutant.py`,
+  `backfill_gate_mutant.py`, and the alarm replay with two stations decimated to 20-min logging (alarms in all 90
+  runs).
+- **Found on the way:** in cfdb 0.12.1, after `Coordinate.prepend`, a write with a bare `[:]` or `.loc[:]` on a
+  variable miscomputes its shape (the axis origin is counted twice: `(33, 2805)` for a `(33, 1532)` variable), while
+  `[:, :]` works and reads are right. The toolkit's merge writes with explicit two-dimensional slices, so the
+  backfill was not affected. It is a known cfdb bug, now seen on the ts_ortho layout: envlib's `OPEN_WORK.md`,
+  "[cfdb] Writing to a multi-dimensional variable fails once a NON-first coordinate has a nonzero origin".
+
 ## The tracker item's detail (moved from OPEN_WORK 2026-12-03, verbatim)
 
 These sub-bullets of the OPEN_WORK item "Move the Hilltop councils from tethys to envlib, and keep tethys fed until its last consumer moves" were moved here unchanged when the item passed the tracker's size limit. The item keeps a short version, its statuses and its close-check.
