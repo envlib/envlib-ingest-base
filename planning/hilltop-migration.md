@@ -289,6 +289,112 @@ draft 4, A5, recovered from the plan session's transcript (the plan file was ove
   backfill was not affected. It is a known cfdb bug, now seen on the ts_ortho layout: envlib's `OPEN_WORK.md`,
   "[cfdb] Writing to a multi-dimensional variable fails once a NON-first coordinate has a nonzero origin".
 
+## The envlib→tethys feed (2026-12-05)
+
+The job that keeps tethys's products current from envlib, so a council's tethys extraction can stop. Repo
+`tethys-ts/tethys-extraction-envlib` (local `~/git/tethys-repos/tethys-extraction-envlib`); its README holds the
+operation, the secrets and the limits. The window is `window_hours` in its `transfers.yml`, and each council's
+schedule is in its `docker-swarm.yml`.
+
+- **Decisions (Mike, 2026-12-05):**
+  - `last_value` and 1H only; tethys needs 2 weeks;
+  - tethys-utils' normal merge (new values win, older rows stay), replacing the earlier "rewrite, never merge";
+  - each run writes the last 7 days (envlib's own revision window), plus 2 h for the 12:20 UTC daily sweep;
+  - one cron service per council, in one stack, so each council has its own schedule;
+  - GDC's three 24H products and the stations envlib leaves out (the two GNS-contract sites and the 12 HBRC and FENZ
+    rain sites) may go stale.
+- **Shape.** One envlib-api `/area` request per product, on the internal address (no `CF-Ray`, Cloudflare
+  `CDN-Loop` or public `Host`, so no quota; `envlib-api/envlib_api/api/client.py:50-62`). Measured through the public
+  host for 14 days: 1.8 to 2.7 s and 1 to 2 MB per collection, against 22.6 s for 29 per-station requests.
+  `last_value` is the 10-min collection with `step=PT1H` (the 10-min mean from HH:00, decided 2026-12-01).
+- **Plan review, round `tethys-feed-plan-1`** (Fable high, Sonnet 5.5 xhigh; synthesis at
+  `~/git/ai-review-harness/results/tethys-feed-plan-1/synthesis.md`). Both arms drove tethys-utils 0.7.36 against
+  moto. The merge behaves as planned on a clean run. But tethys-utils swallows failed reads (the bare `except`s in
+  `tethys_utils/s3.py:262-291`; `tethysts/main.py:140-149` never calls `.result()` on its thread pool), so about
+  five read points each let a run exit 0 after replacing history, dropping stations or dropping catalogue entries.
+  Two plain crashes were also found: tethys-utils' merge needs `public_url` (`misc.py:586-594`), and a station with
+  no values in the window raises for the whole run (`processing.py:1125`). The remedies Mike accepted: a guard on
+  the staged objects before upload; the startup refusal unless tethys-utils is 0.7.36 (the guard uses private
+  names); `public_url` per row; skipping empty stations; `timeout 20m`; a 503 retried after `Retry-After`; a raise
+  when a product's newest value is more than 3 h old; one secret per council; and a moto rehearsal.
+- **Rehearsal** (`checks/rehearse.py`, logs in `~/data/tethys-feed-rehearsal/logs/`). A moto copy of GDC's live
+  tethys objects (183 objects, 2.8 MB, taken 2026-12-05 07:48 UTC):
+  - **Clean run:** about 20 s. Every envlib value in the window is in tethys (25,170 values: 4,928 + 4,957 + 5,598 +
+    9,687, none missing or differing). Every seed row outside the window or at an unwritten station is kept
+    unchanged (601,161 rows). All 7 catalogue ids are kept.
+  - **Failure modes** (`rehearse-20261205T0758.log`): each public read of `datasets.json` (8 reads), of the
+    `last_value` stations file (3) and of the flow 1H manifest (4) was failed in turn after the baseline read, plus
+    every `datasets.json` read at once: 13 modes. With the guard off, 9 damaged the bucket, reproducing the arms'
+    findings:
+    - one dataset's history replaced (4 modes);
+    - the licence-excluded stations dropped from all four stations files;
+    - the 24H ids dropped from the catalogue;
+    - 2 stations dropped from `last_value`;
+    - 2 stations' chunks lost from the manifest;
+    - all of them at once.
+
+    With the guard on, each of the 9 exited 1 with the bucket byte-identical. Three modes looked harmless (exit 0, a
+    normal write); the code review showed they had injected nothing (see below). One crashes inside tethys-utils
+    (`TypeError`, exit 1, nothing written).
+  - **`checks/compare.py --self-test` on the rehearsed bucket:** the data passes, and each of the seven planted
+    defects fails on the check it targets.
+  - **The image:** built locally on `mullenkamp/tethys-extraction-base:1.13`. Its tethys-utils, tethysts and
+    tethys-data-models sources are identical to the rehearsal environment's (36 files hashed).
+- **The rehearsal's own failure** (a defect in the check): the first full run reported PASS while 12 of its 13 modes
+  had crashed in seconds for an unrelated reason. Two rehearsals had shared one local secret path, so the second
+  re-pointed the first one's runs at its own proxy, which had exited. The secret path is now unique per rehearsal.
+  The modes were re-run alone, giving the results above.
+- **Baseline for the cutover check:** `checks/baseline-gdc.json`, live tethys at 2026-12-05 17:47 UTC: 7 datasets;
+  31, 31, 35 and 69 stations. It now records each station's first non-null value, replacing the 07:55 snapshot,
+  which held only `from_date`.
+- **Code review, round `tethys-feed-code-1`** (Fable high, Sonnet 5.5 xhigh, run 2026-12-05 22:40 NZDT; synthesis
+  at `~/git/ai-review-harness/results/tethys-feed-code-1/synthesis.md`). Neither arm found a way for a guarded run
+  to damage the bucket. Between them they injected about 20 failure shapes beyond the rehearsal's, and neither
+  found a false alarm. The defects found were in the checks and the alarm path:
+  - `compare.py` and `rehearse.py` read tethys's `precision` (a step size, 0.0001) as a count of decimals, so they
+    accepted values about 0.5 units off;
+  - a run killed by `timeout`, and every refusal at start-up, reached no Sentry;
+  - one product's failure stopped all four;
+  - the baseline reads had no retry;
+  - `compare.py` had gaps: a 14-day history floor, no envlib station-set check, and a quiet window that ended at :46;
+  - 3 of the rehearsal's 13 modes injected nothing. Its read log was taken after its own read-back, so the 3
+    "harmless" modes reported above were not failures of `feed.py` at all.
+
+  Mike accepted every remedy proposed, and all are in:
+  - a tolerance of half a step, or the merge's rtol 1e-5 where larger;
+  - Sentry first, and SIGTERM turned into an error (checked against a local stand-in Sentry: the killed run sends
+    `FeedError: killed by SIGTERM…`);
+  - per-product writes, and baseline reads tried three times;
+  - check b against each station's baseline first value, the envlib station set, and quiet :35–:59;
+  - in the rehearsal: the read log taken before the read-back, every mode required to fire, and a guarded refusal
+    required to be the guard's own (or a crash before any upload);
+  - the guard also requires the entries of unwritten stations to stay unchanged.
+
+  Documented in the README: tethys-utils' rtol 1e-5 merge; one version per fed dataset; a corrupt body is swallowed
+  without a log line; the Fernet key line.
+- **Rehearsal after the review fixes** (`rehearse-20261205T1748.log`, a fresh seed taken 17:48 UTC):
+  - **clean run:** 25,166 envlib values, none missing or differing; 602,791 seed rows kept unchanged;
+  - **`compare.py --self-test`:** passes, and each of its 11 planted defects fails on its check;
+  - **failure modes:** 10, every one of which fired (`feed.py` makes 7, 2 and 3 reads of the three targets). With
+    the guard off, 9 damaged the bucket; with the guard on, the guard itself refused each of the 9, with the bucket
+    byte-identical. The tenth crashes inside tethys-utils (`TypeError`) before any upload.
+- **Cutover (2026-12-05/06).**
+  - **Mike's steps:** he created `tethys-ts/tethys-extraction-envlib` on GitHub and committed and pushed the code
+    (`390070f`, 2026-12-06 11:51 NZDT, the code the image was built from), built and pushed image `0.1`, created the secret `tethys_feed_gdc` from
+    `gdc-env-raw`'s bucket key and Sentry DSN, removed the stack `gdc-env-raw`, and deployed the stack
+    `tethys-extraction-envlib`.
+  - **Deployment, checked read-only on `uswest11`:** the `gdc` service is on `envlib_api_edge`, and swarm-cronjob
+    registered it at 22:52:49 UTC (`45 * * * *`).
+  - **The first two runs** (23:45 and 00:45 UTC) both completed, each with
+    `-- guard: the staged objects keep every dataset, station and chunk tethys held…`. The first wrote 29, 29, 33
+    and 57 stations, with `last_value` newest at 2026-12-06 00:00.
+  - **`checks/compare.py` on live tethys** at 01:13 UTC: PASS. Of 25,017 envlib values (4,899 + 4,928 + 5,557 +
+    9,633), none missing or differing; every baseline dataset and station listed; every station's first value where
+    it was.
+  - **A tethysts read of `last_value`** (Hikuwai at Willowflat, Waipaoa at Waipaoa Station): newest value at
+    2026-12-06 00:00, 685 rows from 2026-11-07 12:00. The history is intact.
+  - Log: `~/data/tethys-feed-rehearsal/logs/first-runs-20261206T0113.log`.
+
 ## The tracker item's detail (moved from OPEN_WORK 2026-12-03, verbatim)
 
 These sub-bullets of the OPEN_WORK item "Move the Hilltop councils from tethys to envlib, and keep tethys fed until its last consumer moves" were moved here unchanged when the item passed the tracker's size limit. The item keeps a short version, its statuses and its close-check.
