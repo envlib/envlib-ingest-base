@@ -231,7 +231,7 @@ draft 4, A5, recovered from the plan session's transcript (the plan file was ove
   about 4.5 min, most of it the fetch. From GDC: about 2 MB per hourly run and 45 MB per daily sweep (the plan's table
   said 3 and 60 MB), with 170 GetData requests and 3 SiteLists. Pushed per run: about 0.32 MB of data groups, and each
   dataset's commit reports a db object of about 0.87 MB (the backlog item "Each GDC commit reports a 0.87 MB db
-  object"). Alarms: scratch has no Sentry, so `alarm_replay.py` replays `fit_alarm` over all 90 run windows: 0 alarms
+  object", closed 2026-12-07: explained, in `OPEN_WORK_DONE.md`). Alarms: scratch has no Sentry, so `alarm_replay.py` replays `fit_alarm` over all 90 run windows: 0 alarms
   in 10,699 station-windows. It cannot see the daily unit check or fetch failures.
 - **Check 6, lease.** A 10-min dataset's whole session (values, merge, push, commit) takes 18 to 28 s on hourly runs,
   against `LOCK_LEASE = 1500`. The 12:20 UTC deep run was not among the retained logs, so it is still to be measured.
@@ -394,6 +394,12 @@ schedule is in its `docker-swarm.yml`.
   - **A tethysts read of `last_value`** (Hikuwai at Willowflat, Waipaoa at Waipaoa Station): newest value at
     2026-12-06 00:00, 685 rows from 2026-11-07 12:00. The history is intact.
   - Log: `~/data/tethys-feed-rehearsal/logs/first-runs-20261206T0113.log`.
+- **The first day of unattended runs (checked 2026-12-07 01:23 UTC, read-only).** swarm-cronjob started all 26 runs from
+  2026-12-05 23:45 to 2026-12-07 00:45 UTC, with no skip; every task the swarm still kept exited 0, and a read at
+  2026-12-06 19:22 UTC saw the guard pass on each kept task. `checks/compare.py --transfer gdc` passed at 19:22 UTC and
+  again at 01:23 UTC, after the runs that follow the 12:35 UTC deep run (0 of 25,017 envlib values missing or
+  differing). Still to see: a Sentry email for a feed failure (the OPEN_WORK item "The envlib→tethys feed over a day of
+  unattended runs, and its alerts").
 
 ## The tracker item's detail (moved from OPEN_WORK 2026-12-03, verbatim)
 
