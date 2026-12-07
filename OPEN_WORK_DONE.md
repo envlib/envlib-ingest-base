@@ -4,6 +4,25 @@ Completed items from `OPEN_WORK.md` (the datasets/ingestion track), moved here o
 
 ## Done (newest first)
 
+- [x] **[ingest/fenz] `metservice-relative-humidity`: one object answers B2 500** — **CLOSED 2026-12-08: the
+  close-check passed.** The deployed restricted envlib-api (`api-restricted.envlib.xyz`) lists both
+  `metservice-relative-humidity` datasets in `/collections`, and an area query on 2026-12-07 returns values from
+  each (1 h: 54 of 56 stations; 10 min: 54 of 54). The object was replaced by a later run, not repaired; whether
+  B2's 500 was a passing incident is unknown, and nothing else showed it.
+  - *History:* **[ingest/fenz] `metservice-relative-humidity`: one object answers B2 500** (added 2026-12-07, found by
+  both arms of envlib-api's plan review `restricted-api-plan-1`). In the restricted catalogue, the object
+  `metservice-relative-humidity/0.d7cd1217883e4` in MetService's member bucket answers `HEAD` 200 but `GET` 500
+  (`{"code": "internal_error", "message": "internal incident"}`). Its upload time is 2026-12-07T00:47:38Z (around
+  the 00:45 cron). Both arms saw it fail for several minutes from 03:20 UTC, and it still failed when re-checked
+  later that hour; the neighbouring `metservice-temperature` objects answer normally.
+  - **Effect:** any reader of that dataset fails on that object. The restricted envlib-api leaves the dataset out
+    of `/collections` (502 `UpstreamError`, logged as `left out`), while its refresher, healthcheck and `status`
+    stay green, because they read only the indexes.
+  - **Status (2026-12-07, evening):** the object now answers 404, so a later run most likely replaced that chunk
+    under a new key. Both arms of the code review `restricted-api-code-1` then served all 18 restricted datasets
+    locally, `metservice-relative-humidity` included (one arm saw a transient "left out" during its first cycle).
+  - **Close-check (reworded: the object was replaced, not repaired):** the deployed restricted instance's
+    `/collections` lists the dataset, and an area query on a recent day returns non-empty values from it.
 - [x] **[ingest/gdc] Calibrate GDC's `LOCK_LEASE` from a deep run** — **CLOSED 2026-12-07 by Mike's ruling, without the deep-run measurement:** `config.LOCK_LEASE` stays as it is (Mike, 2026-12-07, the same ruling as for FENZ). Hourly holds are 16–22 s for the 10-min datasets; the deep run's hold was never read (Mike stopped the scheduled log read rather than leave it pending). Accepted limit: if a deep run ever outlasted the lease, its commit is fenced (refused and reported), not written, so the cost is one failed deep run, not damage.
   - *History:* **[ingest/gdc] Calibrate GDC's `LOCK_LEASE` from a deep run** (added 2026-12-05, split from the closed plan-2 item). `config.LOCK_LEASE = 1500` s is ECan's value. Hourly sessions of the 10-min datasets take 18–28 s (whole session including values, merge, push and commit); the 12:35 UTC deep run's session has not been measured, because the swarm keeps a task's log only until five more runs have started. **Hourly runs, measured 2026-12-07** (`planning/readonly-checks-2026-12-07/holds.py` over the 14:35–18:35 UTC runs of 2026-12-06): an upper bound on each hold, the time between consecutive datasets' `stations merged` lines, is 16–22 s for the three 10-min datasets; the hourly gage-height and rain bounds (44–83 s) also hold those series' fetches. A read of the log at 13:15 UTC on 2026-12-07, which keeps the 12:35 deep run, was left running. **Close-check:** a deep run's per-dataset session lengths are read from the stack `gdc-env-envlib`'s log, and `LOCK_LEASE` is set from them with a margin.
 

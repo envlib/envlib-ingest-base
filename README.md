@@ -687,6 +687,16 @@ modal logging interval sampled at the most recently reporting sites. One SiteLis
 python -m envlib_ingest_base.hilltop_survey --base-url http://hilltop.gdc.govt.nz/ --hts data.hts --out survey/
 ```
 
+It also counts each measurement's sites by `RecordingAuthority1`. On a server whose site list is mostly sites of
+no interest (MDC's lists 4,491 sites, most of them water meters), `--measurement` limits the survey to the sites
+serving the named measurements (repeatable, one SiteList each); other measurements at those sites are still
+reported, counted only there:
+
+```bash
+python -m envlib_ingest_base.hilltop_survey --base-url http://hydro.marlborough.govt.nz/ --hts data.hts \
+  --out survey/ --measurement Flow --measurement Stage --measurement Rainfall
+```
+
 **For the runner**, `hilltop.HilltopAdapter(source, series, usable=, cache_dir=)` implements `runner.Adapter`:
 one SiteList per series per run, fetches by the configured measurement name and unit, the daily measurement
 check through each site's MeasurementList, and `record` from the raw cache. `usable(site_id, row)` is the
