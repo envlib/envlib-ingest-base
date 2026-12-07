@@ -398,8 +398,11 @@ schedule is in its `docker-swarm.yml`.
   2026-12-05 23:45 to 2026-12-07 00:45 UTC, with no skip; every task the swarm still kept exited 0, and a read at
   2026-12-06 19:22 UTC saw the guard pass on each kept task. `checks/compare.py --transfer gdc` passed at 19:22 UTC and
   again at 01:23 UTC, after the runs that follow the 12:35 UTC deep run (0 of 25,017 envlib values missing or
-  differing). Still to see: a Sentry email for a feed failure (the OPEN_WORK item "The envlib→tethys feed over a day of
-  unattended runs, and its alerts").
+  differing).
+- **The alert (2026-12-07).** Mike ran `feed.py --transfer alert-check-20261207 --secret ~/.envlib/tethys_feed_gdc.yml`
+  from his machine: it fails with `FeedError` right after Sentry starts, before any read or write, and the feed's Sentry
+  project (the old GDC extraction's) emailed him. That closed the item "The envlib→tethys feed over a day of
+  unattended runs, and its alerts" (`OPEN_WORK_DONE.md`).
 
 ## The tracker item's detail (moved from OPEN_WORK 2026-12-03, verbatim)
 
