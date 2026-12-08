@@ -12,7 +12,16 @@ import tracemalloc
 import numpy as np
 import pytest
 
-from envlib_ingest_base.intervals import current_interval, fit_report, monthly_fit, propose_start, subhourly_series
+from envlib_ingest_base.intervals import (
+    EVENT_SHARE_FLAG,
+    current_interval,
+    event_share,
+    fit_report,
+    mean_fit,
+    monthly_fit,
+    propose_start,
+    subhourly_series,
+)
 
 
 def era(a, b, step_min, offset_s=0):
@@ -157,9 +166,113 @@ def test_subhourly_series_cuts_at_the_configured_start():
     assert tt.size == 12
 
 
-def test_mean_is_not_a_subhourly_statistic():
+def test_mean_is_judged_by_monthly_fit_only():
+    # the assessment judges a mean by its own rule (0.12.0); the slot and straddle measures stay point/sum only
+    assert monthly_fit([np.datetime64('2026-01-01')], [1.0], statistic='mean', freq='5min')[0]['stored_frac'] is None
     with pytest.raises(ValueError, match='statistic'):
-        monthly_fit([np.datetime64('2026-01-01')], [1.0], statistic='mean', freq='5min')
+        fit_report([np.datetime64('2026-01-01')] * 2, [1.0, 1.0], statistic='mean', freq='5min')
+    with pytest.raises(ValueError, match='statistic'):
+        subhourly_series([np.datetime64('2026-01-01')], [1.0], statistic='mean', freq='5min')
+
+
+def _stamps(start, end, step_s, offset_s=0):
+    return np.arange(np.datetime64(start, 's') + np.timedelta64(offset_s, 's'), np.datetime64(end, 's'),
+                     np.timedelta64(step_s, 's')).astype('datetime64[us]')  # fmt: skip
+
+
+def test_the_mean_fit_rule_is_logging_at_or_finer_than_the_interval_whatever_the_phase_or_losses():
+    doctors_creek = _stamps('2026-11-01', '2026-11-03', 300, offset_s=72)  # 5-min flow at :x1:12, off the grid
+    assert mean_fit(doctors_creek, '10min') == (True, 300.0)
+    lossy = np.delete(doctors_creek, np.arange(3, doctors_creek.size, 7))  # drops one reading in seven
+    assert mean_fit(lossy, '10min')[0] is True
+    assert mean_fit(_stamps('2026-11-01', '2026-11-03', 600), '10min') == (True, 600.0)  # at the interval: fits
+    assert mean_fit(_stamps('2026-11-01', '2026-11-03', 900), '10min') == (False, 900.0)
+    assert mean_fit(doctors_creek[:1], '10min') == (None, None)
+    # the point measure the assessment used before: the off-grid logger stores nothing
+    off = monthly_fit(doctors_creek, np.ones(doctors_creek.size), statistic='point', freq='10min')
+    assert off[0]['stored_frac'] == 0.0
+    assert monthly_fit(doctors_creek, np.ones(doctors_creek.size), statistic='mean', freq='10min')[0][
+        'stored_frac'] == 1.0  # fmt: skip
+
+
+def test_a_mean_month_is_graded_by_its_days_and_days_without_a_reading_are_neutral():
+    fine = _stamps('2026-07-01', '2026-09-01', 300)
+    coarse = _stamps('2026-09-01', '2026-09-11', 900)  # ten coarse days at the start of September
+    fine_rest = _stamps('2026-09-11', '2026-12-01', 300)
+    t = np.concatenate([fine, coarse, fine_rest])
+    rows = {r['month']: r for r in monthly_fit(t, np.ones(t.size), statistic='mean', freq='10min')}
+    assert rows['2026-09']['expected'] == 30
+    assert rows['2026-09']['stored_frac'] == pytest.approx(20 / 30)  # graded, not 0.0
+    assert propose_start(list(rows.values())) == np.datetime64('2026-07-01')  # one weak month is tolerated
+    # a month with no reading at all is neutral
+    gap = np.concatenate([_stamps('2026-06-01', '2026-08-01', 300), _stamps('2026-09-01', '2026-10-01', 300)])
+    rows_gap = monthly_fit(gap, np.ones(gap.size), statistic='mean', freq='10min')
+    assert [r['month'] for r in rows_gap] == ['2026-06', '2026-07', '2026-09']
+    assert propose_start(rows_gap) == np.datetime64('2026-06-01')
+    # stray readings after an outage are judged by their long spacing: misfits, so the run ends (the cautious
+    # direction, Mike 2026-12-08; code review mdc-gaps-code-1, finding 1)
+    stray = np.array([np.datetime64(f'2026-09-{d:02d}T06:00', 'us') for d in (3, 9, 15, 21)])
+    t2 = np.concatenate([_stamps('2026-06-01', '2026-09-01', 300), stray])
+    rows2 = monthly_fit(t2, np.ones(t2.size), statistic='mean', freq='10min')
+    assert [r['stored_frac'] for r in rows2] == [1.0, 1.0, 1.0, 0.0]
+    assert propose_start(rows2) is None
+    # a coarse logger is judged a misfit every day
+    coarse = _stamps('2026-06-01', '2026-08-01', 1800)
+    assert propose_start(monthly_fit(coarse, np.ones(coarse.size), statistic='mean', freq='10min')) is None
+
+
+def test_a_day_is_judged_by_the_spacings_that_end_in_it():
+    # 31 Oct 23:58, 1 Nov 00:05 (7 min later), 2 Nov 00:05 (a day later): 1 Nov fits, 2 Nov does not, and 31 Oct
+    # (the first reading) has nothing to judge
+    t = np.array(['2026-10-31T23:58', '2026-11-01T00:05', '2026-11-02T00:05'], dtype='datetime64[us]')
+    rows = {r['month']: r for r in monthly_fit(t, np.ones(3), statistic='mean', freq='10min')}
+    assert rows['2026-10']['stored_frac'] is None
+    assert (rows['2026-11']['expected'], rows['2026-11']['stored']) == (2, 1)
+
+
+@pytest.mark.parametrize('step_min', [1440, 10080])
+def test_a_station_that_now_logs_daily_or_weekly_gets_no_start(step_min):
+    # a day with one reading used to be neutral, so the start walked back to the old 5-min era (code review
+    # mdc-gaps-code-1, finding 1, Sonnet): 7 daily readings would have stored 864 interpolated 10-min values
+    t = np.concatenate([_stamps('2025-01-01', '2026-03-01', 300), _stamps('2026-03-01', '2026-12-01', step_min * 60)])
+    assert propose_start(monthly_fit(t, np.ones(t.size), statistic='mean', freq='10min')) is None
+
+
+def test_a_days_modal_spacing_matches_mean_fit_ties_included():
+    # a day with as many 5-min as 15-min spacings: the tie goes to the smaller (as _modal_diff breaks it), so the day
+    # fits a 10-min mean
+    day = np.datetime64('2026-11-01T00:00', 'us')
+    steps = np.r_[np.full(40, 300), np.full(40, 900)]
+    t = day + np.cumsum(np.r_[0, steps]).astype('timedelta64[s]')
+    assert mean_fit(t, '10min') == (True, 300.0)
+    rows = monthly_fit(t, np.ones(t.size), statistic='mean', freq='10min')
+    assert rows[0]['stored_frac'] == 1.0
+    # and on irregular data, every day is judged by the modal of the spacings that end in it (the day's readings and
+    # the one before its first), as mean_fit judges those stamps
+    rng = np.random.default_rng(3)
+    t = np.datetime64('2026-11-01', 'us') + np.sort(rng.choice(30 * 288, 3000, replace=False)).astype(
+        'timedelta64[m]') * 5  # fmt: skip
+    days = t.astype('int64') // 86_400_000_000
+    want = []
+    for d in np.unique(days[1:]):
+        idx = np.flatnonzero(days == d)
+        stamps = t[max(idx[0] - 1, 0) : idx[-1] + 1]  # with the reading before the day's first
+        want.append(mean_fit(stamps, '10min')[0])
+    got = monthly_fit(t, np.ones(t.size), statistic='mean', freq='10min')[0]
+    assert (got['expected'], got['stored']) == (len(want), sum(want))
+
+
+def test_event_share_separates_tips_from_slot_totals_whatever_the_clock_offset():
+    hb = _stamps('2026-10-10', '2026-10-12', 3600)
+    tips = np.array([np.datetime64('2026-10-10T05:12:07', 'us') + np.timedelta64(k * 977, 's') for k in range(20)])
+    t = np.sort(np.concatenate([hb, tips]))
+    v = np.where(np.isin(t, tips), 0.5, 0.0)
+    assert event_share(t, v) > EVENT_SHARE_FLAG
+    slot = _stamps('2026-10-10', '2026-10-12', 600, offset_s=72)  # a 10-min slot gauge whose clock runs 72 s late
+    sv = np.where(np.arange(slot.size) % 5 == 0, 0.2, 0.0)
+    assert event_share(slot, sv) == 0.0
+    assert event_share(slot, np.zeros(slot.size)) is None  # a dry sample cannot be judged
+    assert event_share(slot[:1], sv[:1]) is None
 
 
 def _lossy_ten_minute_gauge():

@@ -416,6 +416,79 @@ def _straddled_labels(t, lab, span, freq_us: int) -> np.ndarray:
     return np.unique(np.repeat(first, n) + offsets * freq_us)
 
 
+def _alive_coverage(t, freq_us: int, gap_us: int) -> tuple[np.ndarray, np.ndarray]:
+    """Alive time per interval for an event logger: the segments between consecutive stamps no more than
+    ``gap_us`` apart, cut at the interval boundaries. Returns (interval labels, alive time in us), only for
+    intervals with alive time. Its own function, so the mean engine is never touched by the event sum."""
+    if t.size < 2:  # noqa: PLR2004 - a segment needs two stamps
+        return np.empty(0, 'int64'), np.empty(0, 'float64')
+    a, b = t[:-1], t[1:]
+    ok = (b - a) <= gap_us
+    a, b = a[ok], b[ok]
+    if a.size == 0:
+        return np.empty(0, 'int64'), np.empty(0, 'float64')
+    first = (a // freq_us) * freq_us  # the interval holding the segment's start
+    last = ((b - 1) // freq_us) * freq_us  # the interval holding its last instant (an end at L + f stays out of L + f)
+    n = (last - first) // freq_us + 1
+    lab = np.repeat(first, n) + (np.arange(int(n.sum())) - np.repeat(np.cumsum(n) - n, n)) * freq_us
+    lo = np.maximum(np.repeat(a, n), lab)
+    hi = np.minimum(np.repeat(b, n), lab + freq_us)
+    ul, inv = np.unique(lab, return_inverse=True)
+    return ul, np.bincount(inv, weights=(hi - lo).astype('float64'))
+
+
+def _resample_events(
+    times, values, *, freq='1h', max_gap=None, gap_multiplier=3.0, min_coverage=0.75, round_to=None
+) -> tuple[np.ndarray, np.ndarray]:
+    """Right-closed interval sum of an EVENT logger: a tipping bucket that logs each tip as it happens, with a
+    0 reading (a heartbeat) at a fixed interval while it runs.
+
+    The total of ``(L, L + freq]`` is every reading in it, zeros included. There is no slot: a tip is an
+    instant, so no reading straddles a boundary, and none is marked. Whether an interval is known is judged
+    by the logger's liveness instead of by slots: consecutive readings (tips or heartbeats) no more than
+    ``max_gap`` apart make the time between them alive, and an interval alive for at least ``min_coverage``
+    of its length is output, as ``0.0`` when it holds no reading. A silence longer than ``max_gap`` is an
+    outage, never a dry spell. The interval holding the first stamp is never output (its start is unknown),
+    as for the slot sum. ``max_gap`` is required (it is the source's heartbeat tolerance, decided in config);
+    ``gap_multiplier`` is unused, because a local median of event spacing shrinks in a storm. A NaN
+    (a slot logger's missing-slot marker) refuses.
+
+    Readings on one stamp merge by their maximum (a mean would halve a tip that shares its stamp with a
+    heartbeat). Through the Hilltop adapter they never arrive: ``hilltop._dedupe`` drops an exact repeat, and both
+    readings of a stamp served with two values, so a tip on a heartbeat's stamp is lost there (README, limits).
+
+    Limits: a dead stretch up to ``max_gap`` reads dry; a logger without heartbeats loses its dry hours and
+    the wet hours next to its silences; a tip delivered after the heartbeat that follows it reads low until
+    a later fetch includes it."""
+    del gap_multiplier  # the event sum's gap is absolute
+    if max_gap is None:
+        msg = 'the event sum needs max_gap (the longest silence that is still a live logger)'
+        raise ValueError(msg)
+    freq_us, gap_us = _freq_us(freq), _freq_us(max_gap)
+    t, v = _prep(times, values, round_to, collapse=False, keep_nan=True)
+    if np.isnan(v).any():
+        msg = 'the event sum takes no missing-slot markers (NaN): they belong to slot logging'
+        raise ValueError(msg)
+    if t.size == 0:
+        return _empty()
+    if t.size > 1 and np.any(np.diff(t) == 0):
+        # one stamp served twice: a repeated tip counts once, and a tip beside a heartbeat keeps its depth (a
+        # mean would halve it); two real tips in one stamp are not told apart
+        t, inv = np.unique(t, return_inverse=True)
+        mx = np.full(t.size, -np.inf)
+        np.maximum.at(mx, inv, v)
+        v = mx
+    lab = ((t - 1) // freq_us) * freq_us  # right-closed, left-labeled
+    ul, inv = np.unique(lab, return_inverse=True)
+    sums = np.bincount(inv, weights=v)
+    cl, cov = _alive_coverage(t, freq_us, gap_us)
+    keep = (cov >= min_coverage * freq_us) & (cl != _first_label(t, freq_us))
+    cl = cl[keep]
+    pos = np.clip(np.searchsorted(ul, cl), 0, ul.size - 1)
+    vals = np.where(ul[pos] == cl, sums[pos], 0.0)
+    return cl.astype('datetime64[us]'), vals
+
+
 def _resample_point(
     times,
     values,
@@ -518,7 +591,16 @@ _STATISTICS = {'mean': _resample_mean, 'sum': _resample_sum, 'point': _resample_
 
 
 def resample(
-    times, values, *, statistic='mean', freq='1h', max_gap=None, gap_multiplier=3.0, min_coverage=0.75, round_to=None
+    times,
+    values,
+    *,
+    statistic='mean',
+    freq='1h',
+    max_gap=None,
+    gap_multiplier=3.0,
+    min_coverage=0.75,
+    round_to=None,
+    events=False,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Resample one station's raw telemetry to a fixed cadence.
 
@@ -537,12 +619,21 @@ def resample(
     change. The two-rule missing-data pipeline (module docstring) applies to ``'mean'``
     and ``'sum'``; ``'point'`` estimates nothing, so it has none. Returns the standard
     ``(times, values)`` tuple.
+
+    ``events=True`` (with ``statistic='sum'`` and a required ``max_gap``) sums an event logger, a tipping
+    bucket that logs each tip with heartbeat zeros between, instead of per-slot totals (``_resample_events``).
+    It is a property of the source, not of the product: the dataset is still a sum.
     """
     try:
         fn = _STATISTICS[statistic]
     except (KeyError, TypeError) as e:
         msg = f'unsupported statistic {statistic!r}: supported {tuple(_STATISTICS)}'
         raise ValueError(msg) from e
+    if events:
+        if statistic != 'sum':
+            msg = f'events=True is a sum of event-logged readings; statistic {statistic!r} cannot take it'
+            raise ValueError(msg)
+        fn = _resample_events
     return fn(
         times,
         values,

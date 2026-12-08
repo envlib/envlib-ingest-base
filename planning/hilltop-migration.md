@@ -404,6 +404,54 @@ schedule is in its `docker-swarm.yml`.
   project (the old GDC extraction's) emailed him. That closed the item "The envlib→tethys feed over a day of
   unattended runs, and its alerts" (`OPEN_WORK_DONE.md`).
 
+## MDC (2026-12-07)
+
+Moved from the tracker item on 2026-12-08, verbatim. The survey and the site decisions are in
+`envlib-ingest-mdc/assessment/README.md`.
+
+MDC's raw tethys datasets are in `gwrc-env` by mistake (its `env-raw/parameters.yml` was copied from GWRC's; Mike, 2026-12-07), next to GWRC's raw datasets, while `mdc-env` holds MDC's weekly QC datasets. The feed refuses two transfers on one bucket, so MDC cannot join the feed on its own as GDC did. **Ruling (Mike, 2026-12-08):** tethys's MDC data stays in `gwrc-env`, and the feed takes MDC and GWRC together once GWRC's envlib ingest is live (one transfer for the bucket, which needs the feed to take two version dates); until then MDC's tethys extraction keeps running. **MDC rulings (Mike, 2026-12-07):** envlib uses the `mdc-env` bucket; only MDC's own sites are used, and their licence is CC BY 4.0 (no MDC site carries a `DataLicense`, so the site rule cannot be GDC's: `RecordingAuthority1` names MDC at most sites, and NIWA at 80 of the 189 rain sites).
+
+### Setting up MDC (2026-12-08)
+
+No plan for MDC itself: it is GDC's pattern with MDC's config, and the condition was no toolkit change (Mike agreed,
+2026-12-08: a plan would defeat the purpose of the generic ingester). Instead, a local gate before `create`: the
+dry run, a full `--local` build and backfill, and a comparison with tethys's MDC hourly data. The repo
+`envlib-ingest-mdc` (uncommitted) holds the config, `stations.py` and its generator, the scripts, and the checks. The
+evidence is in `~/data/mdc-gate-2026-12-08/`.
+
+- **Site rule.** `RecordingAuthority1` of `MDC` or `MDC-ESM`, plus two rain gauges without an authority (Mike).
+  `MDC-WM` marks consent holders' water meters (GISTag `Water Meter`, a private consent holder as SecondSynonym),
+  so it is third-party data. Bores (a well number or the word "Well" in the name) and lakes are left out of stage,
+  as MDC's tethys extraction did. Kept: 36 flow, 50 stage, and 30 rain sites.
+- **Clock.** Fixed NZST: no hole or repeat across either 2026 daylight-saving change, and the newest stamp sits
+  just behind NZST.
+- **Raw cache.** 115 series estimated, 83 cached (the rest ended before the window), 0 failures, 286 requests,
+  0.070 GB, from 2026-10-08T20:54 UTC.
+- **Decisions (Mike).** Flow and stage at GDC's 10-min mean (every active site logs every 5 min). Rain hourly only.
+  Stage's QC top is 100 m because MDC's levels are on the NZVD2016 datum (Taylor River at Dam reads 54.92 m). The
+  deep sweep runs at 13 UTC, an hour after GDC's.
+- **Gate against tethys** (`checks/tethys_compare.py`, joined on station_id). Flow and stage pass. Over the last 7
+  days, where both fetched fresh, they agree at all but the still-filling newest hour. Older flow differences sit
+  where stage agrees (MDC's rating revisions after tethys fetched, as at GDC). Tethys's own defects: its stage at
+  Taylor River at Dam and Are Are Creek overflows int16 (54.92 − 65.536 = −10.61), it fills an MDC outage at Taylor
+  River at Hutcheson Street (no readings 2026-10-21 00:30 to 08:00 UTC), and its Spring Creek at Motor Camp stopped
+  in August.
+- **Rain fails.** MDC's gauges log each bucket tip as it happens (0.5 mm, 0.551 mm at Rai Falls) with a 0 reading
+  every hour or quarter hour, and the toolkit's sum keeps 996 of tethys's 2,300 wet hours (1,224 mm against 4,207
+  mm) at all 26 gauges. No slot setting helps (the station's slot, none, 1 min). Read in
+  `intervals.subhourly_series`, not isolated by experiment: the gap rule (3 × the local median spacing) treats the
+  quiet stretch after a run of tips as an outage.
+- **Doctors Creek at Battys Road** serves flow of 113–122 under `m3/sec` for a small creek: L/s mislabelled (Mike).
+  The toolkit has no per-site unit correction, so the site is left out for now.
+- **Hold (Mike, 2026-12-08).** MDC goes live with all its datasets once the toolkit changes are released: OPEN_WORK
+  "Tipping-bucket rain and other Hilltop gaps found at MDC". The steps are in `envlib-ingest-mdc/README.md`, "Going
+  live". Done already: the swarm secret `mdc_toml` (Mike). Not yet checked: that MDC's B2 key can write.
+- **For the feed, later.** Tethys stores MDC's stage as int16, so a stage above 32.767 m overflows (Taylor River at
+  Dam, Are Are Creek). The envlib→tethys feed will write those values into the same products, so the overflow
+  stays until tethys's encoding for MDC's stage changes or those stations are left out of the feed.
+- **For `mdc-flow-forecasts`.** Its third rain input, Wairau at Narrows (SiteID 2309), has had no reading since
+  2025-09-16 09:00 NZST, nor has Wairau River at Narrows stage. The server still lists the site as active.
+
 ## The tracker item's detail (moved from OPEN_WORK 2026-12-03, verbatim)
 
 These sub-bullets of the OPEN_WORK item "Move the Hilltop councils from tethys to envlib, and keep tethys fed until its last consumer moves" were moved here unchanged when the item passed the tracker's size limit. The item keeps a short version, its statuses and its close-check.

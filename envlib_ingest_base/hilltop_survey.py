@@ -20,6 +20,15 @@ with ``Instant`` or ``Incremental`` interpolation; everything else (laboratory r
 readings) is summarised only by count. A site is **active** when the measurement's ``To`` lies within
 ``active_days`` of ``as_of``.
 
+**Stop rule** (0.12.0): a server error (an ``<Error>`` reply, read through ``hilltoppy.web_service``) or a failed
+request counts; ``STOP_AFTER_FAILURES`` in a row stop the survey. An empty MeasurementList is an answer, listed as
+unconfirmed and asked again next run.
+
+**What the samples also say** (0.12.0): each sampled site's newest stamp against now on the server's clock
+(``newest_lag_min``), and for rain whether the gauge logs each tip as an event (``intervals.event_share``; a dry
+sample cannot be judged). **The clock** (``clock_check``): one finely logging site's raw readings across the last two
+New Zealand daylight-saving changes, which show whether the server keeps a fixed offset.
+
 Usage::
 
     python -m envlib_ingest_base.hilltop_survey --base-url http://hilltop.gdc.govt.nz/ --hts data.hts --out survey/
@@ -36,8 +45,10 @@ import time
 
 import numpy as np
 import pandas as pd
+from hilltoppy import web_service
 
 from envlib_ingest_base import hilltop
+from envlib_ingest_base.intervals import EVENT_SHARE_FLAG, event_share
 
 logger = logging.getLogger(__name__)
 
@@ -55,14 +66,28 @@ def _text(v):
     return None if v is None or (isinstance(v, float) and np.isnan(v)) else str(v)
 
 
-def _measurement_rows(src, site_name) -> list:
-    """A site's MeasurementList rows. hilltop-py answers a server error with an empty list, so an empty
-    list is treated as a failure: it is never stored as "this site has no measurements", and the next
-    run asks again."""
-    ml = src.ht.get_measurement_list(site_name)
+def _raise_for_status(response, *_args, **_kwargs):
+    """hilltop-py never checks the HTTP status, so an HTML error page (a 503, a 401) would parse as an empty list;
+    raised here, it counts toward the stop rule (code review mdc-gaps-code-1, finding 9)."""
+    response.raise_for_status()
+    return response
+
+
+def _measurement_rows(src, site_name) -> list | None:
+    """A site's MeasurementList rows, or None for an empty list.
+
+    Read through ``hilltoppy.web_service.measurement_list``, which raises on a server ``<Error>`` (the
+    ``Hilltop`` class answers one with an empty list): an error is a failure and counts toward the stop rule.
+    An empty list is a site the server answered for with nothing hilltop-py can read (MDC's water meters serve a
+    ``<NoData />`` datasource): it is not stored, so the next run asks again, and does not count toward the stop
+    (review mdc-gaps-plan-1, finding 5)."""
+    kw = dict(src.requests_kwargs)
+    hooks = dict(kw.pop('hooks', None) or {})
+    prior = hooks.get('response')
+    hooks['response'] = ([prior] if callable(prior) else list(prior or [])) + [_raise_for_status]
+    ml = web_service.measurement_list(src.base_url, src.hts, site_name, timeout=src.timeout, hooks=hooks, **kw)
     if ml.empty:
-        msg = f'empty MeasurementList for {site_name!r} (a server error, or a site with no measurements)'
-        raise ValueError(msg)
+        return None
     keep = ('MeasurementName', 'DataType', 'TSType', 'Interpolation', 'Units', 'From', 'To')
     return [{k: _text(r.get(k)) for k in keep} for r in ml.to_dict('records')]
 
@@ -96,7 +121,11 @@ def survey(src: hilltop.HilltopSource, work_dir, *, active_days=30, sample_sites
     serving any of the named measurements (the module docstring)."""
     work = pathlib.Path(work_dir).expanduser()
     work.mkdir(parents=True, exist_ok=True)
+    fixed = as_of is not None
     as_of = pd.Timestamp(np.datetime64('now', 's') if as_of is None else as_of)
+
+    def clock():  # the time a list is read (``as_of`` when given, so a test is reproducible)
+        return as_of if fixed else pd.Timestamp(np.datetime64('now', 's'))
     if measurements:
         sites = {}
         for m in measurements:
@@ -108,10 +137,17 @@ def survey(src: hilltop.HilltopSource, work_dir, *, active_days=30, sample_sites
     todo = [s for s in sites if s not in mls]
     logger.info('%d sites, %d MeasurementLists stored, %d to fetch', len(sites), len(mls), len(todo))
     failures = 0
+    unconfirmed = []
+    fetched_at = {}  # server-local clock when each list was read this run (the lag needs a fresh list)
     for i, name in enumerate(todo):
         try:
-            mls[name] = _measurement_rows(src, name)
-            failures = 0
+            rows = _measurement_rows(src, name)
+            if rows is None:  # an answer, but neither a failure nor a success: it neither counts nor resets
+                unconfirmed.append(name)
+            else:
+                failures = 0
+                mls[name] = rows
+                fetched_at[name] = clock() + pd.Timedelta(src._offset)
         except Exception as e:  # reported per site; a run of failures stops the survey
             failures += 1
             logger.warning('MeasurementList failed for %r: %s', name, e)
@@ -169,22 +205,108 @@ def survey(src: hilltop.HilltopSource, work_dir, *, active_days=30, sample_sites
                  'interpolation': dict(a['interpolation']),
                  'datatype': dict(a['datatype']), 'first': a['first'], 'sampled_intervals_s': {}}  # fmt: skip
         if a['continuous'] and a['active']:
+            incremental = 'Incremental' in a['interpolation']
+            entry['newest_lag_min'] = {}
+            if incremental:
+                entry['sampled_event_share'] = {}
             for to, name in sorted(a['active'], reverse=True)[:sample_sites]:  # the most recently reporting
                 end = pd.Timestamp(to)
+                # the newest stamp against the server's clock when its list was read this run: a few minutes behind
+                # for a fixed offset; a server on daylight time in summer sits about an hour ahead (a negative lag).
+                # A list stored by an earlier run gives no lag (its `To` is as old as the store; code review
+                # mdc-gaps-code-1, finding 10)
+                if name in fetched_at:
+                    entry['newest_lag_min'][name] = round((fetched_at[name] - end).total_seconds() / 60, 1)
                 try:
                     df = src.ht.get_data(name, m, from_date=str(end - pd.Timedelta(hours=sample_hours)),
                                          to_date=str(end), raise_errors=True)  # fmt: skip
                     entry['sampled_intervals_s'][name] = _modal_interval_s(df['Time']) if not df.empty else None
+                    if incremental:  # tips logged as events, or slot totals; None for a dry sample (cannot judge)
+                        entry['sampled_event_share'][name] = None if df.empty else event_share(
+                            df['Time'].to_numpy(), pd.to_numeric(df['Value'], errors='coerce').to_numpy())  # fmt: skip
                 except Exception as e:  # a failed sample is reported, never fatal
                     # an empty window is no data, not an error (GDC's wording, as hilltop.NO_DATA)
                     no_data = hilltop.NO_DATA.fullmatch(str(e).strip())
                     entry['sampled_intervals_s'][name] = None if no_data else f'error: {e}'
                 time.sleep(pause)
         out[m] = entry
-    unread = sorted(s for s in sites if s not in mls)
+    unread = sorted(s for s in sites if s not in mls and s not in unconfirmed)
     return {'server': src.server, 'base_url': src.base_url, 'hts': src.hts, 'as_of': str(as_of),
             'active_days': active_days, 'site_measurements': list(measurements or []), 'n_sites': len(sites),
-            'unread_sites': unread, 'measurements': out}  # fmt: skip
+            'unread_sites': unread, 'unconfirmed_sites': sorted(unconfirmed), 'measurements': out,
+            'clock': clock_check(src, agg, out, as_of, pause=pause)}  # fmt: skip
+
+
+# --- the clock ------------------------------------------------------------------------------------------------
+
+CLOCK_WINDOW_H = 3  # hours either side of a daylight-saving change
+CLOCK_MIN_READINGS = 12
+CLOCK_TRIES = 3  # active sites tried for windows with data at both changes
+
+
+def nz_dst_changes(as_of_local, n=2) -> list:
+    """The last ``n`` New Zealand daylight-saving changes before ``as_of_local``, as ``(kind, NZST stamp)``: daylight
+    time starts at 02:00 NZST on the last Sunday of September and ends at 03:00 NZDT (02:00 NZST) on the first
+    Sunday of April."""
+    out = []
+    for y in range(as_of_local.year, as_of_local.year - 3, -1):
+        sep30, apr1 = pd.Timestamp(y, 9, 30), pd.Timestamp(y, 4, 1)
+        out.append(('start', sep30 - pd.Timedelta(days=(sep30.dayofweek - 6) % 7) + pd.Timedelta(hours=2)))
+        out.append(('end', apr1 + pd.Timedelta(days=(6 - apr1.dayofweek) % 7) + pd.Timedelta(hours=2)))
+    return sorted((c for c in out if c[1] < as_of_local), key=lambda c: c[1], reverse=True)[:n]
+
+
+def _clock_window(src, site, m, at) -> dict:
+    """One raw GetData request (as served: not sorted, not deduplicated) of ``CLOCK_WINDOW_H`` hours either side of
+    a change, judged: 'repeat' (a stamp not after the one before: an hour served twice), 'hole' (a gap at least
+    50 min longer than the modal spacing: an hour skipped), 'continuous', or 'not testable' (too few readings)."""
+    h = pd.Timedelta(hours=CLOCK_WINDOW_H)
+    try:
+        df = src.ht.get_data(site, m, from_date=str(at - h), to_date=str(at + h), raise_errors=True)
+    except Exception as e:  # no data in the window (or an error): this site cannot show the change
+        return {'at': str(at), 'n': 0, 'verdict': 'not testable', 'error': str(e)[:120]}
+    t = df['Time'].to_numpy().astype('datetime64[s]').astype('int64') if not df.empty else np.empty(0, 'int64')
+    if t.size < CLOCK_MIN_READINGS:
+        return {'at': str(at), 'n': int(t.size), 'verdict': 'not testable'}
+    d = np.diff(t)
+    pos = d[d > 0]
+    vals, counts = np.unique(pos, return_counts=True)
+    modal = int(vals[np.argmax(counts)]) if pos.size else 0
+    repeats, max_gap = int((d <= 0).sum()), int(d.max())
+    verdict = 'repeat' if repeats else ('hole' if max_gap >= modal + 3000 else 'continuous')
+    return {'at': str(at), 'n': int(t.size), 'modal_s': modal, 'max_gap_s': max_gap, 'repeats': repeats,
+            'verdict': verdict}  # fmt: skip
+
+
+def clock_check(src, agg, out, as_of, *, pause=0.0) -> dict:
+    """Whether the server keeps a fixed offset (NZST all year, as GDC and MDC do) or follows daylight saving: the
+    raw readings of one finely logging active site across the last two daylight-saving changes. A fixed-offset
+    server shows continuous stamps; one on daylight time skips an hour when it starts and repeats one when it ends.
+    The verdict is 'fixed offset' only when both windows are continuous, and otherwise 'check the windows': an
+    outage, a repeated stamp or logging on change looks the same, so a person reads them. The newest stamps' lag
+    (``newest_lag_min`` per measurement) is the other half of the check. New Zealand rules only (``utc_offset``
+    +12:00); 'not testable' when no site has fine data at both changes."""
+    if src.utc_offset != '+12:00':
+        return {'verdict': 'not testable', 'reason': f'New Zealand rules only (utc_offset {src.utc_offset})'}
+    as_local = as_of + pd.Timedelta(src._offset)
+    changes = nz_dst_changes(as_local)
+    inst = [m for m, a in agg.items() if 'Instant' in a['interpolation'] and a['active']]
+    inst.sort(key=lambda m: -len(agg[m]['active']))
+    for m in inst[:1]:
+        fine = [n for n, s in out[m]['sampled_intervals_s'].items() if isinstance(s, float) and s <= 900]  # noqa: PLR2004
+        for site in fine[:CLOCK_TRIES]:
+            windows = []
+            for kind, at in changes:
+                windows.append({'change': kind} | _clock_window(src, site, m, at))
+                time.sleep(pause)
+            if all(w['verdict'] != 'not testable' for w in windows):
+                # 'fixed offset' only when both windows are continuous; anything else is for a person to read (an
+                # outage, a repeated stamp or logging on change looks like a clock change: code review
+                # mdc-gaps-code-1, finding 11)
+                fixed = all(w['verdict'] == 'continuous' for w in windows)
+                return {'verdict': 'fixed offset' if fixed else 'check the windows', 'site': site, 'measurement': m,
+                        'windows': windows}  # fmt: skip
+    return {'verdict': 'not testable', 'reason': 'no finely logging active site with readings at both changes'}
 
 
 def _fmt_s(s):
@@ -212,22 +334,49 @@ def to_markdown(sv: dict) -> str:
              f'sample at the most recently reporting sites.'
              + (f' Only the sites serving {", ".join(sv["site_measurements"])} were surveyed, so any other '
                 f'measurement is counted only at those sites.' if sv.get('site_measurements') else '')
-             + (f' **{len(sv["unread_sites"])} sites have no MeasurementList yet** (a failure or an empty list; '
-                f'run again to retry): {", ".join(sv["unread_sites"][:10])}.' if sv['unread_sites'] else ''), '',
+             + (f' **{len(sv["unread_sites"])} sites have no MeasurementList yet** (a server error; run again to '
+                f'retry): {", ".join(sv["unread_sites"][:10])}.' if sv['unread_sites'] else '')
+             + (f' {len(sv.get("unconfirmed_sites", []))} sites answered with an empty MeasurementList (nothing '
+                'hilltop-py can read; not stored, asked again next run).' if sv.get('unconfirmed_sites') else ''), '',
              '## Continuous measurements', '',
              '| measurement | sites | active | licences | recording authorities | units | interpolation | first '
-             '| sampled intervals |',
-             '|---|---|---|---|---|---|---|---|---|']  # fmt: skip
+             '| sampled intervals | newest stamp behind the server clock | logs tips as events |',
+             '|---|---|---|---|---|---|---|---|---|---|---|']  # fmt: skip
     for m in cont:
         e = ms[m]
         iv = '; '.join(sorted({_fmt_s(x) for x in e['sampled_intervals_s'].values()})) or '-'
+        lag = ', '.join(f'{x:g} min' for x in sorted(set(e.get('newest_lag_min', {}).values()))[:3]) or '-'
+        ev = '-'
+        if 'sampled_event_share' in e:
+            shares = [x for x in e['sampled_event_share'].values() if x is not None]
+            ev = ('cannot judge (dry samples)' if not shares else
+                  f'{"yes" if max(shares) > EVENT_SHARE_FLAG else "no"} ({", ".join(f"{x:.2f}" for x in shares)})')
         lines.append(f'| {m} | {e["sites"]} | {e["active"]} | {_top(e["licences"], 2)} | '
                      f'{_top(e.get("authorities", {}), 3)} | {_top(e["units"], 2)} | '
-                     f'{_top(e["interpolation"], 2)} | {(e["first"] or "-")[:10]} | {iv} |')  # fmt: skip
+                     f'{_top(e["interpolation"], 2)} | {(e["first"] or "-")[:10]} | {iv} | {lag} | {ev} |')  # fmt: skip
+    lines += _clock_markdown(sv.get('clock'))
     other = len(ms) - len(cont)
     lines += ['', '## Other measurements', '', f'{other} names that are not continuous series (laboratory results, '
               'gaugings, check readings and similar) are listed in the JSON with their site counts.']  # fmt: skip
     return '\n'.join(lines) + '\n'
+
+
+def _clock_markdown(c) -> list:
+    if not c:
+        return []
+    lines = ['', '## Clock', '']
+    if c['verdict'] == 'not testable':
+        return [*lines, f'Not testable: {c["reason"]}.']
+    lines.append(f'**{c["verdict"]}**, from the raw readings of {c["site"]} ({c["measurement"]}) across the last '
+                 'two daylight-saving changes. A fixed-offset server shows continuous stamps; one on daylight time '
+                 'skips an hour when daylight time starts and repeats one when it ends. An outage, a repeated stamp or '
+                 'logging on change can look the same, so any window that is not continuous is for a person to read:')
+    lines += ['', '| change | at (server time) | readings | modal spacing | longest gap | repeats | verdict |',
+              '|---|---|---|---|---|---|---|']  # fmt: skip
+    for w in c['windows']:
+        lines.append(f'| {w["change"]} | {w["at"][:16]} | {w["n"]} | {_fmt_s(w.get("modal_s"))} | '
+                     f'{_fmt_s(w.get("max_gap_s"))} | {w.get("repeats", "-")} | {w["verdict"]} |')  # fmt: skip
+    return lines
 
 
 def write(sv: dict, out_dir) -> dict:

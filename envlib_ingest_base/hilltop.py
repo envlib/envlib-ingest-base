@@ -52,7 +52,10 @@ from hilltoppy import Hilltop
 
 logger = logging.getLogger(__name__)
 
-SITE_PARAMETERS = ('SiteID', 'FirstSynonym', 'LawaSiteID', 'Altitude', 'Comment', 'DataLicense', 'RecordingAuthority1')
+# SiteType since 0.12.0, for site_rule (one request at GDC and at MDC on 2026-12-08 with and without it: every other
+# field unchanged; GDC serves none, and MDC types 32 of its 108 bores, so MDC's rule still finds bores by name)
+SITE_PARAMETERS = ('SiteID', 'FirstSynonym', 'LawaSiteID', 'Altitude', 'Comment', 'DataLicense', 'RecordingAuthority1',
+                   'SiteType')  # fmt: skip
 
 # Server unit strings -> factor to the envlib unit, per envlib variable. Built from the strings
 # GDC serves (m, cumecs) and those in the tethys Hilltop extractions (l/s, mm). An unknown unit
@@ -152,6 +155,8 @@ class HilltopSource:
         self.utc_offset = utc_offset
         self._offset = _offset(utc_offset)
         self.max_consecutive_failures = max_consecutive_failures
+        self.timeout = timeout
+        self.requests_kwargs = requests_kwargs  # for direct web_service calls (the survey's MeasurementList)
         self.ht = Hilltop(base_url, hts, timeout=timeout, **requests_kwargs)
 
     # --- discovery -----------------------------------------------------------------------------
@@ -548,10 +553,13 @@ class HilltopAdapter:
         self.usable = usable or (lambda _sid, row: row.get('DataLicense') == 'CC BY 4.0')
         self.cache_dir = cache_dir
         self._rows = {}
+        self._listed = {}
+        self._unlisted_factors = {}
         for key, s in series.items():
             if UNITS.get(s['variable'], {}).get(s['units']) is None:
                 msg = f'series {key!r}: unit {s["units"]!r} is not in hilltop.UNITS for {s["variable"]!r}'
                 raise ValueError(msg)
+            site_factors(s, key)  # refuses a bad factor at construction
 
     def stations(self, key) -> dict:
         meas = self.series[key]['measurement']
@@ -561,8 +569,24 @@ class HilltopAdapter:
                 msg = f'{meas}: {p["message"]} (a usable site)'
                 raise ValueError(msg)
             logger.warning('%s: %s; skipped (not a usable site)', meas, p['message'])
+        self._unlisted_factors[key] = sorted(set(site_factors(self.series[key], key)) - set(rows))
+        if self._unlisted_factors[key]:
+            # a warning, never a stop: a council withdrawing one factored site must not stop every dataset (code
+            # review mdc-gaps-code-1, finding 2); `check` refuses it (config_problems)
+            logger.warning('%s: site_factors for SiteID(s) %s, which the SiteList does not list with coordinates',
+                           meas, self._unlisted_factors[key])  # fmt: skip
+        self._listed[key] = rows  # every listed site, usable or not (the cache saves them for the assessment)
         self._rows[key] = {sid: r for sid, r in rows.items() if self.usable(sid, r)}
         return stations(self._rows[key])
+
+    def config_problems(self, key) -> list:
+        """Config that names what the server no longer lists (``runner.check`` refuses on any): a ``site_factors``
+        SiteID the SiteList does not list with coordinates. Updates only warn about these."""
+        if key not in self._unlisted_factors:
+            self.stations(key)
+        meas = self.series[key]['measurement']
+        return [f'series {key!r}: site_factors for SiteID {sid!r}, which the {meas!r} SiteList does not list with '
+                'coordinates' for sid in self._unlisted_factors[key]]  # fmt: skip
 
     def _row(self, key) -> dict:
         s = self.series[key]
@@ -575,7 +599,7 @@ class HilltopAdapter:
 
     def fetch(self, key, ref, start, end) -> tuple:
         t, v, q, _nc = self.source.fetch(self._site_name(key, ref), self._row(key), start, end)
-        return t, v, q
+        return t, v * site_factor(self.series[key], key, ref), q
 
     def check(self, key, refs) -> dict:
         s = self.series[key]
@@ -601,4 +625,72 @@ class HilltopAdapter:
             keep &= t >= np.datetime64(start, 'us')
         if end is not None:
             keep &= t <= np.datetime64(end, 'us')
-        return t[keep], v[keep], q[keep]
+        # the cache holds values as served times the unit table's factor; the site factor is applied here only
+        return t[keep], v[keep] * site_factor(self.series[key], key, ref), q[keep]
+
+
+def site_rule(*, licences=(), unlicensed=(), authorities=(), unattributed=(), excluded=(), name_patterns=(),
+              site_types=()):  # fmt: skip
+    """A council's ``usable(site_id, site_list_row)`` from its decisions, so a council repo states them instead of
+    coding them. A site is usable when it passes every criterion given:
+
+    - ``excluded``: SiteIDs never used (third-party sites, study series, a site served in the wrong unit);
+    - ``name_patterns``: regular expressions (``re.search`` on the SiteName) that refuse a site (MDC's bores, named
+      by their well number, and its lakes);
+    - ``site_types``: SiteType values that refuse a site (``SiteType`` is in ``SITE_PARAMETERS``);
+    - the licence (with ``licences`` or ``unlicensed``): a ``DataLicense`` in ``licences``, or no ``DataLicense``
+      and the SiteID in ``unlicensed`` (GDC: its own sites without the field, by its past permission);
+    - the recording authority (with ``authorities`` or ``unattributed``): a ``RecordingAuthority1`` in
+      ``authorities``, or none and the SiteID in ``unattributed`` (MDC: its own sites, two rain gauges without one).
+    """
+    lists = {'licences': licences, 'unlicensed': unlicensed, 'authorities': authorities, 'unattributed': unattributed,
+             'excluded': excluded, 'name_patterns': name_patterns, 'site_types': site_types}  # fmt: skip
+    for name, val in lists.items():  # ('12881') is a string, which would be taken apart character by character
+        if isinstance(val, str):
+            msg = f'site_rule({name}=...) needs a list or tuple, not the string {val!r} (one item needs a comma)'
+            raise TypeError(msg)
+    excluded, unlicensed, unattributed = set(map(str, excluded)), set(map(str, unlicensed)), set(map(str, unattributed))
+    patterns = [re.compile(p) for p in name_patterns]
+    by_licence, by_authority = bool(licences or unlicensed), bool(authorities or unattributed)
+
+    def usable(site_id, row) -> bool:
+        sid = str(site_id)
+        if sid in excluded:
+            return False
+        name = row.get('SiteName') or ''
+        if any(p.search(name) for p in patterns) or (row.get('SiteType') in site_types and row.get('SiteType')):
+            return False
+        if by_licence:
+            lic = row.get('DataLicense')
+            if not (lic in licences or (not lic and sid in unlicensed)):
+                return False
+        if by_authority:
+            auth = row.get('RecordingAuthority1')
+            if not ((auth in authorities) if auth else sid in unattributed):
+                return False
+        return True
+
+    return usable
+
+
+def site_factors(series: dict, key='?') -> dict:
+    """A series' per-site unit corrections, ``SERIES[key]['site_factors']`` (``{SiteID: factor}``), checked: each
+    factor a positive finite number. For a council that serves a site in another unit than its label says (MDC's
+    Doctors Creek: L/s under ``m3/sec``, factor 0.001). The factor multiplies after the unit table, in ``fetch``,
+    in ``record`` and in the assessment, so live runs, backfills and the site table agree."""
+    out = {}
+    for ref, f in (series.get('site_factors') or {}).items():
+        try:
+            x = float(f)
+        except (TypeError, ValueError):
+            x = float('nan')
+        if not (np.isfinite(x) and x > 0):
+            msg = f'series {key!r}: site_factors[{ref!r}] = {f!r} is not a positive finite number'
+            raise ValueError(msg)
+        out[str(ref)] = x
+    return out
+
+
+def site_factor(series: dict, key, ref) -> float:
+    """The unit correction for one site (1.0 when none is configured)."""
+    return site_factors(series, key).get(str(ref), 1.0)

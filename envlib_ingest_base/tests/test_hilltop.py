@@ -670,3 +670,39 @@ def test_adapter_record_reads_the_cache_clipped(src, fake, tmp_path):
     assert t.size == 13 and str(t[0]).startswith('2025-12-31T18:00') and str(t[-1]).startswith('2025-12-31T19:00')
     with pytest.raises(ValueError, match='no cache_dir'):
         hilltop.HilltopAdapter(src, SERIES).record('stage', '423')
+
+
+def test_a_site_factor_corrects_one_site_in_fetch_and_in_record(src, fake, tmp_path):
+    # MDC's Doctors Creek serves L/s under m3/sec: a per-site factor, after the unit table, in both paths
+    series = {'flow': dict(SERIES['flow'], site_factors={'423': 0.001}), 'stage': SERIES['stage']}
+    adapter = hilltop.HilltopAdapter(src, series, cache_dir=tmp_path)
+    adapter.stations('flow')
+    t_local = five_min_local('2026-01-01T12:00', '2026-01-01T12:30')
+    fake.series[(KAN, 'Flow')] = (t_local, np.full(t_local.size, 115.0), None)
+    fake.series[('Hikuwai River at Willowflat', 'Flow')] = (t_local, np.full(t_local.size, 115.0), None)
+    _t, v, _q = adapter.fetch('flow', '423', t_local[0] - NZST, t_local[-1] - NZST)
+    assert v.tolist() == pytest.approx([0.115] * t_local.size)
+    _t, v, _q = adapter.fetch('flow', '128', t_local[0] - NZST, t_local[-1] - NZST)
+    assert v.tolist() == [115.0] * t_local.size  # other sites untouched
+    rows, _ = src.sites('Flow')
+    m = src.measurement(KAN, 'Flow', variable='streamflow', statistic='point')
+    hilltop.cache_record(src, '423', rows['423'], m, tmp_path, start=t_local[0] - NZST, end=t_local[-1] - NZST,
+                         now='2026-02-01T00:00')  # fmt: skip
+    _t, raw, _q = hilltop.read_record(tmp_path, src.server, 'Flow', '423')
+    assert raw.tolist() == [115.0] * t_local.size  # the cache holds values as served (times the unit table's factor)
+    _t, v, _q = adapter.record('flow', '423')
+    assert v.tolist() == pytest.approx([0.115] * t_local.size)
+
+
+def test_a_site_factor_must_be_positive_and_name_a_listed_site(src):
+    for bad in (0, -1, float('nan'), 'x', float('inf')):
+        with pytest.raises(ValueError, match='positive finite'):
+            hilltop.HilltopAdapter(src, {'flow': dict(SERIES['flow'], site_factors={'423': bad})})
+    # a factor for a SiteID the SiteList does not list: the run carries on (code review mdc-gaps-code-1, finding 2),
+    # and the problem is reported for `check` to refuse and `update` to alarm on
+    adapter = hilltop.HilltopAdapter(src, {'flow': dict(SERIES['flow'], site_factors={'4231': 0.001, '423': 0.5})})
+    assert sorted(adapter.stations('flow')) == ['128', '423']
+    assert adapter.config_problems('flow') == [
+        "series 'flow': site_factors for SiteID '4231', which the 'Flow' SiteList does not list with coordinates"]
+    fresh = hilltop.HilltopAdapter(src, {'flow': dict(SERIES['flow'], site_factors={'4231': 0.001})})
+    assert len(fresh.config_problems('flow')) == 1  # asks the SiteList itself when stations() has not run

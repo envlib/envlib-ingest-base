@@ -14,7 +14,8 @@ it returned (the coverage decision is never re-derived here):
 
 - ``'mean'``: the trapezoid over ``[L, L + freq)`` uses both endpoints of every segment that overlaps it and
   is not a hole by the resampler's gap rule; a reading across a hole is never counted.
-- ``'sum'``: right-closed, so the readings in ``(L, L + freq]``.
+- ``'sum'``: right-closed, so the readings in ``(L, L + freq]``. An event sum (``events=True``) adds both ends
+  of every alive segment overlapping the interval, so a dry interval bridged by heartbeats has a code.
 - ``'point'``: the reading at ``L``.
 """
 
@@ -79,7 +80,16 @@ def decode_code_key(keys):
 
 
 def interval_worst_code(
-    times, codes, labels, freq, *, statistic: str, strict: bool = True, gap_multiplier=3.0, max_gap=None
+    times,
+    codes,
+    labels,
+    freq,
+    *,
+    statistic: str,
+    strict: bool = True,
+    gap_multiplier=3.0,
+    max_gap=None,
+    events: bool = False,
 ):
     """The worst NEMS code among the readings that contribute to each output interval.
 
@@ -88,7 +98,15 @@ def interval_worst_code(
     the interval (a numpy timedelta or a string such as ``'10min'``). ``gap_multiplier``/``max_gap``: the
     resampler's gap rule, as passed to ``resample`` (a mean never uses a reading across a hole). Returns
     decoded codes, one per label, NaN where no contributing reading had a code.
+
+    ``events=True`` (a sum, with the event sum's ``max_gap``): the readings in ``(L, L + freq]`` plus both
+    ends of every alive segment (no longer than ``max_gap``) that overlaps the interval, because an event
+    sum's value rests on the logger being alive across it. A dry interval with no reading inside then
+    carries the codes of the readings that bracket it, never NaN.
     """
+    if events and (statistic != 'sum' or max_gap is None):
+        msg = f'events=True needs statistic sum and the event max_gap (got {statistic!r}, max_gap={max_gap!r})'
+        raise ValueError(msg)
     t = np.asarray(times).astype('datetime64[us]').astype('int64')
     lab = np.asarray(labels).astype('datetime64[us]').astype('int64')
     f = int(_freq_us(freq))
@@ -109,6 +127,8 @@ def interval_worst_code(
     elif statistic == 'sum':
         # (L, L + freq]: a reading at L + freq belongs to the interval it ends
         out = _bin_min(lab, ((t - 1) // f) * f, worst)
+        if events:  # the alive segments' ends too (the event sum's coverage rule, gap absolute)
+            out = np.fmin(out, _mean_worst(t, worst, lab, f, gap_multiplier, max_gap))
     else:
         msg = f'statistic must be point, mean or sum, got {statistic!r}'
         raise ValueError(msg)

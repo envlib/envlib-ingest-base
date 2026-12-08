@@ -1254,7 +1254,7 @@ def _lease_kw(lock_lease):
 
 
 def update_and_publish(cat, path, member_conn, rcg_conn, stations, series, *, variable, lock_lease=None,
-                       allow_prepend=False, fill_only=False, on_clash='raise', check_attrs=None):
+                       allow_prepend=False, fill_only=False, on_clash='raise', check_attrs=None, check_dataset=None):
     """Incremental update: pull the remote, merge the recent window, then publish (diff + entry refresh).
 
     ``path`` is a local working cache linked to ``member_conn``; the merge reads only the coords +
@@ -1282,12 +1282,16 @@ def update_and_publish(cat, path, member_conn, rcg_conn, stations, series, *, va
     (history before the axis start, filling only what is missing), never for a scheduled update.
 
     ``check_attrs`` (0.11.2): called with the stored dataset attrs before the merge; it raises to refuse (the
-    runner's stored-id check). A refusal discards the working cache like any other merge failure.
+    runner's stored-id check). ``check_dataset`` (0.12.0): called with the open dataset after it, for a check that
+    needs its variables (the runner's quality-code setting). A refusal discards the working cache like any other
+    merge failure.
     """
     try:
         with open_edataset(member_conn, str(path), flag='w', **_lease_kw(lock_lease)) as ds:
             if check_attrs is not None:
                 check_attrs(dict(ds.attrs))
+            if check_dataset is not None:
+                check_dataset(ds)
             report = merge_dataset(ds, stations, series, variable=variable, allow_prepend=allow_prepend,
                                    fill_only=fill_only, on_clash=on_clash)
             lost = _lock_lost(ds)

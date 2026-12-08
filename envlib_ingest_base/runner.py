@@ -26,10 +26,15 @@ the station's alarm flags it).
 - ``backfill --dataset NAME --stations A,B --end END [--start --lease]``: supervised. Merges history from the
   adapter's record store (a council's raw cache) into the live dataset, extending its axis backwards and
   filling only what is missing (``merge_dataset(allow_prepend=True, fill_only=True)``). It also repairs a
-  hole older than the deep window, and gives a late-joining station its history.
-- ``check``: a dry run: discovery, the config's station tables against the live site list, the windows.
+  hole older than the deep window, and gives a late-joining station its history. ``--stations all`` (0.12.0)
+  takes the dataset's table or every usable site; without ``--start``, ``config.HISTORY_START`` (when set) is
+  the start, and the log says so.
+- ``check``: a dry run: discovery, the config's station tables against the live site list, the windows, each
+  dataset's config id beside the stored one, and (0.12.0) the member key's write probe.
 
-**The config module** provides ``SERIES`` (``{key: {...}}``, read by the adapter), ``DATASETS`` (``{name:
+**The config module** provides ``SERIES`` (``{key: {...}}``, read by the adapter; from 0.12.0 a sum series may
+declare ``'logging': 'events'`` with ``'max_gap'`` for a tipping bucket that logs each tip, see ``_event_gap``),
+``DATASETS`` (``{name:
 {'series', 'metadata', 'variable', 'units', 'standard_name', 'encoding', 'member_key', 'stations',
 'quality_code'}}``; ``stations`` is ``None`` for every usable site, or a table ``{ref: {'start': ...}}``
 for a subhourly dataset), ``SLOTS`` (``{series_key: {ref: seconds}}``, each station's logging interval),
@@ -73,9 +78,9 @@ try:  # the standard library from Python 3.11; the package supports 3.10
 except ModuleNotFoundError:  # pragma: no cover - Python 3.10
     import tomli as tomllib
 
-from envlib_ingest_base.intervals import current_interval, fit_report, subhourly_series
+from envlib_ingest_base.intervals import fit_report, mean_fit, subhourly_series
 from envlib_ingest_base.quality import QUALITY_CODE, interval_worst_code
-from envlib_ingest_base.resample import resample
+from envlib_ingest_base.resample import _freq_us, resample
 from envlib_ingest_base.tsortho import build_and_publish, build_local, merge_dataset, update_and_publish
 
 logger = logging.getLogger(__name__)
@@ -123,6 +128,70 @@ def _floor_hour(t) -> np.datetime64:
 def _slot_s(config, key, ref):
     s = getattr(config, 'SLOTS', {}).get(key, {}).get(ref)
     return None if s is None else int(s)
+
+
+LOGGING_MODES = ('slot', 'events')
+
+
+def _event_gap(config, key):
+    """A series' event-sum gap (``SERIES[key]['max_gap']``) when it is declared ``'logging': 'events'``, else None.
+    The one place an event series is judged, so every path that sums one (values, alarms, ``check``, start-up)
+    refuses the same configurations: events on a series whose statistic is not ``sum``; no ``max_gap``; a
+    ``max_gap`` longer than ``LEAD_HOURS`` (a window's first alive segment must start inside the fetch);
+    ``SLOTS`` for the series (a slot belongs to slot logging); and a subhourly dataset built from it (a
+    council-made slot total inside an event record would be stored whole in one short interval; hourly is right,
+    plan mdc-gaps-plan-1, finding 2)."""
+    s = getattr(config, 'SERIES', {}).get(key, {})  # a series config does not list logs by slot (today's rule)
+    mode = s.get('logging', 'slot')
+    if mode not in LOGGING_MODES:
+        msg = f'series {key!r}: logging {mode!r} is not one of {LOGGING_MODES}'
+        raise ValueError(msg)
+    if mode == 'slot' and 'max_gap' in s:  # a misspelt 'logging' key would otherwise sum tips by slot, silently
+        msg = f"series {key!r}: max_gap belongs to logging 'events', but the series logs by slot (is 'logging' set?)"
+        raise ValueError(msg)
+    if mode == 'slot':
+        return None
+    if s.get('statistic') != 'sum':
+        msg = f"series {key!r}: logging 'events' is a sum of tips; its statistic is {s.get('statistic')!r}"
+        raise ValueError(msg)
+    gap = s.get('max_gap')
+    if gap is None:
+        msg = f"series {key!r}: logging 'events' needs max_gap (the longest silence that is still a live logger)"
+        raise ValueError(msg)
+    gap_us = _freq_us(gap)
+    if gap_us > int(config.LEAD_HOURS) * _freq_us('1h'):
+        msg = f'series {key!r}: max_gap {gap!r} is longer than LEAD_HOURS={config.LEAD_HOURS}'
+        raise ValueError(msg)
+    if getattr(config, 'SLOTS', {}).get(key):
+        msg = f"series {key!r}: logging 'events' takes no SLOTS (config.SLOTS[{key!r}] is set)"
+        raise ValueError(msg)
+    sub = sorted(n for n, cfg in config.DATASETS.items() if cfg['series'] == key and _freq_us_of(cfg) < _freq_us('1h'))
+    if sub:
+        msg = f"series {key!r}: logging 'events' feeds subhourly dataset(s) {sub}; only hourly or longer is supported"
+        raise ValueError(msg)
+    return gap
+
+
+def all_stations(config, adapter, name) -> list:
+    """``backfill --stations all`` (0.12.0): a subhourly dataset's table, or every usable site of an hourly dataset's
+    series (the adapter's ``stations``), sorted. It retires the per-council backfill scripts."""
+    cfg = config.DATASETS[name]
+    table = cfg.get('stations')
+    return sorted(table) if table is not None else sorted(adapter.stations(cfg['series']))
+
+
+def _config_problems(adapter, keys) -> list:
+    """The adapter's optional ``config_problems(key)`` (0.12.0): config naming what the source no longer lists (a
+    Hilltop ``site_factors`` SiteID gone from the SiteList). ``update`` alarms on each and carries on; ``check``
+    refuses."""
+    fn = getattr(adapter, 'config_problems', None)
+    return [] if fn is None else [p for k in keys for p in fn(k)]
+
+
+def validate_config(config) -> None:
+    """Start-up refusals that need no request: every series' logging declaration (``_event_gap``)."""
+    for key in getattr(config, 'SERIES', {}):
+        _event_gap(config, key)
 
 
 def _freq_us_of(cfg) -> int:
@@ -236,6 +305,15 @@ def _trim_after_last(vals, t_last, stat, f_us):
 
 
 def _values(config, cfg, ref, t, v, q, stat, freq, window_start, strict):
+    gap = _event_gap(config, cfg['series'])
+    if gap is not None:  # an event logger (tips and heartbeats): no slot, no markers
+        times, values = resample(t, v, statistic=stat, freq=freq, max_gap=gap, events=True)
+        if times.size == 0:
+            return None
+        if not cfg.get('quality_code'):
+            return times, values
+        codes = interval_worst_code(t, q, times, freq, statistic=stat, strict=strict, max_gap=gap, events=True)
+        return times, values, {QUALITY_CODE_VAR: codes}
     if stat == 'mean':
         times, values = resample(t, v, statistic='mean', freq=freq)
     else:
@@ -280,14 +358,15 @@ def fit_alarm(config, cfg, ref, t, v, window_start):
     than the dataset's interval. Returns the message, or None."""
     meta = cfg['metadata']
     stat, freq = meta['aggregation_statistic'], meta['frequency_interval']
+    if _event_gap(config, cfg['series']) is not None:
+        return None  # tips are instants: nothing straddles, and event series feed hourly datasets only
     slot = _slot_s(config, cfg['series'], ref)
     if stat == 'mean':
-        # a mean fits any logging at or finer than the dataset's interval, so that is the comparison (a change
-        # from 5-min to 10-min logging still fits a 10-min mean)
-        modal = current_interval(t, days=int(np.ceil((t[-1] - t[0]) / np.timedelta64(1, 'D')) + 1)) if t.size else None
-        f_s = _freq_us_of(cfg) / 1e6
-        if modal is not None and modal > f_s:
-            return f'logging every {modal:g} s, coarser than the dataset interval of {f_s:g} s'
+        # the mean's one fit rule (intervals.mean_fit, shared with the assessment): logging at or finer than the
+        # dataset's interval (a change from 5-min to 10-min logging still fits a 10-min mean)
+        fits, modal = mean_fit(t, np.timedelta64(_freq_us_of(cfg), 'us'))
+        if fits is False:
+            return f'logging every {modal:g} s, coarser than the dataset interval of {_freq_us_of(cfg) / 1e6:g} s'
         return None
     r = fit_report(t, v, statistic=stat, freq=freq, slot=None if slot is None else np.timedelta64(slot, 's'),
                    window_start=window_start)  # fmt: skip
@@ -416,6 +495,8 @@ def update(config, adapter, publisher, *, now=None) -> list:
         _access_alarm(e)
         logger.exception('the source refused access to its site list; every dataset fails this run')
         return list(config.DATASETS)
+    for problem in _config_problems(adapter, keys):  # an alarm each, never a stop (`check` refuses them)
+        _alarm('config', 'config', problem)
     if deep:
         for k in keys:
             try:
@@ -703,12 +784,28 @@ def backfill_values(config, adapter, publisher, name, refs, *, start=None, end=N
     return _merge_history(config, publisher, name, cfg, stations, series, skipped, lease, ' as given')
 
 
-def check(config, adapter, *, now=None) -> dict:
-    """A dry run: what an update would do now. Writes nothing."""
+def check(config, adapter, *, now=None, publisher=None) -> dict:
+    """A dry run: what an update would do now. It writes no data.
+
+    With a ``publisher`` (0.12.0; ``main`` passes one): each dataset's config ``dataset_version_id`` beside the
+    stored one (None until created; a difference means an update would refuse), and, for a ``CommonsPublisher``,
+    the credential probe: one object written and deleted per dataset in the council's own bucket, so a key that
+    cannot write fails here rather than at ``create``. ``--local`` probes nothing."""
+    validate_config(config)
     now = _now() if now is None else np.datetime64(now, 'us')
     out = {'now': str(now), 'datasets': {}}
+    if publisher is not None:
+        for name, cfg in config.DATASETS.items():
+            if hasattr(publisher, 'probe'):
+                publisher.probe(cfg)
+            want, stored = _config_version_id(cfg), publisher.stored_id(cfg)
+            out.setdefault('ids', {})[name] = {'config': want, 'stored': stored,
+                                               'matches': None if stored is None else stored == want}  # fmt: skip
     keys = sorted({cfg['series'] for cfg in config.DATASETS.values()})
     stations = {k: adapter.stations(k) for k in keys}
+    problems = _config_problems(adapter, keys)
+    if problems:  # updates only alarm on these; the dry run refuses, so config is corrected before a go-live
+        raise ValueError('; '.join(problems))
     out['refused_by_check'] = {k: adapter.check(k, sorted(stations[k])) for k in keys}
     for name, cfg in config.DATASETS.items():
         st = stations[cfg['series']]
@@ -759,6 +856,17 @@ def _assert_stored_id(attrs, cfg):
     if stored != want:
         msg = (f"{cfg['member_key']}: the stored dataset_version_id {stored!r} is not config's {want!r} (another "
                'dataset in this file or remote?); refusing to write')  # fmt: skip
+        raise ValueError(msg)
+
+
+def _assert_quality_setting(ds, cfg):
+    """THE QUALITY-CODE CHECK (0.12.0): refuse to merge when config's ``quality_code`` setting disagrees with the
+    stored dataset. Turned off in config for a dataset that has the variable, every later merge would store NaN codes
+    beside new values, silently (plan review mdc-gaps-plan-1, finding 4)."""
+    stored = QUALITY_CODE_VAR in ds
+    if stored != bool(cfg.get('quality_code')):
+        msg = (f"{cfg['member_key']}: config's quality_code is {bool(cfg.get('quality_code'))} but the stored dataset "
+               f"{'has a' if stored else 'has no'} {QUALITY_CODE_VAR!r} variable; refusing to write")  # fmt: skip
         raise ValueError(msg)
 
 
@@ -842,9 +950,43 @@ class CommonsPublisher:
         res = update_and_publish(cat, work, self._member(cfg), cat_conn, stations, series, variable=cfg['variable'],
                                  lock_lease=lease, allow_prepend=allow_prepend, fill_only=fill_only,
                                  on_clash=on_clash,
-                                 check_attrs=lambda attrs: _assert_stored_id(attrs, cfg))  # fmt: skip
+                                 check_attrs=lambda attrs: _assert_stored_id(attrs, cfg),
+                                 check_dataset=lambda ds: _assert_quality_setting(ds, cfg))  # fmt: skip
         _prune(work)
         return res['merge']
+
+    def stored_id(self, cfg):
+        """The stored dataset's ``envlib_dataset_version_id``, or None when the remote does not exist (``check``).
+        Read through a temporary working file, never the update's (``_work``), so a dry run leaves nothing a later
+        merge would open (code review mdc-gaps-code-1, finding 12c)."""
+        if not self.exists(cfg):
+            return None
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, f"{cfg['member_key']}.cfdb")
+            with cfdb.open_edataset(self._member(cfg), path, flag='r') as ds:
+                return ds.attrs.get('envlib_dataset_version_id')
+
+    def probe(self, cfg) -> None:
+        """THE CREDENTIAL PROBE (0.12.0): ebooklet's write test on the member connection (one 1-byte object PUT and
+        deleted inside the dataset's namespace, as every ebooklet write does first; opening the session only reads),
+        so a member key that cannot write fails ``check``, not the first ``create``. Raises with the dataset and the
+        bucket named, for a refused write and for an error on the way (a 403 on opening, a timeout). A key that can
+        write but not delete reports not writable and leaves its probe object."""
+        conn = self._member(cfg)
+        where = f"bucket {self.member.get('bucket')!r} at {self.member.get('db_key')}/{cfg['member_key']}"
+        try:
+            session = conn.open('w')
+            try:
+                ok = bool(session.writable)
+            finally:
+                session.close()
+        except Exception as e:
+            msg = f"{cfg['member_key']}: the write probe failed on {where}: {e}"
+            raise PermissionError(msg) from e
+        if not ok:
+            msg = (f"{cfg['member_key']}: the member key cannot write to bucket {self.member.get('bucket')!r} at "
+                   f"{self.member.get('db_key')}/{cfg['member_key']!s} (ebooklet's write probe failed)")  # fmt: skip
+            raise PermissionError(msg)
 
 
 class LocalPublisher:
@@ -868,6 +1010,13 @@ class LocalPublisher:
         with open_dataset(self.path(cfg)) as ds:
             return np.datetime64(np.asarray(ds['time'].data)[0], 'us')
 
+    def stored_id(self, cfg):
+        """The local file's ``envlib_dataset_version_id``, or None when it does not exist."""
+        if not self.exists(cfg):
+            return None
+        with open_dataset(self.path(cfg)) as ds:
+            return ds.attrs.get('envlib_dataset_version_id')
+
     def update(
         self,
         cfg,
@@ -881,6 +1030,7 @@ class LocalPublisher:
     ):
         with open_dataset(self.path(cfg), flag='w') as ds:
             _assert_stored_id(ds.attrs, cfg)
+            _assert_quality_setting(ds, cfg)
             return merge_dataset(ds, stations, series, variable=cfg['variable'], allow_prepend=allow_prepend,
                                  fill_only=fill_only, on_clash=on_clash)  # fmt: skip
 
@@ -972,6 +1122,17 @@ def publisher(config, local=None):
     return CommonsPublisher(catalogue, member, data_dir, catalogue_db_key=opt['db_key'] if opt else None)
 
 
+def member_publisher(config, local=None):
+    """``check``'s publisher (0.12.0): ``LocalPublisher(local)``, or a ``CommonsPublisher`` with the member bucket
+    only. The probe and the ids need no catalogue, so a dry run does not need the catalogue's credentials (0.11.3's
+    ``check`` read neither; code review mdc-gaps-code-1, finding 12a)."""
+    if local is not None:
+        return publisher(config, local)
+    member, _ = _load_toml('ENVLIB_MEMBER_TOML', config.MEMBER_TOML, 'member')
+    data_dir = os.environ.get('INGEST_DATA_DIR', tempfile.gettempdir())
+    return CommonsPublisher({}, member, data_dir)
+
+
 def main(config, make_adapter, argv=None, *, preflight=None) -> int:
     """The council repo's entry point: ``sys.exit(runner.main(config, make_adapter))``.
 
@@ -987,7 +1148,7 @@ def main(config, make_adapter, argv=None, *, preflight=None) -> int:
     p = argparse.ArgumentParser(description="Keep a station source's datasets up to date on the envlib commons.")
     p.add_argument('command', choices=('update', 'create', 'backfill', 'check'), nargs='?', default='update')
     p.add_argument('--dataset')
-    p.add_argument('--stations', help='comma-separated refs (backfill)')
+    p.add_argument('--stations', help="comma-separated refs, or 'all' (backfill)")
     p.add_argument('--start')
     p.add_argument('--end')
     p.add_argument('--lease', type=int, help="the backfill session's lock lease, seconds")
@@ -1010,6 +1171,12 @@ def main(config, make_adapter, argv=None, *, preflight=None) -> int:
         sentry_sdk.init(dsn=dsn, traces_sample_rate=0, integrations=[LoggingIntegration(event_level=None)])
     except Exception:  # a malformed DSN must never take the ingest down
         logger.warning('Sentry init failed; continuing without error reporting', exc_info=True)
+    try:
+        validate_config(config)  # the toolkit's own start-up refusals, reported like a repo's preflight
+    except Exception as e:
+        sentry_sdk.capture_exception(e)
+        sentry_sdk.flush()
+        raise
     if preflight is not None:
         try:
             preflight(args)
@@ -1019,8 +1186,12 @@ def main(config, make_adapter, argv=None, *, preflight=None) -> int:
             raise
     adapter = make_adapter()
     if args.command == 'check':
-        print(check(config, adapter))  # noqa: T201 - the command's output
-        return 0
+        out = check(config, adapter, publisher=member_publisher(config, args.local))
+        print(out)  # noqa: T201 - the command's output
+        bad = sorted(n for n, i in out.get('ids', {}).items() if i['matches'] is False)
+        if bad:
+            logger.error('stored dataset ids differ from config (an update would refuse): %s', bad)
+        return 1 if bad else 0
     pub = publisher(config, args.local)
     try:
         if args.command == 'update':
@@ -1036,13 +1207,22 @@ def main(config, make_adapter, argv=None, *, preflight=None) -> int:
             return 0
         if not args.dataset:
             p.error('backfill needs --dataset')
+        if args.dataset not in config.DATASETS:
+            p.error(f'backfill: no dataset {args.dataset!r} in config ({sorted(config.DATASETS)})')
         refs = [r.strip() for r in (args.stations or '').split(',') if r.strip()]
+        if refs == ['all']:
+            refs = all_stations(config, adapter, args.dataset)
+            logger.info('backfill %s: --stations all = %d stations', args.dataset, len(refs))
         if not refs:
-            p.error('backfill needs --stations')
+            p.error('backfill needs --stations (refs, or all)')
         if not args.end:
             p.error('backfill needs --end (the first stamp the dataset held at create, for history only)')
+        start = args.start
+        if start is None and getattr(config, 'HISTORY_START', None):
+            start = config.HISTORY_START
+            logger.info('backfill %s: --start defaults to config.HISTORY_START %s', args.dataset, start)
         fn = backfill_values if args.as_given else backfill
-        res = fn(config, adapter, pub, args.dataset, refs, start=args.start, end=args.end, lease=args.lease)
+        res = fn(config, adapter, pub, args.dataset, refs, start=start, end=args.end, lease=args.lease)
         print(res)  # noqa: T201 - the command's output
         return 0
     finally:

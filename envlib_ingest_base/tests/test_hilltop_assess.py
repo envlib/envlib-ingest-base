@@ -173,12 +173,72 @@ def test_rain_is_marked_at_the_stations_own_interval(fake, tmp_path):  # noqa: F
     assert aug == pytest.approx(1.0, abs=1e-3)
 
 
+def test_values_table_and_map_show_each_site_median_with_its_factor(cache):
+    a = hilltop_assess.assess(cache, SERVER, candidates=('5min',), as_of=AS_OF, factors={'Flow': {'128': 0.001}})
+    flow = a['sites']['128']['measurements']['Flow']
+    assert (flow['median'], flow['factor']) == (pytest.approx(0.0002), 0.001)  # the factor applied, as the adapter does
+    assert a['sites']['423']['measurements']['Flow']['median'] == pytest.approx(0.2)
+    md = hilltop_assess.to_markdown(a)
+    section = md.split('## Values: Flow (flow_stage), largest median first')[1].split('##')[0]
+    rows = [r for r in section.splitlines() if r.startswith('| 0')]
+    # largest median first (SiteID order would put 128 first)
+    assert rows[0].split(' | ')[3] == '423' and rows[-1].split(' | ')[3] == '128'
+    assert rows[-1].rstrip(' |').endswith('0.001')
+    props = {f['properties']['site_id']: f['properties'] for f in hilltop_assess.to_geojson(a)['features']}
+    assert props['128']['flow_median'] == pytest.approx(0.0002) and props['128']['flow_factor'] == 0.001
+    assert props['423']['water_level_max'] == pytest.approx(0.2) and 'flow_factor' not in props['423']
+
+
+def test_event_logging_is_flagged_with_its_evidence(fake, tmp_path):  # noqa: F811 - the imported fixture
+    fake.sitelist = SITES
+    fake.measurement_list = fake.measurement_list.replace('</HilltopServer>', RAIN_DS + '</HilltopServer>')
+    # Kanakanaia logs each 0.5 mm tip at an arbitrary second with an hourly 0 (MDC's gauges); Willowflat reports
+    # 10-min totals stamped 72 s late (a slot gauge whose clock is off: still slot totals); a 4-h silence at both
+    hb = local(60)
+    hb = hb[(hb < np.datetime64('2026-01-10T02:00')) | (hb >= np.datetime64('2026-01-10T06:00'))]
+    tips = np.datetime64('2026-01-05T03:00:07', 's') + np.arange(40) * np.timedelta64(613, 's')
+    t = np.sort(np.concatenate([hb, tips]))
+    fake.series[(KAN, 'Rainfall')] = (t, np.where(np.isin(t, tips), 0.5, 0.0), None)
+    slot = local(10) + np.timedelta64(72, 's')
+    # with a few council edits stamped off the slot (about a fifth of its wet readings sit off the spacing)
+    edits = np.datetime64('2026-01-20T00:00:31', 's') + np.arange(120) * np.timedelta64(3600, 's')
+    sv = np.where(np.arange(slot.size) % 4 == 0, 0.2, 0.0)
+    order = np.argsort(np.concatenate([slot, edits]), kind='stable')
+    slot, sv = np.concatenate([slot, edits])[order], np.concatenate([sv, np.full(edits.size, 0.2)])[order]
+    fake.series[('Hikuwai River at Willowflat', 'Rainfall')] = (slot, sv, None)
+    src = HilltopSource('http://hilltop.example/', 'data.hts')
+    rows, _ = src.sites('Rainfall')
+    hilltop.save_sites(rows, tmp_path, SERVER, 'Rainfall', now='2026-02-05T00:00:00')
+    for sid in ('423', '128'):
+        mrow = src.measurement(rows[sid]['SiteName'], 'Rainfall', variable='precipitation', statistic='sum')
+        hilltop.cache_record(src, sid, rows[sid], mrow, tmp_path, start=A, end=B, now='2026-02-05T00:00')
+    a = hilltop_assess.assess(tmp_path, SERVER, {'rain': (('Rainfall',), 'sum')}, candidates=('10min',),
+                              as_of=AS_OF)  # fmt: skip
+    kan, wil = (a['sites'][s]['measurements']['Rainfall'] for s in ('423', '128'))
+    assert kan['events'] is True and kan['event_share'] > 0.9
+    assert (kan['heartbeat_s'], kan['tip_sizes']) == (3600.0, [[0.5, 40]])
+    assert kan['silences_over_h'] == {'1': 1, '2': 1, '3': 1}  # the 4-h silence (heartbeats 02:00-05:00 missing)
+    assert wil['events'] is False and 0.05 < wil['event_share'] < hilltop_assess.EVENT_SHARE_FLAG
+    md = hilltop_assess.to_markdown(a)
+    assert '## Event logging: rain (1 of 2 sites log each tip)' in md
+    assert '| 423 | Kanakanaia at Tutamoe Rd | Rainfall | events |' in md.replace(KAN, 'Kanakanaia at Tutamoe Rd')
+    props = {f['properties']['site_id']: f['properties'] for f in hilltop_assess.to_geojson(a)['features']}
+    assert props['423']['rainfall_events'] is True and props['128']['rainfall_events'] is False
+
+
 def test_a_council_usable_rule_replaces_the_licence_test(cache):
     # 999 has no DataLicense: by default it is not usable; a council's rule can accept it, and can refuse
     # a licensed site (423) as third-party
     a = hilltop_assess.assess(cache, SERVER, candidates=('5min',), as_of=AS_OF,
                               usable=lambda sid, _row: sid == '999')  # fmt: skip
     left = {x['site_id']: x['reasons'] for x in a['summary']['flow_stage']['5min']['left_out']}
-    assert 'not usable (licence)' not in left.get('999', [])
-    assert 'not usable (licence)' in left['423']
+    assert 'not usable (site rule)' not in left.get('999', [])
+    assert 'not usable (site rule)' in left['423']  # the rule's words, not the licence's (0.12.0)
     assert a['sites']['999']['usable'] and not a['sites']['423']['usable']
+    md = hilltop_assess.to_markdown(a)
+    assert "Usable sites: the council's site rule." in md and 'Licences accepted' not in md
+    assert '## Sites not usable (site rule)' in md
+    default = hilltop_assess.assess(cache, SERVER, candidates=('5min',), as_of=AS_OF)
+    assert 'not usable (licence)' in {r for x in default['summary']['flow_stage']['5min']['left_out']
+                                      for r in x['reasons']}  # fmt: skip
+    assert 'Licences accepted: CC BY 4.0.' in hilltop_assess.to_markdown(default)

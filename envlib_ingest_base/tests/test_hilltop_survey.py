@@ -7,8 +7,11 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 
 import numpy as np
+import pandas as pd
 import pytest
+import requests
 from hilltoppy import mountain_top, web_service
+from hilltoppy import utils as hilltop_utils
 
 from envlib_ingest_base import hilltop, hilltop_survey
 from envlib_ingest_base.tests.test_hilltop import _getdata_xml
@@ -59,7 +62,9 @@ class FakeServer:
         self.authority = {'Alpha': 'GDC', 'Charlie': 'NIWA'}
         self.requests = []
         self.fail_ml = set()
+        self.empty_ml = set()  # sites answering with a datasource hilltop-py cannot read (MDC's water meters)
         self.no_data = set()
+        self.override = {}  # (site, measurement) -> fn(a, b) -> (local stamps, values), as served
 
     def __call__(self, url, timeout=60, **kwargs):  # noqa: ARG002 - hilltop-py's signature
         q = {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).items()}
@@ -71,15 +76,28 @@ class FakeServer:
         if q['Request'] == 'MeasurementList':
             if q['Site'] in self.fail_ml:
                 return ET.fromstring('<HilltopServer><Error>boom</Error></HilltopServer>')
+            if q['Site'] in self.empty_ml:
+                return ET.fromstring(f'<?xml version="1.0" ?><HilltopServer><Agency>T</Agency><DataSource '
+                                     f'Name="Meter Reading" Site="{q["Site"]}"><NoData /></DataSource></HilltopServer>')
             body = ''.join(self.ml[q['Site']])
             return ET.fromstring(f'<?xml version="1.0" ?><HilltopServer><Agency>T</Agency>{body}</HilltopServer>')
         a, b = (np.datetime64(x, 's') for x in q['TimeInterval'].split('/'))
         if (q['Site'], q['Measurement']) in self.no_data:
             return ET.fromstring('<HilltopServer><Error>No data from  1-Dec-2026 09:30:00 to  1-Dec-2026 12:00:00'
                                  '</Error></HilltopServer>')  # fmt: skip
+        if (q['Site'], q['Measurement']) in self.override:
+            t, v = self.override[(q['Site'], q['Measurement'])](a, b)
+            return ET.fromstring(_getdata_xml(q['Site'], 1, t, v).encode())
         step = self.step[(q['Site'], q['Measurement'])]
         t = np.arange(a, b + np.timedelta64(1, 's'), np.timedelta64(step, 's'))
         return ET.fromstring(_getdata_xml(q['Site'], 1, t, np.ones(t.size)).encode())
+
+
+def _survey_loop_lists(server):
+    """The sites the survey's own loop asked a whole MeasurementList for. Since 0.12.0 the loop reads them through
+    web_service (which raises on a server error) instead of the Hilltop class's cache, so a sampled site's first
+    GetData asks again through hilltop-py's own check, with ``Measurement=``: those are not the loop's."""
+    return [q['Site'] for q in server.requests if q['Request'] == 'MeasurementList' and 'Measurement' not in q]
 
 
 @pytest.fixture
@@ -119,7 +137,7 @@ def test_survey_resumes_without_refetching_stored_measurement_lists(server, tmp_
     server.fail_ml = set()
     server.requests.clear()
     sv = hilltop_survey.survey(src, tmp_path, as_of=AS_OF, sample_hours=2)
-    asked = [q['Site'] for q in server.requests if q['Request'] == 'MeasurementList']
+    asked = _survey_loop_lists(server)
     assert sorted(asked) == ['Bravo', 'Charlie']
     assert sv['measurements']['Water Level']['sites'] == 2
     assert sv['unread_sites'] == []
@@ -144,7 +162,7 @@ def test_an_empty_sample_window_is_no_data_not_an_error(server, tmp_path):
 def test_named_measurements_survey_only_their_sites(server, tmp_path):
     src = hilltop.HilltopSource('http://hilltop.example/', 'data.hts')
     sv = hilltop_survey.survey(src, tmp_path, as_of=AS_OF, sample_hours=2, measurements=['Rainfall'])
-    asked = sorted(q['Site'] for q in server.requests if q['Request'] == 'MeasurementList')
+    asked = sorted(_survey_loop_lists(server))
     assert asked == ['Alpha', 'Charlie']  # Bravo serves no rainfall: no MeasurementList
     assert sv['n_sites'] == 2 and sv['site_measurements'] == ['Rainfall']
     assert sv['measurements']['Rainfall']['sites'] == 2
@@ -188,3 +206,156 @@ def test_cli_passes_repeated_measurements(server, tmp_path, monkeypatch):  # noq
     hilltop_survey.main(['--base-url', 'http://hilltop.example/', '--hts', 'data.hts', '--out', str(tmp_path),
                          '--measurement', 'Flow', '--measurement', 'Rainfall', '--pause', '0'])  # fmt: skip
     assert seen['measurements'] == ['Flow', 'Rainfall']
+
+
+# --- 0.12.0: the stop rule, the samples' lag and event share, the clock ------------------------------------------
+
+
+def test_an_empty_measurement_list_is_unconfirmed_not_a_failure(server, tmp_path, monkeypatch):
+    # MDC's water meters answer with a datasource hilltop-py cannot read: the survey went on past them, and a server
+    # error still counts (the run of 2 errors below stops it)
+    monkeypatch.setattr(hilltop_survey, 'STOP_AFTER_FAILURES', 2)
+    src = hilltop.HilltopSource('http://hilltop.example/', 'data.hts')
+    server.empty_ml = {'Bravo', 'Charlie'}
+    sv = hilltop_survey.survey(src, tmp_path, as_of=AS_OF, sample_hours=2)
+    assert sv['unconfirmed_sites'] == ['Bravo', 'Charlie'] and sv['unread_sites'] == []
+    assert set(json.loads((tmp_path / 'measurement-lists.json').read_text())) == {'Alpha'}  # not stored
+    assert '2 sites answered with an empty MeasurementList' in hilltop_survey.to_markdown(sv)
+    server.empty_ml, server.fail_ml = set(), {'Bravo', 'Charlie'}
+    with pytest.raises(RuntimeError, match='2 sites failed in a row'):
+        hilltop_survey.survey(src, tmp_path, as_of=AS_OF, sample_hours=2)
+
+
+def test_an_empty_list_neither_counts_nor_resets_the_stop(server, tmp_path, monkeypatch):
+    # errors with an empty answer between them still stop the survey (code review mdc-gaps-code-1, finding 9)
+    monkeypatch.setattr(hilltop_survey, 'STOP_AFTER_FAILURES', 2)
+    src = hilltop.HilltopSource('http://hilltop.example/', 'data.hts')
+    server.fail_ml, server.empty_ml = {'Alpha', 'Charlie'}, {'Bravo'}
+    with pytest.raises(RuntimeError, match='2 sites failed in a row'):
+        hilltop_survey.survey(src, tmp_path, as_of=AS_OF, sample_hours=2)
+
+
+class _Resp:
+    def __init__(self, status, content):
+        self.status_code, self.content = status, content
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            msg = f'{self.status_code} Server Error'
+            raise requests.HTTPError(msg)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_a):
+        return False
+
+
+def test_an_http_error_page_counts_as_a_failure(tmp_path, monkeypatch):
+    # hilltop-py never checks the status: an HTML 503 page parsed as an empty list and the survey ran through every
+    # site; the survey's own hook now raises on it (code review mdc-gaps-code-1, finding 9)
+    sitelist = _sitelist([(n, str(i), None) for i, n in enumerate(('A', 'B', 'C', 'D'))]).encode()
+
+    def get(url, hooks=None, **_kw):  # requests.get, as hilltop-py calls it (with timeout=)
+        q = {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).items()}
+        resp = _Resp(200, sitelist) if q['Request'] == 'SiteList' else _Resp(503, b'<html><body>Busy</body></html>')
+        for h in (hooks or {}).get('response', []):
+            h(resp)
+        return resp
+
+    monkeypatch.setattr(hilltop_utils.requests, 'get', get)
+    monkeypatch.setattr(hilltop_utils, 'sleep', lambda _s: None)  # hilltop-py retries a failed request 3 times
+    monkeypatch.setattr(hilltop_survey, 'STOP_AFTER_FAILURES', 2)
+    src = hilltop.HilltopSource('http://hilltop.example/', 'data.hts')
+    with pytest.raises(RuntimeError, match='2 sites failed in a row'):
+        hilltop_survey.survey(src, tmp_path, as_of=AS_OF, sample_hours=2)
+
+
+def test_a_resumed_survey_reports_no_lag_for_lists_from_an_earlier_run(server, tmp_path):  # noqa: ARG001
+    src = hilltop.HilltopSource('http://hilltop.example/', 'data.hts')
+    first = hilltop_survey.survey(src, tmp_path, as_of=AS_OF, sample_hours=2)
+    assert first['measurements']['Water Level']['newest_lag_min'] == {'Alpha': 780.0}
+    again = hilltop_survey.survey(src, tmp_path, as_of='2026-12-04T00:00:00', sample_hours=2)
+    assert again['measurements']['Water Level']['newest_lag_min'] == {}  # not the store's age (code review)
+
+
+def _tips(a, b):
+    """Hourly heartbeats and 0.5 mm tips at arbitrary seconds, as MDC serves them (irregular: tips at a fixed spacing
+    would make that spacing the modal one)."""
+    hb = np.arange(a, b + np.timedelta64(1, 's'), np.timedelta64(3600, 's'))
+    tips = a + np.array([1207, 1490, 1911, 2604, 2650, 3333, 4100, 4561]).astype('timedelta64[s]')
+    t = np.sort(np.concatenate([hb, tips[tips <= b]]))
+    return t, np.where(np.isin(t, tips), 0.5, 0.0)
+
+
+def _n10(a, b):
+    """How many 10-min stamps np.arange(a, b, 10 min) gives."""
+    return int(np.ceil((b - a) / np.timedelta64(600, 's')))
+
+
+def test_samples_report_the_lag_and_whether_rain_logs_tips(server, tmp_path):
+    src = hilltop.HilltopSource('http://hilltop.example/', 'data.hts')
+    server.override[('Charlie', 'Rainfall')] = _tips
+    server.override[('Alpha', 'Rainfall')] = lambda a, b: (np.arange(a, b, np.timedelta64(600, 's')),
+                                                           np.tile([0.2, 0.0], 6)[: _n10(a, b)])  # fmt: skip
+    sv = hilltop_survey.survey(src, tmp_path, as_of=AS_OF, sample_hours=2)
+    rain = sv['measurements']['Rainfall']
+    assert rain['sampled_event_share']['Charlie'] > hilltop_survey.EVENT_SHARE_FLAG
+    assert rain['sampled_event_share']['Alpha'] == 0.0
+    assert 'sampled_event_share' not in sv['measurements']['Water Level']  # an Instant measurement is not judged
+    # the newest stamp, 23:00 NZST, against now on the server's clock (12:00 NZST on 1 December)
+    assert sv['measurements']['Water Level']['newest_lag_min'] == {'Alpha': 780.0}
+    md = hilltop_survey.to_markdown(sv)
+    assert '| 780 min | yes (' in md
+    server.override[('Charlie', 'Rainfall')] = lambda a, b: (np.arange(a, b, np.timedelta64(600, 's')),
+                                                             np.zeros(_n10(a, b)))  # fmt: skip
+    server.override[('Alpha', 'Rainfall')] = server.override[('Charlie', 'Rainfall')]
+    dry = hilltop_survey.survey(src, tmp_path, as_of=AS_OF, sample_hours=2)
+    assert dry['measurements']['Rainfall']['sampled_event_share'] == {'Alpha': None, 'Charlie': None}
+    assert 'cannot judge (dry samples)' in hilltop_survey.to_markdown(dry)
+
+
+def test_nz_daylight_saving_changes():
+    got = hilltop_survey.nz_dst_changes(pd.Timestamp('2026-12-01T12:00'))
+    assert got == [('start', pd.Timestamp('2026-09-27T02:00')), ('end', pd.Timestamp('2026-04-05T02:00'))]
+    got = hilltop_survey.nz_dst_changes(pd.Timestamp('2027-05-01T12:00'))
+    assert got == [('end', pd.Timestamp('2027-04-04T02:00')), ('start', pd.Timestamp('2026-09-27T02:00'))]
+
+
+def _dst_server(a, b):
+    """A server on daylight time: its 5-min stamps skip 02:00-03:00 on 27 September and serve 02:00-03:00 twice on 5
+    April (local stamps, as served)."""
+    t = np.arange(a, b + np.timedelta64(1, 's'), np.timedelta64(300, 's'))
+    skip = (np.datetime64('2026-09-27T02:00', 's'), np.datetime64('2026-09-27T03:00', 's'))
+    t = t[(t < skip[0]) | (t >= skip[1])]
+    rep = (np.datetime64('2026-04-05T02:00', 's'), np.datetime64('2026-04-05T03:00', 's'))
+    again = t[(t >= rep[0]) & (t < rep[1])]
+    if again.size:
+        i = int(np.searchsorted(t, rep[1]))
+        t = np.concatenate([t[:i], again, t[i:]])
+    return t, np.ones(t.size)
+
+
+def test_the_clock_check_tells_a_fixed_offset_from_daylight_time(server, tmp_path):
+    src = hilltop.HilltopSource('http://hilltop.example/', 'data.hts')
+    sv = hilltop_survey.survey(src, tmp_path, as_of=AS_OF, sample_hours=2)
+    clock = sv['clock']
+    assert (clock['verdict'], clock['site'], clock['measurement']) == ('fixed offset', 'Alpha', 'Water Level')
+    assert [w['verdict'] for w in clock['windows']] == ['continuous', 'continuous']
+    assert '**fixed offset**' in hilltop_survey.to_markdown(sv)
+    server.override[('Alpha', 'Water Level')] = _dst_server
+    clock = hilltop_survey.survey(src, tmp_path, as_of=AS_OF, sample_hours=2)['clock']
+    assert clock['verdict'] == 'check the windows'  # for a person to read: never 'fixed offset'
+    assert [w['verdict'] for w in clock['windows']] == ['hole', 'repeat']
+
+    def outage(a, b):  # a fixed-offset server with a 2-h outage on the April change night only
+        t = np.arange(a, b + np.timedelta64(1, 's'), np.timedelta64(300, 's'))
+        t = t[(t < np.datetime64('2026-04-05T01:00', 's')) | (t >= np.datetime64('2026-04-05T03:00', 's'))]
+        return t, np.ones(t.size)
+
+    server.override[('Alpha', 'Water Level')] = outage
+    clock = hilltop_survey.survey(src, tmp_path, as_of=AS_OF, sample_hours=2)['clock']
+    assert clock['verdict'] == 'check the windows'  # not 'follows daylight saving' (code review mdc-gaps-code-1)
+    assert [w['verdict'] for w in clock['windows']] == ['continuous', 'hole']
+    other = hilltop.HilltopSource('http://hilltop.example/', 'data.hts', utc_offset='+10:00')
+    assert hilltop_survey.survey(other, tmp_path, as_of=AS_OF, sample_hours=2)['clock']['verdict'] == 'not testable'

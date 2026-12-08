@@ -106,7 +106,8 @@ from each other; the third is the sum's own:
 Sums assume **per-slot totals** (each reading is the accumulation over its own reporting
 slot). Feeds from totalizing gauges (since-last-report accumulations) must be differenced
 upstream, and resampling accumulations *finer* than their native interval is refused by the
-straddle rule.
+straddle rule. A gauge that logs each tip as an event, with heartbeat zeros between, is summed by
+its own rule instead (`events=True`, below).
 
 **The slot estimate, and what it cannot see.** The stamps alone don't say how long a stretch each
 total covers, so the sum takes a reading's slot to be the local median spacing (15 segments).
@@ -147,7 +148,7 @@ Common parameters:
 | `min_coverage` | `0.75` | both kinds: an interval covered below this fraction is absent. `0` disables. Float comparison at the boundary — prefer binary-friendly fractions (0.75, 0.5). |
 | `round_to` | `None` | the source's **true timestamp precision** (same forms as `freq`, e.g. `'1min'`). Timestamps are rounded to the nearest multiple before binning — a boundary reading jittered to `11:00:01` bins into the correct hour, and two jittery renderings of one reading collide and merge via the duplicate collapse instead of double-counting. |
 
-### `resample(times, values, *, statistic='mean', freq='1h', max_gap=None, gap_multiplier=3.0, min_coverage=0.75, round_to=None)`
+### `resample(times, values, *, statistic='mean', freq='1h', max_gap=None, gap_multiplier=3.0, min_coverage=0.75, round_to=None, events=False)`
 
 One entry point; `statistic` selects both the aggregation and the signal model behind it — pass
 the dataset's envlib **`aggregation_statistic`** metadata value, so the declared identity and the
@@ -213,6 +214,60 @@ times = np.arange(np.datetime64('2024-06-01T00:10'), np.datetime64('2024-06-01T0
 resample(times, np.ones(times.size), statistic='sum', freq='5min')   # -> empty: every slot straddles
 resample(times, np.ones(times.size), statistic='sum', freq='30min')  # -> 00:30, 01:00, 01:30, each 3.0
 ```
+
+#### `events=True` — tipping buckets that log each tip (0.12.0)
+
+Some rain gauges log each bucket tip as it happens (0.5 mm at an arbitrary second) and a `0` heartbeat
+every hour or quarter hour while they run. MDC's gauges do. Their readings are events, not per-slot totals,
+so the slot rules above misjudge them. In a storm the tips crowd the local median spacing down, and the gap
+rule then reads the quiet hour after a run of tips as an outage. On MDC's 60-day cache of 2026 the slot sum
+stored 1,064 of the 2,393 wet hours that the event sum below finds.
+
+`resample(..., statistic='sum', events=True, max_gap=...)` sums such a record:
+
+- **Total:** the total of `(L, L + freq]` is every reading in it, heartbeats included.
+- **Coverage:** whether an interval is known depends on the logger being alive, not on slots. Consecutive
+  readings (tips or heartbeats) no more than `max_gap` apart make the time between them alive. An interval
+  alive for at least `min_coverage` of its length is output, as `0.0` when no reading falls inside it. A
+  longer silence is an outage and is never read as a dry spell.
+- **`max_gap`** is required. It is the source's heartbeat tolerance, decided in config from the assessment's
+  silence table (MDC: `'2h'`), and is never estimated from the data.
+- **No straddle rule and no markers:** a tip is an instant.
+- **The first stamp:** the interval holding it is never output.
+- **Duplicates:** given to `resample` directly, readings on one stamp merge by their maximum, so a tip served
+  twice counts once. Through the Hilltop adapter, `hilltop._dedupe` acts first: it drops an exact repeat (the
+  first copy's quality code is kept), and drops both readings of a stamp served with two values (the last
+  limit below).
+- **Quality codes:** an interval takes the codes of its own readings and of the readings that bracket it
+  (`interval_worst_code(..., events=True, max_gap=...)`).
+
+```python
+# hourly heartbeats (one late), two tips, then a 150-min silence
+times = ['2024-06-01 00:00', '2024-06-01 01:00', '2024-06-01 01:12:07', '2024-06-01 01:47:33',
+         '2024-06-01 02:10', '2024-06-01 03:00', '2024-06-01 05:30', '2024-06-01 06:00']
+t, v = resample(times, [0, 0, 0.5, 0.5, 0, 0, 0, 0], statistic='sum', events=True, max_gap='2h')
+# t -> ['2024-06-01T00:00', '2024-06-01T01:00', '2024-06-01T02:00']
+# v -> [0.0, 1.0, 0.0]   # 03:00-05:00 ABSENT (silence over 2 h); 05:00 ABSENT (alive 30 of 60 min)
+```
+
+In a council config the mode is declared per series: `SERIES['rain'] = {..., 'logging': 'events', 'max_gap':
+'2h'}` (the runner, "The config module"). These limits are documented, not guarded:
+
+- **Dead stretches:** a dead stretch up to `max_gap` reads dry.
+- **Late heartbeats:** a skipped heartbeat followed by a late one can exceed `max_gap`. This happened 7 times
+  in 60 days at MDC with 2 h, and those hours are absent.
+- **No heartbeats:** a logger without heartbeats loses its dry hours, and its wet hours next to a silence too.
+  With MDC's heartbeats removed, 1,651 of 2,395 wet hours remain.
+- **Delivery order:** a tip that reaches the server after the heartbeat that follows it reads low until a
+  later fetch includes it, and permanently if it arrives more than 7 days late (the real-time products' sweep).
+- **Conflicting stamps:** the Hilltop adapter drops both readings of a stamp served with two different values
+  (`hilltop._dedupe`), so a tip and a heartbeat served on one stamp lose the tip, and the hour reads 0.0. MDC's
+  pulls recorded no such stamp in 60 days.
+- **A window that starts in a silence:** an update, a `create`, or a backfill batch whose raw window starts inside
+  a silence longer than `max_gap` never outputs the hour of its first reading (the first-stamp rule). A whole
+  build keeps that hour when it is alive enough. Later sweeps do not reach back to it. On MDC's cache this
+  left out 12 station-hours, none wet. Passing a history backfill's `--end` one interval after `create`'s first
+  stamp covers it.
 
 #### `statistic='point'` — instantaneous samples published as-is
 
@@ -672,11 +727,29 @@ python -m envlib_ingest_base.hilltop_assess --cache ~/data/hilltop-cache --serve
     --out assessment/ --important important_sites.txt --as-of 2026-12-01
 ```
 
-For each candidate interval (1, 5, 10, 15, 30 min) it lists the sites left out and why (no
-licence, no cached record, inactive, or the logging does not fit), per group of measurements that
-share an interval (flow and stage; rain). Rain is measured marked at each station's current
-interval, as its build will be. It writes `assessment.md`, `assessment.json` (the input to the
-config) and `sites.geojson`.
+For each candidate interval (1, 5, 10, 15, 30 min) it lists the sites left out and why (not usable, no
+cached record, inactive, or the logging does not fit), per group of measurements that share an interval
+(flow and stage; rain). Rain is measured marked at each station's current interval, as its build will be.
+It writes `assessment.md`, `assessment.json` (the input to the config) and `sites.geojson`. From 0.12.0:
+
+- **Means are judged as means.** Flow and stage are time-weighted means, so they fit an interval when the
+  logging is at or finer than it (`intervals.mean_fit`, the one rule the runner's alarm also uses). Missed
+  readings and off-grid stamps cost nothing; MDC's Doctors Creek, logging every 5 min at :x1:12, fits a 10-min
+  mean. A month's share is the share of its days that fit, each judged by the spacings ending in it (a day's
+  single reading by its spacing from the one before). Only a day with no reading is neutral, so a station that
+  logs daily or coarser fits no subhourly interval, and stray readings after an outage end a run (the cautious
+  direction). A station also needs its current logging to fit before a start is proposed.
+- **Event logging.** Each rain site's share of wet readings whose spacing from the previous reading is not a
+  whole multiple of its modal spacing (`intervals.event_share`). Above 0.5 the site logs each tip as an event
+  (MDC's 26 gauges: 0.66 to 1.0; GDC's 57: 0.0). A clock offset does not change it. To choose an event series'
+  `max_gap`, the table beside it gives the heartbeat interval, the tip sizes, and the silences over 1, 2, and 3 h. **The verdict is one per record and advisory:** three of MDC's gauges switch between tips and slot
+  totals within the 60 days (the hourly event sum is right for both), and a gauge whose heartbeats are missing,
+  or a slot gauge stamped with seconds of jitter, can be judged wrongly. A person decides the series' mode.
+- **Values for checking units.** Each flow and stage site's median and range, largest median first, in
+  `assessment.md`, and the same on each point of `sites.geojson`. A site served in the wrong unit stands out,
+  and the map shows where it sits on its river (open the geojson over a topo layer). `factors=` applies a
+  council's per-site corrections first.
+- **Wording.** With `usable=`, a site is "not usable (site rule)", not "(licence)".
 
 **The survey** (0.10.0) answers, before a council's plan, which variables its server could give and at what
 interval: every measurement, with its sites, licences, activity (a reading within 30 days), units and the
@@ -697,11 +770,64 @@ python -m envlib_ingest_base.hilltop_survey --base-url http://hydro.marlborough.
   --out survey/ --measurement Flow --measurement Stage --measurement Rainfall
 ```
 
+From 0.12.0 the survey also reports:
+
+- **Errors.** A server error (an `<Error>` reply, read through `hilltoppy.web_service`), a reply with an HTTP
+  error status, or a failed request counts toward the stop after 5 in a row. An empty MeasurementList is an
+  answer: it is listed as unconfirmed, asked again next run, and neither counts nor resets the count (MDC's water
+  meters answer this way).
+- **Lag.** Each sampled site's newest stamp against the server's clock when its list was read this run
+  (`newest_lag_min`; a list stored by an earlier run gives none). A server on daylight time would sit about an
+  hour ahead in summer.
+- **Tips.** For rain, whether the samples log each tip as an event (`sampled_event_share`). A dry sample
+  cannot be judged.
+- **The clock** (`clock_check`): one finely logging site's raw readings across the last two New Zealand
+  daylight-saving changes. A fixed-offset server shows continuous stamps there; one on daylight time skips an
+  hour when daylight time starts and repeats one when it ends. An outage, a repeated stamp, or logging on change
+  looks the same. So the verdict is "fixed offset" only when both windows are continuous, and otherwise "check
+  the windows".
+
 **For the runner**, `hilltop.HilltopAdapter(source, series, usable=, cache_dir=)` implements `runner.Adapter`:
 one SiteList per series per run, fetches by the configured measurement name and unit, the daily measurement
 check through each site's MeasurementList, and `record` from the raw cache. `usable(site_id, row)` is the
 council's site rule (default: `DataLicense` is `CC BY 4.0`); `hilltop_assess.assess(usable=)` takes the same
 rule. `hilltop.server_key(base_url, hts)` is the cache key.
+
+- **Site rules** (0.12.0). `hilltop.site_rule(licences=, unlicensed=, authorities=, unattributed=, excluded=,
+  name_patterns=, site_types=)` states a council's decisions instead of coding them. A site must pass every
+  criterion given. GDC's rule is `licences=('CC BY 4.0',)` with its unlicensed own sites and its third-party
+  exclusions. MDC's is `authorities=('MDC', 'MDC-ESM')` with its two unattributed gauges, its exclusions, and
+  name patterns for its bores and lakes. `SiteType` is among the SiteList fields, but GDC serves none and MDC
+  types only 32 of its 108 bores.
+- **Per-site unit corrections** (0.12.0). `SERIES[key]['site_factors'] = {SiteID: factor}` multiplies after
+  the unit table in `fetch` and `record`, and in the assessment. MDC's Doctors Creek serves L/s under
+  `m3/sec`, so its factor is 0.001. The cache holds the values as served times the unit table's factor. A
+  factor must be positive and finite. A factor for a SiteID the SiteList no longer lists (with coordinates) is
+  refused by `check`; an update raises an alarm and carries on, so one withdrawn site never stops a council's
+  other datasets. **Limit:** if a council later fixes the values but not the label, the factor double-corrects,
+  and the daily check cannot see it.
+
+**A council repo as config** (0.12.0, `hilltop_council`). `hilltop_council.datasets(owner=, abbrev=, council=,
+region=, attribution=, interval=, subhourly=, stations=, encodings=)` builds a council's `DATASETS`: flow,
+stage, and rain hourly, and the subhourly ones it chose. Their metadata is GDC's pattern. The identity fields
+are hashed into the dataset ids, so fixtures of GDC's six and MDC's five definitions pin its output. It
+refuses an `encodings` key that is not a variable, and a `stations.py` whose tables carry other names (an
+older council file: delete it and regenerate). The commands below replace each council's copied scripts. Each
+reads the council's `config.py`, and writes an empty `stations.py` first when there is none:
+
+```bash
+python -m envlib_ingest_base.hilltop_council cache --config config.py --estimate --days 60   # then without --estimate
+python -m envlib_ingest_base.hilltop_council assess --config config.py      # assessment/, groups from DATASETS
+python -m envlib_ingest_base.hilltop_council stations --config config.py    # stations.py: SLOTS, tables, HISTORY_START
+```
+
+`cache` chooses sites through the adapter's own `stations()`, so the cache, the runner, and the assessment share
+one rule. `stations` writes no SLOTS for an event series. It writes `HISTORY_START`, the first whole UTC day of
+the raw cache: the datasets' only history. Each subhourly station starts at the later of
+`HISTORY_START` and its own assessed start, so a site cached further back never drags another into a period
+judged unfit. `stations` refuses on a host without the raw cache. With `HISTORY_START` in config, `ingest.py
+backfill --dataset NAME --stations all --end END` backfills a dataset's whole history (`--stations all` takes
+the live site list, so it leaves out an adapter's retired stations).
 
 **Known limits:** a server reply with an HTTP 5xx status and an empty `<Hilltop>` body would be
 cached as an empty, final piece, because hilltop-py does not check the status (no server has been
@@ -732,9 +858,22 @@ sys.exit(runner.main(config, make_adapter))   # python ingest.py [update|create|
 
 - **Commands.** `update` is the cron. `create [--dataset NAME]` is the first publish, from the last
   `DEEP_DAYS`; without `--dataset` it creates every missing dataset from one fetch. `backfill --dataset NAME
-  --stations A,B` (supervised) merges history from the adapter's record store into the live dataset.
-  `check` is a dry run. `--local DIR` publishes to local cfdb files instead of the commons, and reports
-  nothing to Sentry.
+  --stations A,B` (supervised) merges history from the adapter's record store into the live dataset; from
+  0.12.0 `--stations all` takes the dataset's table or every usable site, and without `--start` the start is
+  `config.HISTORY_START` (logged). `check` is a dry run. `--local DIR` publishes to local cfdb files instead
+  of the commons, and reports nothing to Sentry.
+- **`check`** (0.12.0) prints each dataset's config `dataset_version_id` beside the stored one (None until
+  created; a difference means an update would refuse, and `check` exits 1). Outside `--local` it also probes
+  the member key: ebooklet's write test puts and deletes one 1-byte object inside each dataset's namespace
+  (every ebooklet write does this first). A key that cannot write, or a probe that fails on the way (a 403, a
+  timeout), then fails `check` with the dataset and bucket named, not the first `create`. It needs only the
+  member toml, reads the stored ids through a temporary file, writes no data, and reports nothing to Sentry.
+  It refuses a config problem the adapter reports (a factored site the SiteList no longer lists); an update
+  only raises an alarm for one. **Limits:** a key that can write but not delete leaves one probe object per run, and the
+  catalogue key is not probed (every other council's runs use the same commons key hourly).
+- **The quality-code setting** (0.12.0): an update refuses when config's `quality_code` disagrees with whether
+  the stored dataset has the variable. Turning it off would otherwise store NaN codes beside new values,
+  silently.
 - **One fetch per series per run.** Each series' raw readings feed every dataset built from it (an hourly
   and a 10-min mean of the same flow). Every value is computed by the toolkit from raw readings; a server's
   own aggregates are never used (Hilltop's fill unmarked holes with zeros or straight lines).
@@ -752,6 +891,12 @@ sys.exit(runner.main(config, make_adapter))   # python ingest.py [update|create|
   actually uses (`quality.interval_worst_code`, which follows the resampler's own rule per statistic: for a
   mean, both endpoints of every segment overlapping the interval that is not a hole). Updates treat an
   unranked code as missing and log it; a backfill raises on one.
+- **Event series** (0.12.0). A series declared `'logging': 'events'` with a `max_gap` (a tipping bucket that
+  logs each tip, `resample`'s `events=True`) is summed by the event rule in every dataset built from it. It has
+  no `SLOTS` and no alarm. These are refused at start-up and in `check`: a series whose statistic is not
+  `sum`, a missing `max_gap`, a `max_gap` longer than `LEAD_HOURS`, `SLOTS` for the series, and a subhourly
+  dataset built from it. A council's own slot totals inside an event record (a code-300 fill, say) are summed
+  right at an hour, but one short interval would hold a whole total.
 - **The alarm.** Every station of a subhourly dataset is checked on every update: for a sum or a point,
   `intervals.fit_report` (a straddled interval, or a stored share below 0.9); for a mean, logging coarser than
   the dataset's interval. It is a log line and one Sentry warning per station, fingerprinted so repeats group.

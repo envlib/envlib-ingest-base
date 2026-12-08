@@ -32,9 +32,12 @@ import pathlib
 import numpy as np
 
 from envlib_ingest_base import hilltop
-from envlib_ingest_base.intervals import current_interval, monthly_fit, propose_start
+from envlib_ingest_base.intervals import EVENT_SHARE_FLAG, current_interval, event_share, monthly_fit, propose_start
+from envlib_ingest_base.resample import _freq_us
 
-GROUPS = {'flow_stage': (('Flow', 'Water Level'), 'point'), 'rain': (('Rainfall',), 'sum')}
+# flow and stage are time-weighted means (Mike, 2026-12-01), judged by the mean's one fit rule (0.12.0); a council
+# passes its own groups, derived from its datasets (hilltop_council)
+GROUPS = {'flow_stage': (('Flow', 'Water Level'), 'mean'), 'rain': (('Rainfall',), 'sum')}
 CANDIDATES = ('1min', '5min', '10min', '15min', '30min')
 LICENCES = ('CC BY 4.0',)
 
@@ -66,10 +69,34 @@ def _eras(monthly):
     return eras
 
 
-def _measure_site(cache_dir, server, measurement, site_id, statistic, candidates, *, threshold, floor):
+def _event_evidence(t, v) -> dict:
+    """For a rain record: whether it logs events (tips) rather than slot totals, and the evidence for choosing the
+    event sum's ``max_gap``: the heartbeat interval (modal spacing of the zero readings), the commonest tip sizes,
+    and how many silences exceed 1, 2 and 3 h."""
+    share = event_share(t, v)
+    ti = t.astype('int64')
+    zeros = ti[v == 0]
+    hb = None
+    if zeros.size > 1:
+        d, c = np.unique(np.diff(zeros), return_counts=True)
+        hb = float(d[np.argmax(c)]) / 1e6
+    sizes, counts = np.unique(np.round(v[v > 0], 3), return_counts=True)
+    top = sorted(zip(counts.tolist(), sizes.tolist(), strict=True), reverse=True)[:3]
+    gaps = np.diff(ti) / 3.6e9 if ti.size > 1 else np.empty(0)
+    return {
+        'event_share': share,
+        'events': None if share is None else bool(share > EVENT_SHARE_FLAG),
+        'heartbeat_s': hb,
+        'tip_sizes': [[s, n] for n, s in top],
+        'silences_over_h': {str(h): int((gaps > h).sum()) for h in (1, 2, 3)},
+    }
+
+
+def _measure_site(cache_dir, server, measurement, site_id, statistic, candidates, *, threshold, floor, factor=1.0):
     t, v, _q = hilltop.read_record(cache_dir, server, measurement, site_id)
     if t.size == 0:
         return None
+    v = v * factor  # a configured unit correction (hilltop.site_factors), as the adapter applies it
     current = current_interval(t)
     # a sum is measured as the build will feed it: marked at the station's current interval (a
     # reading coarser than that is protected from the markers, so earlier coarse eras still show)
@@ -80,13 +107,25 @@ def _measure_site(cache_dir, server, measurement, site_id, statistic, candidates
         'last': str(t[-1]),
         'current_interval_s': current,
         'slot_s': None if slot is None else int(current),
+        'factor': factor,
+        # the values over the cache, to check units by eye and on the map (a site served in the wrong unit sits
+        # orders of magnitude off its neighbours: MDC's Doctors Creek, L/s under m3/sec)
+        'median': float(np.median(v)),
+        'min': float(np.min(v)),
+        'max': float(np.max(v)),
         'candidates': {},
     }
+    if statistic == 'sum':
+        out |= _event_evidence(t, v)
     monthly_any = None
     for cand in candidates:
         monthly = monthly_fit(t, v, statistic=statistic, freq=cand, slot=slot)
         monthly_any = monthly
         start = propose_start(monthly, threshold=threshold, floor=floor)
+        if statistic == 'mean' and (current is None or current > _freq_us(cand) / 1e6):
+            # a mean fits only logging at or finer than the interval: a station that logs coarser NOW gets no start,
+            # whatever its older months say (code review mdc-gaps-code-1, finding 1)
+            start = None
         judged = [r for r in monthly if r['stored_frac'] is not None]
         out['candidates'][cand] = {
             'start': None if start is None else str(start),
@@ -99,17 +138,22 @@ def _measure_site(cache_dir, server, measurement, site_id, statistic, candidates
 
 
 def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATES, active_days=30, as_of=None,
-           threshold=0.9, floor=0.5, licences=LICENCES, usable=None) -> dict:  # fmt: skip
+           threshold=0.9, floor=0.5, licences=LICENCES, usable=None, factors=None) -> dict:  # fmt: skip
     """The assessment as a dict (see the module docstring); ``write`` saves its three files.
 
     A site may be published when its ``DataLicense`` is one of ``licences``, or, when ``usable`` is
     given, when ``usable(site_id, site_list_row)`` is true (a council's own rule, for example one that
     also accepts listed sites without the field and refuses third-party ones). Any other site is left
-    out with the reason "not usable (licence)"."""
+    out with the reason "not usable (licence)", or "not usable (site rule)" under ``usable``.
+
+    ``factors`` (``{measurement: {site_id: factor}}``): the council's per-site unit corrections
+    (``hilltop.site_factors``), applied to the cached values as the adapter applies them."""
     groups = GROUPS if groups is None else groups
+    factors = factors or {}
     as_of = np.datetime64('now', 'us') if as_of is None else np.datetime64(as_of, 'us')
     important = {str(x) for x in important}
     sites, summary = {}, {}
+    rule = 'site rule' if usable else 'licence'
     for gname, (measurements, statistic) in groups.items():
         for m in measurements:
             for sid, row in _latest_sites(cache_dir, server, m).items():
@@ -120,7 +164,8 @@ def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATE
                     'usable': bool(usable(sid, row)) if usable else row.get('DataLicense') in licences,
                     'measurements': {}, 'uncached': {},
                 })  # fmt: skip
-                res = _measure_site(cache_dir, server, m, sid, statistic, candidates, threshold=threshold, floor=floor)
+                res = _measure_site(cache_dir, server, m, sid, statistic, candidates, threshold=threshold, floor=floor,
+                                    factor=float(factors.get(m, {}).get(sid, 1.0)))  # fmt: skip
                 if res is None:
                     # served by the SiteList but nothing cached: a reason, never a silent omission
                     site['uncached'][m] = gname
@@ -140,7 +185,7 @@ def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATE
                 if uncached:
                     reasons.append('no cached record: ' + ', '.join(uncached))
                 if not site['usable']:
-                    reasons.append('not usable (licence)')
+                    reasons.append(f'not usable ({rule})')
                 if mine and not any(r['active'] for r in mine.values()):
                     reasons.append('inactive')
                 misfit = [m for m, r in mine.items() if r['candidates'][cand]['start'] is None]
@@ -160,6 +205,8 @@ def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATE
             'candidates': list(candidates),
             'groups': {g: {'measurements': list(ms), 'statistic': st} for g, (ms, st) in groups.items()},
             'licences': list(licences),
+            'rule': rule,
+            'factors': {m: dict(f) for m, f in factors.items()},
             'sites': sites,
             'summary': summary,
         }
@@ -187,10 +234,12 @@ def _fmt_s(s):
 
 
 def to_markdown(a: dict) -> str:
+    rule = a.get('rule', 'licence')
+    usable = (f'Licences accepted: {", ".join(a["licences"])}.' if rule == 'licence'
+              else "Usable sites: the council's site rule.")  # fmt: skip
     lines = [f'# Site assessment: {a["server"]}', '',
              f'As of {a["as_of"][:19]} UTC. A start is proposed where the stored share stays at or above '
-             f'{a["threshold"]} (one month down to {a["floor"]} is tolerated). Licences accepted: '
-             f'{", ".join(a["licences"])}.', '']  # fmt: skip
+             f'{a["threshold"]} (one month down to {a["floor"]} is tolerated). {usable}', '']  # fmt: skip
     for g, info in a['groups'].items():
         lines += [f'## {g} ({", ".join(info["measurements"])}; `{info["statistic"]}`)', '',
                   '| interval | kept | left out | important left out |', '|---|---|---|---|']  # fmt: skip
@@ -219,11 +268,61 @@ def to_markdown(a: dict) -> str:
                          f'{"yes" if site["important"] else ""} | {m} | {_fmt_s(r["current_interval_s"])} | {eras} | '
                          f'{r["first"][:10]} | {r["last"][:16]} | {"yes" if r["active"] else "no"} | '
                          f'{starts} |')  # fmt: skip
+    lines += _values_table(a) + _events_table(a)
     unlicensed = [s for s in a['sites'].values() if not s['usable']]
     if unlicensed:
-        lines += ['', '## Sites not usable (licence)', '']
+        lines += ['', f'## Sites not usable ({rule})', '']
         lines += [f'- {s["site_id"]} {s["name"]}: {s["comment"] or "(no comment)"}' for s in unlicensed]
     return '\n'.join(lines) + '\n'
+
+
+def _values_table(a: dict) -> list:
+    """Each flow and stage site's median and range over the cache, largest median first: a site served in the
+    wrong unit stands out (MDC's Doctors Creek, L/s under m3/sec, topped MDC's flow at twice the Wairau's
+    median). Read it with the map (``sites.geojson`` carries the same values)."""
+    out = []
+    for g, info in a['groups'].items():
+        if info['statistic'] == 'sum':
+            continue
+        for m in info['measurements']:
+            rows = [(r['median'], sid, s['name'], r['min'], r['max'], r.get('factor', 1.0))
+                    for sid, s in a['sites'].items() if (r := s['measurements'].get(m)) is not None]  # fmt: skip
+            if not rows:
+                continue
+            out += ['', f'## Values: {m} ({g}), largest median first', '',
+                    '| median | min | max | SiteID | name | factor |', '|---|---|---|---|---|---|']  # fmt: skip
+            for med, sid, name, lo, hi, f in sorted(rows, key=lambda x: -x[0]):
+                out.append(f'| {med:.4g} | {lo:.4g} | {hi:.4g} | {sid} | {name} | {"" if f == 1.0 else f"{f:g}"} |')
+    return out
+
+
+def _events_table(a: dict) -> list:
+    """For each rain site: whether it logs each tip as an event (``intervals.event_share`` above
+    ``EVENT_SHARE_FLAG``), and the evidence for the event sum's ``max_gap`` (heartbeat interval, silences)."""
+    out = []
+    for g, info in a['groups'].items():
+        if info['statistic'] != 'sum':
+            continue
+        rows = []
+        for sid, s in a['sites'].items():
+            for m, r in s['measurements'].items():
+                if r['group'] != g or 'event_share' not in r:
+                    continue
+                share = r['event_share']
+                verdict = 'cannot judge (no tip)' if share is None else ('events' if r['events'] else 'slot totals')
+                sizes = ', '.join(f'{x:g} mm x{n}' for x, n in r['tip_sizes'])
+                sil = r['silences_over_h']
+                rows.append(f'| {sid} | {s["name"]} | {m} | {verdict} | {"-" if share is None else f"{share:.2f}"} | '
+                            f'{_fmt_s(r["heartbeat_s"])} | {sizes or "-"} | {sil["1"]} | {sil["2"]} | {sil["3"]} |')
+        if rows:
+            n_ev = sum('| events |' in x for x in rows)
+            out += ['', f'## Event logging: {g} ({n_ev} of {len(rows)} sites log each tip)', '',
+                    f'A site logs events when more than {EVENT_SHARE_FLAG} of its wet readings sit at a spacing that '
+                    'is not a whole multiple of its modal spacing. Such a series is summed with `logging: events` and '
+                    'a `max_gap` chosen from the silences (README, "events=True").', '',
+                    '| SiteID | name | measurement | logs | share off spacing | heartbeat | tips | silences > 1 h | '
+                    '> 2 h | > 3 h |', '|---|---|---|---|---|---|---|---|---|---|', *rows]  # fmt: skip
+    return out
 
 
 def to_geojson(a: dict) -> dict:
@@ -238,6 +337,13 @@ def to_geojson(a: dict) -> dict:
                 (r['current_interval_s'] for r in mine.values() if r['current_interval_s']), default=None
             )
             props[f'{g}_active'] = any(r['active'] for r in mine.values())
+            for m, r in mine.items():  # values for checking units on a map (QGIS over a topo layer)
+                key = m.lower().replace(' ', '_')
+                props |= {f'{key}_median': r['median'], f'{key}_min': r['min'], f'{key}_max': r['max']}
+                if r.get('factor', 1.0) != 1.0:
+                    props[f'{key}_factor'] = r['factor']
+                if 'events' in r:
+                    props[f'{key}_events'] = r['events']
             for cand in a['candidates']:
                 left = {x['site_id'] for x in a['summary'][g][cand]['left_out']}
                 props[f'{g}_fits_{cand}'] = sid not in left
@@ -265,7 +371,7 @@ def main(argv=None) -> None:
     p.add_argument('--server', required=True, help='the cache key, HilltopSource.server (host, path and hts file)')
     p.add_argument('--out', required=True)
     p.add_argument('--important', help='a text file of SiteIDs or SiteNames, one per line')
-    p.add_argument('--groups', help='JSON: {"name": [[measurement, ...], "point"|"sum"], ...}')
+    p.add_argument('--groups', help='JSON: {"name": [[measurement, ...], "mean"|"point"|"sum"], ...}')
     p.add_argument('--as-of')
     p.add_argument('--active-days', type=int, default=30)
     p.add_argument('--threshold', type=float, default=0.9)

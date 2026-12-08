@@ -40,12 +40,84 @@ from envlib_ingest_base.resample import (
 
 _STATISTICS = ('point', 'sum')
 _MONTH = 'datetime64[M]'
+_DAY_US = 86_400_000_000
+EVENT_SHARE_FLAG = 0.5  # above this share of off-spacing wet readings, a gauge logs events (tips), not slot totals
 
 
-def _check_statistic(statistic) -> None:
-    if statistic not in _STATISTICS:
-        msg = f'statistic must be one of {_STATISTICS} (the subhourly products), got {statistic!r}'
+def _check_statistic(statistic, allowed=_STATISTICS) -> None:
+    if statistic not in allowed:
+        msg = f'statistic must be one of {allowed} (the subhourly products), got {statistic!r}'
         raise ValueError(msg)
+
+
+def mean_fit(times, freq) -> tuple:
+    """THE fit rule for a time-weighted mean (Mike, 2026-12-08): the logging fits ``freq`` when its modal interval
+    is at or finer than ``freq``. Missed readings and off-grid stamps cost nothing (the mean's gap and coverage
+    rules handle them); only logging coarser than the interval does, because then most values would be drawn
+    between readings. Returns ``(fits, modal_s)``, ``(None, None)`` with fewer than 2 readings. Used by the
+    runner's alarm and by ``monthly_fit``, so the two cannot drift."""
+    t, _v = _prep(times, np.zeros(len(np.asarray(times))), None)
+    modal = _modal_diff(t)
+    if modal is None:
+        return None, None
+    return bool(modal <= _freq_us(freq)), modal / 1e6
+
+
+def event_share(times, values, *, tolerance_s=1.0):
+    """How event-like a rain record is: the share of wet readings whose spacing from the previous reading is not a
+    whole multiple of the record's modal spacing (within ``tolerance_s``). A tipping bucket that logs each tip at an
+    arbitrary second between regular heartbeats scores near 1; a gauge reporting per-slot totals scores 0, whatever
+    its clock offset (the spacing, unlike the phase, does not move with the clock). None without a wet reading after
+    the first, or with fewer than 2 readings: a dry sample cannot be judged. Flag above ``EVENT_SHARE_FLAG``."""
+    t, v = _prep(times, values, None)
+    if t.size < 2:  # noqa: PLR2004 - a spacing needs two readings
+        return None
+    wet = v[1:] > 0
+    if not wet.any():
+        return None
+    modal = _modal_diff(t)
+    r = np.diff(t)[wet] % modal
+    return float((np.minimum(r, modal - r) > tolerance_s * 1e6).mean())
+
+
+def _daily_modals(t) -> tuple[np.ndarray, np.ndarray]:
+    """Each UTC day's modal spacing (int64 us) over sorted unique stamps: the modal of the spacings that END in the
+    day (from each reading back to the one before it, across midnight too), for every day holding a reading after the
+    first: ``(day numbers, modal spacings)``. A day with one reading is judged by its spacing from the previous
+    reading, so a station logging once a day or less fits no subhourly interval (code review mdc-gaps-code-1,
+    finding 1); only a day with no reading is neutral. A tie goes to the smallest spacing, as ``_modal_diff`` breaks
+    it. Vectorized because a decades-long record has ~18,000 days."""
+    if t.size < 2:  # noqa: PLR2004 - a spacing needs two readings
+        return np.empty(0, 'int64'), np.empty(0, 'int64')
+    d, day = np.diff(t), t[1:] // _DAY_US
+    pairs, counts = np.unique(np.stack([day, d]), axis=1, return_counts=True)
+    order = np.lexsort((pairs[1], -counts, pairs[0]))  # by day, then most common, then smallest
+    pdays, pd_ = pairs[0][order], pairs[1][order]
+    first = np.concatenate([[True], pdays[1:] != pdays[:-1]])
+    return pdays[first], pd_[first]
+
+
+def _mean_month(t, daily, freq, lo, hi) -> dict:
+    """``monthly_fit``'s row for a mean: the month graded by its days, each judged by the mean's fit rule on the
+    spacings that end in it (``daily = _daily_modals(t)``). A day with no reading is neutral (an outage). A stray
+    reading after an outage is judged by its long spacing and is a misfit, so a month of stray readings ends a run in
+    ``propose_start``: the cautious direction (Mike, 2026-12-08), because a station judged by too little would be
+    published at an interval its logging cannot fill. ``expected`` = days judged, ``stored`` = days that fit."""
+    rt = t[(t >= lo) & (t < hi)]
+    days, modals = daily
+    sel = (days >= lo // _DAY_US) & (days < -(-hi // _DAY_US))
+    judged = int(sel.sum())
+    fit = int((modals[sel] <= _freq_us(freq)).sum())
+    modal = _modal_diff(rt)
+    return {
+        'n': int(rt.size),
+        'modal_interval_s': None if modal is None else modal / 1e6,
+        'on_grid_frac': float(np.mean(rt % modal == 0)) if modal else None,
+        'expected': judged,
+        'stored': fit,
+        'straddled': None,
+        'stored_frac': (fit / judged) if judged else None,
+    }
 
 
 def _modal_diff(t: np.ndarray):
@@ -172,18 +244,30 @@ def monthly_fit(times, values, *, statistic, freq, slot=None, gap_multiplier=3.0
     The series is measured one month at a time (plus the first reading after it). ``stored_frac``
     is a share to compare with a threshold, not an exact count: the month's first interval is
     the series' first and is never output.
+
+    ``statistic='mean'`` (0.12.0) applies the mean's one fit rule (``mean_fit``) day by day instead: ``expected``
+    is the days holding a reading (each judged by the spacings ending in it), ``stored`` the days whose logging is at
+    or finer than ``freq``, and
+    ``stored_frac`` their share (``_mean_month``); ``slot`` and the gap arguments do not apply.
     """
-    _check_statistic(statistic)
+    _check_statistic(statistic, (*_STATISTICS, 'mean'))
     freq_us = _freq_us(freq)
-    t, v, dups = _prepared(times, values, statistic, round_to)
+    t, v, dups = _prepared(times, values, 'point' if statistic == 'mean' else statistic, round_to)
     if t.size == 0:
         return []
     kw = {'gap_multiplier': gap_multiplier, 'max_gap': max_gap}
     months = np.unique(t.astype('datetime64[us]').astype(_MONTH))
+    daily = _daily_modals(t) if statistic == 'mean' else None
     out = []
     for m in months:
         lo = int(m.astype('datetime64[us]').astype('int64'))
         hi = int((m + np.timedelta64(1, 'M')).astype('datetime64[us]').astype('int64'))
+        if statistic == 'mean':
+            row = _mean_month(t, daily, freq, lo, hi)
+            row['duplicates'] = int(np.searchsorted(dups, hi) - np.searchsorted(dups, lo))
+            row['month'] = str(m)
+            out.append(row)
+            continue
         i0 = int(np.searchsorted(t, lo, side='left'))
         # one reading past the month too: it closes the month's last interval, and a reading
         # straddling the month's end is judged

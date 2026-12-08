@@ -1,0 +1,152 @@
+{
+ "streamflow": {
+  "series": "flow",
+  "metadata": {
+   "feature": "waterway",
+   "variable": "streamflow",
+   "method": "sensor_recording",
+   "product_code": null,
+   "processing_level": "preliminary",
+   "owner": "mdc",
+   "aggregation_statistic": "mean",
+   "frequency_interval": "1h",
+   "utc_offset": "+00:00",
+   "spatial_resolution": "point",
+   "version": "1",
+   "license": "CC-BY-4.0",
+   "attribution": "Data licenced by Marlborough District Council (CC-BY-4.0).",
+   "description": "Hourly time-weighted mean. River discharge at Marlborough District Council (MDC) gauging sites, Marlborough, New Zealand (rated flow). Outage hours are left missing. Values are as served by MDC within 7 days of each reading; later revisions by the council are not followed, and a reading MDC deletes is not removed. Each value carries the worst NEMS quality code of the readings it was computed from (0 means not yet processed by MDC)."
+  },
+  "variable": "streamflow",
+  "units": "m^3/s",
+  "standard_name": null,
+  "encoding": {
+   "precision": 4,
+   "min_value": 0.0,
+   "max_value": 20000.0
+  },
+  "member_key": "mdc-streamflow",
+  "stations": null,
+  "quality_code": true
+ },
+ "gage_height": {
+  "series": "stage",
+  "metadata": {
+   "feature": "waterway",
+   "variable": "gage_height",
+   "method": "sensor_recording",
+   "product_code": null,
+   "processing_level": "preliminary",
+   "owner": "mdc",
+   "aggregation_statistic": "mean",
+   "frequency_interval": "1h",
+   "utc_offset": "+00:00",
+   "spatial_resolution": "point",
+   "version": "1",
+   "license": "CC-BY-4.0",
+   "attribution": "Data licenced by Marlborough District Council (CC-BY-4.0).",
+   "description": "Hourly time-weighted mean. River and stream water level (stage) at MDC sites, Marlborough, New Zealand, relative to each site datum. Outage hours are left missing. Values are as served by MDC within 7 days of each reading; later revisions by the council are not followed, and a reading MDC deletes is not removed. Each value carries the worst NEMS quality code of the readings it was computed from (0 means not yet processed by MDC)."
+  },
+  "variable": "gage_height",
+  "units": "m",
+  "standard_name": null,
+  "encoding": {
+   "precision": 3,
+   "min_value": -5.0,
+   "max_value": 100.0
+  },
+  "member_key": "mdc-gage-height",
+  "stations": null,
+  "quality_code": true
+ },
+ "precipitation": {
+  "series": "rain",
+  "metadata": {
+   "feature": "atmosphere",
+   "variable": "precipitation",
+   "method": "sensor_recording",
+   "product_code": null,
+   "processing_level": "preliminary",
+   "owner": "mdc",
+   "aggregation_statistic": "sum",
+   "frequency_interval": "1h",
+   "utc_offset": "+00:00",
+   "spatial_resolution": "point",
+   "version": "1",
+   "license": "CC-BY-4.0",
+   "attribution": "Data licenced by Marlborough District Council (CC-BY-4.0).",
+   "description": "Hourly totals. Precipitation at MDC rain gauges, Marlborough, New Zealand (tipping-bucket totals). Outage hours are left missing. Values are as served by MDC within 7 days of each reading; later revisions by the council are not followed, and a reading MDC deletes is not removed. Each value carries the worst NEMS quality code of the readings it was computed from (0 means not yet processed by MDC)."
+  },
+  "variable": "precipitation",
+  "units": "mm",
+  "standard_name": "lwe_thickness_of_precipitation_amount",
+  "encoding": {
+   "precision": 1,
+   "min_value": 0.0,
+   "max_value": 1000.0
+  },
+  "member_key": "mdc-precipitation",
+  "stations": null,
+  "quality_code": true
+ },
+ "streamflow_10min": {
+  "series": "flow",
+  "metadata": {
+   "feature": "waterway",
+   "variable": "streamflow",
+   "method": "sensor_recording",
+   "product_code": null,
+   "processing_level": "preliminary",
+   "owner": "mdc",
+   "aggregation_statistic": "mean",
+   "frequency_interval": "10min",
+   "utc_offset": "+00:00",
+   "spatial_resolution": "point",
+   "version": "1",
+   "license": "CC-BY-4.0",
+   "attribution": "Data licenced by Marlborough District Council (CC-BY-4.0).",
+   "description": "10-minute time-weighted mean, at sites logging every 10 min or finer. River discharge at Marlborough District Council (MDC) gauging sites, Marlborough, New Zealand (rated flow). Values are as served by MDC within 7 days of each reading; later revisions by the council are not followed, and a reading MDC deletes is not removed. Each value carries the worst NEMS quality code of the readings it was computed from (0 means not yet processed by MDC)."
+  },
+  "variable": "streamflow",
+  "units": "m^3/s",
+  "standard_name": null,
+  "encoding": {
+   "precision": 4,
+   "min_value": 0.0,
+   "max_value": 20000.0
+  },
+  "member_key": "mdc-streamflow-10min",
+  "stations": "FLOW_10MIN",
+  "quality_code": true
+ },
+ "gage_height_10min": {
+  "series": "stage",
+  "metadata": {
+   "feature": "waterway",
+   "variable": "gage_height",
+   "method": "sensor_recording",
+   "product_code": null,
+   "processing_level": "preliminary",
+   "owner": "mdc",
+   "aggregation_statistic": "mean",
+   "frequency_interval": "10min",
+   "utc_offset": "+00:00",
+   "spatial_resolution": "point",
+   "version": "1",
+   "license": "CC-BY-4.0",
+   "attribution": "Data licenced by Marlborough District Council (CC-BY-4.0).",
+   "description": "10-minute time-weighted mean, at sites logging every 10 min or finer. River and stream water level (stage) at MDC sites, Marlborough, New Zealand, relative to each site datum. Values are as served by MDC within 7 days of each reading; later revisions by the council are not followed, and a reading MDC deletes is not removed. Each value carries the worst NEMS quality code of the readings it was computed from (0 means not yet processed by MDC)."
+  },
+  "variable": "gage_height",
+  "units": "m",
+  "standard_name": null,
+  "encoding": {
+   "precision": 3,
+   "min_value": -5.0,
+   "max_value": 100.0
+  },
+  "member_key": "mdc-gage-height-10min",
+  "stations": "STAGE_10MIN",
+  "quality_code": true
+ }
+}

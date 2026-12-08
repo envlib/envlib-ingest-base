@@ -1,0 +1,3347 @@
+{
+ "gdc": {
+  "kwargs": {
+   "licences": [
+    "CC BY 4.0"
+   ],
+   "unlicensed": [
+    "130",
+    "1659",
+    "2573",
+    "2699",
+    "2700",
+    "2883",
+    "2893",
+    "354",
+    "3602",
+    "3937",
+    "3942",
+    "3991",
+    "4159",
+    "4164",
+    "436",
+    "446",
+    "453",
+    "454",
+    "494",
+    "496",
+    "540",
+    "5510",
+    "5511",
+    "5615",
+    "5762",
+    "5861",
+    "817"
+   ],
+   "excluded": [
+    "2888",
+    "2889",
+    "2890",
+    "538",
+    "5474",
+    "5546"
+   ]
+  },
+  "rows": {
+   "flow": {
+    "3160": {
+     "SiteName": "Hikuwai River at No 4 Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "128": {
+     "SiteName": "Hikuwai River at Willowflat",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2893": {
+     "SiteName": "Hikuwai River at WillowflatBackup",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5474": {
+     "SiteName": "Homebrook Station Stream at Te Wera Road",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "130": {
+     "SiteName": "Homestead Creek",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2769": {
+     "SiteName": "Ihungia River at Ihungia Rd Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "2778": {
+     "SiteName": "Karakatuwhero River at SH35 Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "2694": {
+     "SiteName": "Mangaheia at Willowbank",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "183": {
+     "SiteName": "Mangatu River at Omapere Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "5546": {
+     "SiteName": "Maraehara River at Rangitukia Rd Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "188": {
+     "SiteName": "Maraetaha River at No3 Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "3264": {
+     "SiteName": "Mata River at Pouturu Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2792": {
+     "SiteName": "Motu River at Kotare Station Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "3307": {
+     "SiteName": "Oweka River at SH35 Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "3844": {
+     "SiteName": "Pakarae River at Pakarae Station Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "4164": {
+     "SiteName": "Pakowhai 300m US of SH2",
+     "DataLicense": null,
+     "RecordingAuthority1": "GDC"
+    },
+    "482": {
+     "SiteName": "Poroporo River at SH35 Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "2600": {
+     "SiteName": "Taruheru River at Tuckers Rd Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "343": {
+     "SiteName": "Taruheru Trib at Courtneys Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "3990": {
+     "SiteName": "Te Arai River Bush Intake Above Weir",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "3991": {
+     "SiteName": "Te Arai River Bush Intake Below Weir",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "1659": {
+     "SiteName": "Te Arai River at 304 Waingake Rd",
+     "DataLicense": null,
+     "RecordingAuthority1": "GDC"
+    },
+    "350": {
+     "SiteName": "Te Arai River at Pykes Weir",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2888": {
+     "SiteName": "Te Arai trib @ McPhails",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "4063": {
+     "SiteName": "Waiapu River at Rotokautuku Br (SH35)",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "390": {
+     "SiteName": "Waihora River at No3 Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "392": {
+     "SiteName": "Waihuka River at No3 Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "2681": {
+     "SiteName": "Waikakariki Stream at Kirkpatrick Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "396": {
+     "SiteName": "Waikohu River at Mahaki Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "397": {
+     "SiteName": "Waikohu River at No3 Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "401": {
+     "SiteName": "Waimata River at Goodwins Rd Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "402": {
+     "SiteName": "Waimata River at Monowai Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "409": {
+     "SiteName": "Waingaromia River at Terrace Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "538": {
+     "SiteName": "Waiomoko River at Andrews Rd Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "436": {
+     "SiteName": "Waipaoa River at Kaiteratahi Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "423": {
+     "SiteName": "Waipaoa River at Kanakanaia",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "425": {
+     "SiteName": "Waipaoa River at Matawhero Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "526": {
+     "SiteName": "Waipaoa River at Te Hau Station Rd Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "426": {
+     "SiteName": "Waipaoa River at Waipaoa Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "446": {
+     "SiteName": "Waru Stream at McLaurin Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": "GDC"
+    },
+    "3633": {
+     "SiteName": "Whakaahu Str at Brunton Rd",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "453": {
+     "SiteName": "Wharekahika River at Hicks Bay Rd Br",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "454": {
+     "SiteName": "Wharekahika U/S Rock Pools",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "457": {
+     "SiteName": "Wharekopae River at Rangimoe",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    }
+   },
+   "rainfall": {
+    "5511": {
+     "SiteName": "Arakihi",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2685": {
+     "SiteName": "Arowhana Repeater",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "4060": {
+     "SiteName": "Awapuni Rd Meteorological",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "5510": {
+     "SiteName": "Busbys Hill Tokomaru Bay",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "43": {
+     "SiteName": "Caesar Rd No1 Bore GPG058",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "47": {
+     "SiteName": "Cameron Rd No1 Bore GPB099",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "79": {
+     "SiteName": "East Cape at Lighthouse",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "91": {
+     "SiteName": "Fernside Station Telemetry Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "540": {
+     "SiteName": "Fire Mangatu",
+     "DataLicense": null,
+     "RecordingAuthority1": "GDC"
+    },
+    "4211": {
+     "SiteName": "Gisborne Airport Met Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "5750": {
+     "SiteName": "HBRC Bushy Knoll",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5617": {
+     "SiteName": "HBRC Fairview",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5749": {
+     "SiteName": "HBRC Hangaroa",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5751": {
+     "SiteName": "HBRC Kopuawhara",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5753": {
+     "SiteName": "HBRC Mt Manuoha",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5754": {
+     "SiteName": "HBRC Nga Tuhoe",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5864": {
+     "SiteName": "HBRC Pukeorapa Climate",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5755": {
+     "SiteName": "HBRC Pukeorapa Station",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5756": {
+     "SiteName": "HBRC Ruakituri",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5757": {
+     "SiteName": "HBRC Waimaha",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "120": {
+     "SiteName": "Hika No1 Bore Ferry Road GPE032",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "3160": {
+     "SiteName": "Hikuwai River at No 4 Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "128": {
+     "SiteName": "Hikuwai River at Willowflat",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2778": {
+     "SiteName": "Karakatuwhero River at SH35 Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "153": {
+     "SiteName": "Komihana Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2694": {
+     "SiteName": "Mangaheia at Willowbank",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "3937": {
+     "SiteName": "Mangaoporo Fire",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "176": {
+     "SiteName": "Mangapoike at Reservoir",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "183": {
+     "SiteName": "Mangatu River at Omapere Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "188": {
+     "SiteName": "Maraetaha River at No3 Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "3264": {
+     "SiteName": "Mata River at Pouturu Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "195": {
+     "SiteName": "Matawai Telemetry Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2576": {
+     "SiteName": "Ngatapa School",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "3307": {
+     "SiteName": "Oweka River at SH35 Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "231": {
+     "SiteName": "Pakihiroa Telemetry Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "229": {
+     "SiteName": "Panikau Rd - Reed Rd",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2684": {
+     "SiteName": "Paraone Rd RG",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "2889": {
+     "SiteName": "Poroporo Fire",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "482": {
+     "SiteName": "Poroporo River at SH35 Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "296": {
+     "SiteName": "Poroporo Telemetry Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2890": {
+     "SiteName": "Pouawa Fire",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2886": {
+     "SiteName": "Puketawa Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "304": {
+     "SiteName": "Puketoro Telemetry Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "541": {
+     "SiteName": "Raparapaririki",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "311": {
+     "SiteName": "Raukumara Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "4062": {
+     "SiteName": "Ruatoria Telemetry Stn at Barry Ave",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2682": {
+     "SiteName": "Stout St RG",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "343": {
+     "SiteName": "Taruheru Trib at Courtneys Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "345": {
+     "SiteName": "Tatapouri Hill",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2887": {
+     "SiteName": "Tauwhare Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "350": {
+     "SiteName": "Te Arai River at Pykes Weir",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2571": {
+     "SiteName": "Te Arai River at SH2 Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2888": {
+     "SiteName": "Te Arai trib @ McPhails",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2699": {
+     "SiteName": "Te Araroa Hill RG",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "354": {
+     "SiteName": "Te Araroa Telemetry Station",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "4159": {
+     "SiteName": "Te Karaka Old Raingauge",
+     "DataLicense": null,
+     "RecordingAuthority1": "PBCB"
+    },
+    "357": {
+     "SiteName": "Te Puia",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "360": {
+     "SiteName": "Te Rata Telemetry Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "5615": {
+     "SiteName": "Tokomaru Bay at School",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "372": {
+     "SiteName": "Tuahu Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "379": {
+     "SiteName": "Tutamoe Station Telemetry Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "677": {
+     "SiteName": "Uawa River at SH35 Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "384": {
+     "SiteName": "Waerenga-O-Kuri",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "4063": {
+     "SiteName": "Waiapu River at Rotokautuku Br (SH35)",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "390": {
+     "SiteName": "Waihora River at No3 Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2681": {
+     "SiteName": "Waikakariki Stream at Kirkpatrick Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2700": {
+     "SiteName": "Waikanae Creek at Customhouse St Br",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "396": {
+     "SiteName": "Waikohu River at Mahaki Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "397": {
+     "SiteName": "Waikohu River at No3 Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "398": {
+     "SiteName": "Waikura Valley",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "401": {
+     "SiteName": "Waimata River at Goodwins Rd Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "402": {
+     "SiteName": "Waimata River at Monowai Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "409": {
+     "SiteName": "Waingaromia River at Terrace Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2883": {
+     "SiteName": "Wainui Okitu @ 84 Moana Rd",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "436": {
+     "SiteName": "Waipaoa River at Kaiteratahi Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "423": {
+     "SiteName": "Waipaoa River at Kanakanaia",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "425": {
+     "SiteName": "Waipaoa River at Matawhero Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "526": {
+     "SiteName": "Waipaoa River at Te Hau Station Rd Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "426": {
+     "SiteName": "Waipaoa River at Waipaoa Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "443": {
+     "SiteName": "Wakaroa Trig",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "446": {
+     "SiteName": "Waru Stream at McLaurin Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": "GDC"
+    },
+    "2686": {
+     "SiteName": "Whakapunake Trig",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "453": {
+     "SiteName": "Wharekahika River at Hicks Bay Rd Br",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5861": {
+     "SiteName": "Wharekiri",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "457": {
+     "SiteName": "Wharekopae River at Rangimoe",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "461": {
+     "SiteName": "Wharekopae School",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2573": {
+     "SiteName": "Wharerata at Puhinga Rd",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2892": {
+     "SiteName": "Wharerata at Radio Track Rd",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "Harvest"
+    },
+    "2577": {
+     "SiteName": "Wheatstone Rd",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    }
+   },
+   "water%20level": {
+    "3942": {
+     "SiteName": "Awapuni Drain at Outflow Point",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2714": {
+     "SiteName": "Awatere River at SH35 Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "5749": {
+     "SiteName": "HBRC Hangaroa",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5751": {
+     "SiteName": "HBRC Kopuawhara",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5752": {
+     "SiteName": "HBRC Mangapoike",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5756": {
+     "SiteName": "HBRC Ruakituri",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "3160": {
+     "SiteName": "Hikuwai River at No 4 Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "128": {
+     "SiteName": "Hikuwai River at Willowflat",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2893": {
+     "SiteName": "Hikuwai River at WillowflatBackup",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5474": {
+     "SiteName": "Homebrook Station Stream at Te Wera Road",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "130": {
+     "SiteName": "Homestead Creek",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2769": {
+     "SiteName": "Ihungia River at Ihungia Rd Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "2778": {
+     "SiteName": "Karakatuwhero River at SH35 Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "2694": {
+     "SiteName": "Mangaheia at Willowbank",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "183": {
+     "SiteName": "Mangatu River at Omapere Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "3261": {
+     "SiteName": "Mangatutu Str at Sh35-Waipahuru Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "5546": {
+     "SiteName": "Maraehara River at Rangitukia Rd Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "188": {
+     "SiteName": "Maraetaha River at No3 Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "3263": {
+     "SiteName": "Mata River at Aorangi (Makarika Road)",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "3264": {
+     "SiteName": "Mata River at Pouturu Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "3266": {
+     "SiteName": "Matawai Stream at Tawai",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "2792": {
+     "SiteName": "Motu River at Kotare Station Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "3307": {
+     "SiteName": "Oweka River at SH35 Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "3844": {
+     "SiteName": "Pakarae River at Pakarae Station Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "4164": {
+     "SiteName": "Pakowhai 300m US of SH2",
+     "DataLicense": null,
+     "RecordingAuthority1": "GDC"
+    },
+    "3337": {
+     "SiteName": "Poroporo River at Rangitukia Rd Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "482": {
+     "SiteName": "Poroporo River at SH35 Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "496": {
+     "SiteName": "Taruheru River at Campion Rd",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2600": {
+     "SiteName": "Taruheru River at Tuckers Rd Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "343": {
+     "SiteName": "Taruheru Trib at Courtneys Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "3990": {
+     "SiteName": "Te Arai River Bush Intake Above Weir",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "3991": {
+     "SiteName": "Te Arai River Bush Intake Below Weir",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "1659": {
+     "SiteName": "Te Arai River at 304 Waingake Rd",
+     "DataLicense": null,
+     "RecordingAuthority1": "GDC"
+    },
+    "350": {
+     "SiteName": "Te Arai River at Pykes Weir",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2571": {
+     "SiteName": "Te Arai River at SH2 Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "2888": {
+     "SiteName": "Te Arai trib @ McPhails",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5762": {
+     "SiteName": "Te Maungarongo o Te Kooti Rikirangi Wetland at River Road",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "677": {
+     "SiteName": "Uawa River at SH35 Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "4063": {
+     "SiteName": "Waiapu River at Rotokautuku Br (SH35)",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "390": {
+     "SiteName": "Waihora River at No3 Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "392": {
+     "SiteName": "Waihuka River at No3 Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "2681": {
+     "SiteName": "Waikakariki Stream at Kirkpatrick Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "817": {
+     "SiteName": "Waikanae Creek at Airport Culvert",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2700": {
+     "SiteName": "Waikanae Creek at Customhouse St Br",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "3602": {
+     "SiteName": "Waikanae Creek at Stanley Rd Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "396": {
+     "SiteName": "Waikohu River at Mahaki Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "397": {
+     "SiteName": "Waikohu River at No3 Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "401": {
+     "SiteName": "Waimata River at Goodwins Rd Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "402": {
+     "SiteName": "Waimata River at Monowai Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "494": {
+     "SiteName": "Waimata River at William Pettie Br",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "409": {
+     "SiteName": "Waingaromia River at Terrace Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "538": {
+     "SiteName": "Waiomoko River at Andrews Rd Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "436": {
+     "SiteName": "Waipaoa River at Kaiteratahi Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "423": {
+     "SiteName": "Waipaoa River at Kanakanaia",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "425": {
+     "SiteName": "Waipaoa River at Matawhero Bridge",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "526": {
+     "SiteName": "Waipaoa River at Te Hau Station Rd Br",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    },
+    "426": {
+     "SiteName": "Waipaoa River at Waipaoa Station",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "446": {
+     "SiteName": "Waru Stream at McLaurin Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": "GDC"
+    },
+    "3633": {
+     "SiteName": "Whakaahu Str at Brunton Rd",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": null
+    },
+    "453": {
+     "SiteName": "Wharekahika River at Hicks Bay Rd Br",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "454": {
+     "SiteName": "Wharekahika U/S Rock Pools",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "457": {
+     "SiteName": "Wharekopae River at Rangimoe",
+     "DataLicense": "CC BY 4.0",
+     "RecordingAuthority1": "GDC"
+    }
+   }
+  },
+  "usable": {
+   "flow": [
+    "128",
+    "130",
+    "1659",
+    "183",
+    "188",
+    "2600",
+    "2681",
+    "2694",
+    "2769",
+    "2778",
+    "2792",
+    "2893",
+    "3160",
+    "3264",
+    "3307",
+    "343",
+    "350",
+    "3633",
+    "3844",
+    "390",
+    "392",
+    "396",
+    "397",
+    "3990",
+    "3991",
+    "401",
+    "402",
+    "4063",
+    "409",
+    "4164",
+    "423",
+    "425",
+    "426",
+    "436",
+    "446",
+    "453",
+    "454",
+    "457",
+    "482",
+    "526"
+   ],
+   "rainfall": [
+    "120",
+    "128",
+    "153",
+    "176",
+    "183",
+    "188",
+    "195",
+    "229",
+    "231",
+    "2571",
+    "2573",
+    "2576",
+    "2577",
+    "2681",
+    "2682",
+    "2684",
+    "2685",
+    "2686",
+    "2694",
+    "2699",
+    "2700",
+    "2778",
+    "2883",
+    "2886",
+    "2887",
+    "2892",
+    "296",
+    "304",
+    "311",
+    "3160",
+    "3264",
+    "3307",
+    "343",
+    "345",
+    "350",
+    "354",
+    "357",
+    "360",
+    "372",
+    "379",
+    "384",
+    "390",
+    "3937",
+    "396",
+    "397",
+    "398",
+    "401",
+    "402",
+    "4060",
+    "4062",
+    "4063",
+    "409",
+    "4159",
+    "4211",
+    "423",
+    "425",
+    "426",
+    "43",
+    "436",
+    "443",
+    "446",
+    "453",
+    "457",
+    "461",
+    "47",
+    "482",
+    "526",
+    "540",
+    "541",
+    "5510",
+    "5511",
+    "5615",
+    "5861",
+    "677",
+    "79",
+    "91"
+   ],
+   "water%20level": [
+    "128",
+    "130",
+    "1659",
+    "183",
+    "188",
+    "2571",
+    "2600",
+    "2681",
+    "2694",
+    "2700",
+    "2714",
+    "2769",
+    "2778",
+    "2792",
+    "2893",
+    "3160",
+    "3261",
+    "3263",
+    "3264",
+    "3266",
+    "3307",
+    "3337",
+    "343",
+    "350",
+    "3602",
+    "3633",
+    "3844",
+    "390",
+    "392",
+    "3942",
+    "396",
+    "397",
+    "3990",
+    "3991",
+    "401",
+    "402",
+    "4063",
+    "409",
+    "4164",
+    "423",
+    "425",
+    "426",
+    "436",
+    "446",
+    "453",
+    "454",
+    "457",
+    "482",
+    "494",
+    "496",
+    "526",
+    "5762",
+    "677",
+    "817"
+   ]
+  }
+ },
+ "mdc": {
+  "kwargs": {
+   "authorities": [
+    "MDC",
+    "MDC-ESM"
+   ],
+   "unattributed": [
+    "12829",
+    "12830"
+   ],
+   "excluded": [
+    "12881",
+    "9"
+   ],
+   "name_patterns": [
+    "^\\d+ |\\bWell\\b",
+    "^Lake "
+   ]
+  },
+  "rows": {
+   "flow": {
+    "3763": {
+     "SiteName": "10109 Waikakaho Monitoring Well",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "6340": {
+     "SiteName": "2069",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "7935": {
+     "SiteName": "2277",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "8535": {
+     "SiteName": "2547",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "8536": {
+     "SiteName": "2548",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "2260": {
+     "SiteName": "Acheron River at Clarence",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "304": {
+     "SiteName": "Are Are Creek at Kaituna Tuamarina Track",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "38": {
+     "SiteName": "Awatere River at Awapiri",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "6178": {
+     "SiteName": "Awatere River at River Mouth",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "2374": {
+     "SiteName": "Bartletts Creek at Northbank Road",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2392": {
+     "SiteName": "Blue Hole Spring at Rail Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "5921": {
+     "SiteName": "Branch River at Bull Flat",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "2401": {
+     "SiteName": "Branch River at Recorder",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "16": {
+     "SiteName": "Branch River at Weir Intake",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2259": {
+     "SiteName": "Clarence River at Jollies",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "9": {
+     "SiteName": "Doctors Creek at Battys Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "129": {
+     "SiteName": "Doctors Creek at Corletts",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "296": {
+     "SiteName": "Flaxbourne River at Corrie Downs",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "155": {
+     "SiteName": "Gibsons Creek at Control Gate",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "342": {
+     "SiteName": "Gibsons Creek at Wairau River Intake",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "5966": {
+     "SiteName": "Goulter River at Gorge",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "5965": {
+     "SiteName": "Goulter River at Horseshoe Bend",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "330": {
+     "SiteName": "Kaituna River at Higgins Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "352": {
+     "SiteName": "Mill Creek at Ormonds",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2334": {
+     "SiteName": "Murphys Creek at Nelson Street",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "6749": {
+     "SiteName": "Ohinemahuta River at Domain",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "127": {
+     "SiteName": "Omaka River at Gorge",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "274": {
+     "SiteName": "Onamalutu River at Briggs Road Ford",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "312": {
+     "SiteName": "Opawa River at Blicks Lane",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "146": {
+     "SiteName": "Pelorus River at Bryants",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "2475": {
+     "SiteName": "Rai River at Rai Falls",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "149": {
+     "SiteName": "Spring Creek at Motor Camp",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "17": {
+     "SiteName": "Taylor River at Borough Weir",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "20": {
+     "SiteName": "Taylor River at Dam",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2301": {
+     "SiteName": "Taylor River at Hutcheson Street",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "298": {
+     "SiteName": "Tuamarina River at Para Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "15": {
+     "SiteName": "Waihopai River at Craiglochart",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2257": {
+     "SiteName": "Waihopai River at Olive Grove",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2322": {
+     "SiteName": "Waima (Ure) River at Blue Mountain",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "377": {
+     "SiteName": "Waima (Ure) River at Narrows",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "275": {
+     "SiteName": "Wairau River at Barnetts Bank",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "9480": {
+     "SiteName": "Wairau River at Barnetts Bank (Forecast)",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "12881": {
+     "SiteName": "Wairau River at Barnetts Bank- Study",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "152": {
+     "SiteName": "Wairau River at Dip Flat",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "2287": {
+     "SiteName": "Wairau River at Rock Ferry",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2706": {
+     "SiteName": "Wairau River at State Highway Six",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2258": {
+     "SiteName": "Wairau River at Tuamarina",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2715": {
+     "SiteName": "Wairau River at Wratts Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "2262": {
+     "SiteName": "Waitohi River at Dublin Street",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "6182": {
+     "SiteName": "Wakamarina River at SH6",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "2335": {
+     "SiteName": "Wye River at Thomsons Gorge",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    }
+   },
+   "rainfall": {
+    "6878": {
+     "SiteName": "1018",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "6892": {
+     "SiteName": "1040",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "6905": {
+     "SiteName": "1057",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "6377": {
+     "SiteName": "1445",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "7463": {
+     "SiteName": "1751",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "6361": {
+     "SiteName": "2382",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "6578": {
+     "SiteName": "2408",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "8048": {
+     "SiteName": "2415",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "6577": {
+     "SiteName": "2416",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "8282": {
+     "SiteName": "753",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "6743": {
+     "SiteName": "854",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "6744": {
+     "SiteName": "865",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "6682": {
+     "SiteName": "866",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "6683": {
+     "SiteName": "909",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "6684": {
+     "SiteName": "910",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "245": {
+     "SiteName": "Aotea",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "8701": {
+     "SiteName": "Awatere Glenbrae NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": "NRFA"
+    },
+    "2304": {
+     "SiteName": "Awatere at Awapiri",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "261": {
+     "SiteName": "Awatere at Molesworth",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "13213": {
+     "SiteName": "Belvue Bay",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "23": {
+     "SiteName": "Beneagle",
+     "DataLicense": null,
+     "RecordingAuthority1": "NMRC"
+    },
+    "16962": {
+     "SiteName": "Blenheim",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "141": {
+     "SiteName": "Blenheim Research",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "5941": {
+     "SiteName": "Blenheim Research EWS",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "143": {
+     "SiteName": "Blenheim Research EWS (Combined)",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "29": {
+     "SiteName": "Blenheim at MDC Office",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "22": {
+     "SiteName": "Branch at Branch Recorder",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "12829": {
+     "SiteName": "Branch at Mt Morris",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "13214": {
+     "SiteName": "Brightlands Bay",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "252": {
+     "SiteName": "Brothers Island AWS",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "13219": {
+     "SiteName": "Craigendorran at Havelock",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "6271": {
+     "SiteName": "Dashwood NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": "NRFA"
+    },
+    "6257": {
+     "SiteName": "Deep Creek",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "2221": {
+     "SiteName": "Durville Island",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "13245": {
+     "SiteName": "Elie Bay at Road Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "13217": {
+     "SiteName": "Endeavour Inlet",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "234": {
+     "SiteName": "Fabians Valley",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "296": {
+     "SiteName": "Flaxbourne River at Corrie Downs",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2306": {
+     "SiteName": "Flaxbourne at Corrie Downs",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "12755": {
+     "SiteName": "Glengyle Rain",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "8906": {
+     "SiteName": "Glenveigh NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": "NRFA"
+    },
+    "259": {
+     "SiteName": "Grassmere at Salt Works",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "2222": {
+     "SiteName": "Greville Harbour",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "17242": {
+     "SiteName": "Grovetown",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "17243": {
+     "SiteName": "Grovetown 2",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "289": {
+     "SiteName": "HY Lee at Trig F",
+     "DataLicense": null,
+     "RecordingAuthority1": "TDC"
+    },
+    "9938": {
+     "SiteName": "HY Maitai at Forks",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "9937": {
+     "SiteName": "HY Roding at Caretakers",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "13218": {
+     "SiteName": "Hamilton Bay",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "229": {
+     "SiteName": "Havelock",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "233": {
+     "SiteName": "Havelock Suburban",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "2356": {
+     "SiteName": "Kaituna Rainfall at Higgins Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "330": {
+     "SiteName": "Kaituna River at Higgins Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "6269": {
+     "SiteName": "Kenepuru Head NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": "FENZ"
+    },
+    "268": {
+     "SiteName": "Koromiko",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "12000": {
+     "SiteName": "Koromiko NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": "FENZ"
+    },
+    "13250": {
+     "SiteName": "Lake Elterwater Climate",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "8703": {
+     "SiteName": "Lansdowne NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": "NRFA"
+    },
+    "230": {
+     "SiteName": "Linkwater",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "6274": {
+     "SiteName": "Malings",
+     "DataLicense": null,
+     "RecordingAuthority1": "ECAN"
+    },
+    "2361": {
+     "SiteName": "Marshlands",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "224": {
+     "SiteName": "Maud Island",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "12001": {
+     "SiteName": "Mid Awatere Valley NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": "NRFA"
+    },
+    "2349": {
+     "SiteName": "Mill Road Rainfall",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "6272": {
+     "SiteName": "Molesworth NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": "NRFA"
+    },
+    "6224": {
+     "SiteName": "Mt Misery",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "13220": {
+     "SiteName": "Mt Stokes",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "6268": {
+     "SiteName": "Ngaruru NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": "NRFA"
+    },
+    "13221": {
+     "SiteName": "Nikau Bay",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "9777": {
+     "SiteName": "O Dwyers Road NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": "NRFA"
+    },
+    "2441": {
+     "SiteName": "Okiwi Bay",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "31": {
+     "SiteName": "Omaka at Ramshead Saddle",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "17241": {
+     "SiteName": "Onamalutu Ashdown Stn",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2756": {
+     "SiteName": "Onamalutu at Bartletts Creek Saddle",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "6256": {
+     "SiteName": "Onamalutu at Hilltop Road NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": "NRFA"
+    },
+    "13222": {
+     "SiteName": "Opouri Valley",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "13223": {
+     "SiteName": "Patuki",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "5922": {
+     "SiteName": "Pelorus River at Wakamarina",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "228": {
+     "SiteName": "Pelorus Sound at Crail Bay",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "227": {
+     "SiteName": "Pelorus Sound at Pokokini",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "12830": {
+     "SiteName": "Pelorus at 1446",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "13230": {
+     "SiteName": "Picton",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "13226": {
+     "SiteName": "Picton 2",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "13227": {
+     "SiteName": "Picton 3",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "13228": {
+     "SiteName": "Picton 4",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "12740": {
+     "SiteName": "Picton Climate at Waitohi Domain",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "6806": {
+     "SiteName": "Picton Harbour at Aquarium",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "13229": {
+     "SiteName": "Picton South",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "13232": {
+     "SiteName": "Port Hardy",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "12039": {
+     "SiteName": "Pudding Hill NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": "NRFA"
+    },
+    "13233": {
+     "SiteName": "Rai Valley",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "6267": {
+     "SiteName": "Rai Valley NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": "NRFA"
+    },
+    "18": {
+     "SiteName": "Rai at Rai Falls",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "5977": {
+     "SiteName": "Rarangi at Driving Range",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2358": {
+     "SiteName": "Rarangi at Golf Course",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2341": {
+     "SiteName": "Red Hills",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "13234": {
+     "SiteName": "Robin Hood",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "13235": {
+     "SiteName": "Ronga Valley",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "13237": {
+     "SiteName": "Ruakaka Bay",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "241": {
+     "SiteName": "Sevenoaks",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "17240": {
+     "SiteName": "Spray Point Waihopai",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "6273": {
+     "SiteName": "St Arnaud NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": "NRFA"
+    },
+    "13239": {
+     "SiteName": "Stephens Island",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "13238": {
+     "SiteName": "Stephens Island Aws",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "13268": {
+     "SiteName": "Tarndale",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "9164": {
+     "SiteName": "Taylor at Beneagle Station",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "5935": {
+     "SiteName": "Taylor at Taylor Pass Landfill",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "28": {
+     "SiteName": "Taylor at Tinpot",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2723": {
+     "SiteName": "Te Rapa",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "13313": {
+     "SiteName": "The Brothers Light",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "248": {
+     "SiteName": "Titirangi",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "24": {
+     "SiteName": "Top Valley at Staircase Ridge",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "8845": {
+     "SiteName": "Tor Darroch NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "13241": {
+     "SiteName": "Tuna Bay",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "26": {
+     "SiteName": "Tunakino",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "9934": {
+     "SiteName": "Upper Clarence NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": "NRFA"
+    },
+    "13267": {
+     "SiteName": "Waiau Toa Clarence at Shingle Fan",
+     "DataLicense": null,
+     "RecordingAuthority1": "ECAN"
+    },
+    "2308": {
+     "SiteName": "Waihopai at Craiglochart",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "14": {
+     "SiteName": "Waihopai at Spray Confluence",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "6198": {
+     "SiteName": "Waikakaho",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "131": {
+     "SiteName": "Waikawa at Boons Valley",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "235": {
+     "SiteName": "Wairau Valley at Southwold",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2360": {
+     "SiteName": "Wairau at Dip Flat",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2309": {
+     "SiteName": "Wairau at Narrows",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "13242": {
+     "SiteName": "Waitata Bay",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "231": {
+     "SiteName": "Wakamarina at Canvastown",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "232": {
+     "SiteName": "Wakamarina at Twin Falls",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "8844": {
+     "SiteName": "Ward NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": "NRFA"
+    },
+    "260": {
+     "SiteName": "Ward at Chancet",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "13145": {
+     "SiteName": "Wither Hills NRFA",
+     "DataLicense": null,
+     "RecordingAuthority1": "Harvest"
+    },
+    "25": {
+     "SiteName": "Wye at Charlies Rest",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "13243": {
+     "SiteName": "Yncya",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    }
+   },
+   "stage": {
+    "2732": {
+     "SiteName": "0090 Te Rapa Vineyard Well",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2235": {
+     "SiteName": "0108 Ward Water Scheme",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2733": {
+     "SiteName": "0112 Te Rapa Well",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2234": {
+     "SiteName": "0121 Robrian Estate",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "6369": {
+     "SiteName": "0124 MDC Havelock",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2734": {
+     "SiteName": "0141 Rudd Well",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "346": {
+     "SiteName": "0169 Needles DS SH1",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2238": {
+     "SiteName": "0188 Dicks Well",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2233": {
+     "SiteName": "0219 Mill Road Deep Well",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2298": {
+     "SiteName": "0220 Mill Road Shallow Well",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2250": {
+     "SiteName": "0238 John Fairhalls Well",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2347": {
+     "SiteName": "0245 Giles at Spring Creek",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "12210": {
+     "SiteName": "0257 Needles SH1",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "159": {
+     "SiteName": "0398 Conders",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "222": {
+     "SiteName": "0455 Murphys Road Substation",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "161": {
+     "SiteName": "0594 Ian Jordans Woodbourne",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "283": {
+     "SiteName": "0708 Lagoon Well",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2354": {
+     "SiteName": "0765 Vernon",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2357": {
+     "SiteName": "0875 Chapman-Cohen",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "16950": {
+     "SiteName": "0904 MCRWB",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "156": {
+     "SiteName": "0949 Athletic Park",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2254": {
+     "SiteName": "0980 Wairau Hospital",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2253": {
+     "SiteName": "0994 Marris",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "162": {
+     "SiteName": "1000 Godfrey Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "3763": {
+     "SiteName": "10109 Waikakaho Monitoring Well",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "3762": {
+     "SiteName": "10110 Waikakaho Observation Well",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "5976": {
+     "SiteName": "10195 Driving Range",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "6207": {
+     "SiteName": "10230 Rarangi Golf Course New",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "6208": {
+     "SiteName": "10231 Godfrey Road New",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "6368": {
+     "SiteName": "10323 Rai Valley",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "8802": {
+     "SiteName": "10346 Lagoon Replacement Well",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "8696": {
+     "SiteName": "10426 Leachate Array Well",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "8509": {
+     "SiteName": "10485 Conders Recharge Well",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "9782": {
+     "SiteName": "10608 Pauls Road Deep -16m",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "9363": {
+     "SiteName": "10608 Pauls Road Deep -7m",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "12854": {
+     "SiteName": "10795 Waima Deep",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "12855": {
+     "SiteName": "10926 Waima Deep",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "12853": {
+     "SiteName": "10927 Waima Shallow",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "8544": {
+     "SiteName": "1156 Hoare Irrigation",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "8488": {
+     "SiteName": "1226 Speedway Renwick",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "1254": {
+     "SiteName": "1313 Eltham Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "144": {
+     "SiteName": "1323 Brancott Vineyard",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "3766": {
+     "SiteName": "1372 Old House Well Morgans Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "1262": {
+     "SiteName": "1384 Battys Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "1273": {
+     "SiteName": "1477 Redwoodtown School",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "9043": {
+     "SiteName": "1685 P Neal",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "9887": {
+     "SiteName": "1690 MCB Well",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "9492": {
+     "SiteName": "1696 Catchment Board Shallow Test",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2249": {
+     "SiteName": "1733 Wairau Bar",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "5969": {
+     "SiteName": "1825",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "2300": {
+     "SiteName": "1873 Hawkesbury Vineyard",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2251": {
+     "SiteName": "1882 Cloudy Bay Wines",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "165": {
+     "SiteName": "1901 Rarangi Golf Course",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "39": {
+     "SiteName": "2022 Morven Hills",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "6340": {
+     "SiteName": "2069",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "4904": {
+     "SiteName": "2333 MDC Renwick",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "6358": {
+     "SiteName": "2377",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "6745": {
+     "SiteName": "2403",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "6405": {
+     "SiteName": "2405",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "8095": {
+     "SiteName": "2472",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "8469": {
+     "SiteName": "2514",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "2252": {
+     "SiteName": "2530 Johnson Estate",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "2336": {
+     "SiteName": "2600 Brancott",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "147": {
+     "SiteName": "2917 Hawkesbury Deep",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "12234": {
+     "SiteName": "2921",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "219": {
+     "SiteName": "3009 Wratts Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "220": {
+     "SiteName": "3010 Jacksons Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2243": {
+     "SiteName": "3069 Timara",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "164": {
+     "SiteName": "3147 Bints Ford",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "1411": {
+     "SiteName": "3217 Ian Andersons",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2226": {
+     "SiteName": "3247 Flaxmill Drive Lot 18",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2241": {
+     "SiteName": "3278 Fairhall Deep",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2240": {
+     "SiteName": "3287 Marris Fairhall",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2353": {
+     "SiteName": "3291 Morrison",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2239": {
+     "SiteName": "3327 Woolley Well",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "267": {
+     "SiteName": "3333 Boulevard well",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2244": {
+     "SiteName": "3387 Dump Monitoring Site",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2245": {
+     "SiteName": "3471 Woolley Lot 1",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "1463": {
+     "SiteName": "3486 Edgewater Estate Lot 74",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2227": {
+     "SiteName": "3526 Edgewater Estate Lot 2",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2248": {
+     "SiteName": "3667 Hinepango Deep",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2247": {
+     "SiteName": "3668 Hinepango Shallow",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2246": {
+     "SiteName": "3711 Blue Gums Corner",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "284": {
+     "SiteName": "3821 Conders No2",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2232": {
+     "SiteName": "3949 Diamond Well",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "291": {
+     "SiteName": "3954 Murphys Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2224": {
+     "SiteName": "4074 Wither Hills E10",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2219": {
+     "SiteName": "4101 Wither Hills E8",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2228": {
+     "SiteName": "4329 Western Clervaux P1",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2229": {
+     "SiteName": "4330 Eastern Clervaux P2",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2230": {
+     "SiteName": "4331 Pipitea Wetland P3",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "1587": {
+     "SiteName": "4332 Millennium Rock",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "1589": {
+     "SiteName": "4349 North Rarangi",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "1591": {
+     "SiteName": "4402 Alabama Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2730": {
+     "SiteName": "4404 Mills and Ford Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "1602": {
+     "SiteName": "4442 MDC Nobilo",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "6210": {
+     "SiteName": "4577 Selmes Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2320": {
+     "SiteName": "4650 Tyson",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2340": {
+     "SiteName": "4732 Opawa Rivervines",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5949": {
+     "SiteName": "4762 Raonn II Trust",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "8854": {
+     "SiteName": "4966 Sheps Park Well 7.1",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "8860": {
+     "SiteName": "4967 30 Roseneath Lane Well 3.2",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "8864": {
+     "SiteName": "4968 400 Middle Renwick Road Well 6.2",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "8865": {
+     "SiteName": "4969 Mt Riley Rene Street Well 6.3",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "8863": {
+     "SiteName": "4970 Rene Street Well 6.1",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "8861": {
+     "SiteName": "4971 188 Old Renwick Road Well 4.1",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "8858": {
+     "SiteName": "4972 19 Thomsons Ford Road Well 2.4",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "8857": {
+     "SiteName": "4973 98 Old Renwick Road Well 2.2",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "8859": {
+     "SiteName": "4974 183 Old Renwick Road Well 3.1",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "8856": {
+     "SiteName": "4975 34 Thomsons Ford Road Well 2.1",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "8862": {
+     "SiteName": "4977 Old Renwick Road Well 5.1",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "9364": {
+     "SiteName": "7007 Pauls Road Shallow",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "12661": {
+     "SiteName": "ATH-3",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2260": {
+     "SiteName": "Acheron River at Clarence",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "16756": {
+     "SiteName": "Alfred Stream at Farm Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "304": {
+     "SiteName": "Are Are Creek at Kaituna Tuamarina Track",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2338": {
+     "SiteName": "Are Are Creek at Opawa River Vines",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "38": {
+     "SiteName": "Awatere River at Awapiri",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "6178": {
+     "SiteName": "Awatere River at River Mouth",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "394": {
+     "SiteName": "Awatere River at State Highway One",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "16777": {
+     "SiteName": "Babich Dam",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "16776": {
+     "SiteName": "Babich Weir",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2374": {
+     "SiteName": "Bartletts Creek at Northbank Road",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2392": {
+     "SiteName": "Blue Hole Spring at Rail Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "5921": {
+     "SiteName": "Branch River at Bull Flat",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "2401": {
+     "SiteName": "Branch River at Recorder",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "16": {
+     "SiteName": "Branch River at Weir Intake",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "16766": {
+     "SiteName": "Bulford Stream at Woodland",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2259": {
+     "SiteName": "Clarence River at Jollies",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "6304": {
+     "SiteName": "Conders",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "350": {
+     "SiteName": "Doctors Creek Upstream Taylor",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "9": {
+     "SiteName": "Doctors Creek at Battys Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "320": {
+     "SiteName": "Fairhall Coop Drain at Bells Road",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2731": {
+     "SiteName": "Fairhall Coop at Wither Hills Pump Shed",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "16755": {
+     "SiteName": "Flat Creek u/s Hebberds Road Ford",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "296": {
+     "SiteName": "Flaxbourne River at Corrie Downs",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "155": {
+     "SiteName": "Gibsons Creek at Control Gate",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "342": {
+     "SiteName": "Gibsons Creek at Wairau River Intake",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "5966": {
+     "SiteName": "Goulter River at Gorge",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "5965": {
+     "SiteName": "Goulter River at Horseshoe Bend",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "273": {
+     "SiteName": "Grovetown Lagoon at Drain Y",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "16742": {
+     "SiteName": "Hill Stream at Hills Road Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "12673": {
+     "SiteName": "KTRT-1",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "330": {
+     "SiteName": "Kaituna River at Higgins Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2299": {
+     "SiteName": "Kenepuru Stream at Kenepuru Head",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "9978": {
+     "SiteName": "Lagoon Well",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "12846": {
+     "SiteName": "Lake Elterwater Central",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "12667": {
+     "SiteName": "MKH-1",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "352": {
+     "SiteName": "Mill Creek at Ormonds",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2334": {
+     "SiteName": "Murphys Creek at Nelson Street",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "6749": {
+     "SiteName": "Ohinemahuta River at Domain",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2581": {
+     "SiteName": "Okaramio at State Highway Six",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "127": {
+     "SiteName": "Omaka River at Gorge",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "274": {
+     "SiteName": "Onamalutu River at Briggs Road Ford",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "2588": {
+     "SiteName": "Onamalutu River at Northbank Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "312": {
+     "SiteName": "Opawa River at Blicks Lane",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "5929": {
+     "SiteName": "Opawa River at Sandhills",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "12302": {
+     "SiteName": "Opawa River at Snowden Drain",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "16767": {
+     "SiteName": "Opouri River at Top Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "4678": {
+     "SiteName": "P28w/0662 Woodbourne RNZAF North Well",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "8960": {
+     "SiteName": "P28w/1989",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "8730": {
+     "SiteName": "P28w/4722",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "8731": {
+     "SiteName": "P28w/4723",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "8732": {
+     "SiteName": "P28w/4724",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "12102": {
+     "SiteName": "P28w/6421",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "12103": {
+     "SiteName": "P28w/6422",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "16770": {
+     "SiteName": "PLRT-19",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "16771": {
+     "SiteName": "PLRT-20",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "12597": {
+     "SiteName": "PLRT-5",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "12599": {
+     "SiteName": "PLRT-7",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "146": {
+     "SiteName": "Pelorus River at Bryants",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "6293": {
+     "SiteName": "Pelorus River at Bryants (NIWA)",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "6180": {
+     "SiteName": "Pelorus River at Kahikatea Flat",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "5922": {
+     "SiteName": "Pelorus River at Wakamarina",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "16768": {
+     "SiteName": "Quayle Stream at Tapps Road",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2475": {
+     "SiteName": "Rai River at Rai Falls",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "16757": {
+     "SiteName": "Rimu Gully Stream at Farm Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "16765": {
+     "SiteName": "Ronga Headwaters at Treeline",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "396": {
+     "SiteName": "Ronga River at Ronga Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "13369": {
+     "SiteName": "Ruapake Stream at State Highway Six",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "5928": {
+     "SiteName": "Sandhills Outlet Dr at Sandhills",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "149": {
+     "SiteName": "Spring Creek at Motor Camp",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "17": {
+     "SiteName": "Taylor River at Borough Weir",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "20": {
+     "SiteName": "Taylor River at Dam",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2301": {
+     "SiteName": "Taylor River at Hutcheson Street",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "8529": {
+     "SiteName": "Trust Power Waihopai",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-WM"
+    },
+    "2256": {
+     "SiteName": "Tuamarina River at Boat Point",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "298": {
+     "SiteName": "Tuamarina River at Para Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "16764": {
+     "SiteName": "Tunakino River at Top Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "16758": {
+     "SiteName": "Unnamed Kaituna Tributary at Bobs Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "16759": {
+     "SiteName": "Unnamed Pelorus Trib at Jones Bridge",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "15": {
+     "SiteName": "Waihopai River at Craiglochart",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2257": {
+     "SiteName": "Waihopai River at Olive Grove",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2725": {
+     "SiteName": "Waikakaho River US of Wratts Stream",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2694": {
+     "SiteName": "Waikakaho River at Kaituna Tuamarina Rd",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2322": {
+     "SiteName": "Waima (Ure) River at Blue Mountain",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "377": {
+     "SiteName": "Waima (Ure) River at Narrows",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "145": {
+     "SiteName": "Wairau Diversion at Pukaka",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "37": {
+     "SiteName": "Wairau River at Bar Wharf",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "275": {
+     "SiteName": "Wairau River at Barnetts Bank",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "12543": {
+     "SiteName": "Wairau River at Barnetts Bank (Back up)",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "9480": {
+     "SiteName": "Wairau River at Barnetts Bank (Forecast)",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "12881": {
+     "SiteName": "Wairau River at Barnetts Bank- Study",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "35": {
+     "SiteName": "Wairau River at Dicks Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "152": {
+     "SiteName": "Wairau River at Dip Flat",
+     "DataLicense": null,
+     "RecordingAuthority1": "NIWA"
+    },
+    "2283": {
+     "SiteName": "Wairau River at Giffords Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "19": {
+     "SiteName": "Wairau River at Narrows",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2287": {
+     "SiteName": "Wairau River at Rock Ferry",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2706": {
+     "SiteName": "Wairau River at State Highway Six",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2258": {
+     "SiteName": "Wairau River at Tuamarina",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC-ESM"
+    },
+    "2715": {
+     "SiteName": "Wairau River at Wratts Road",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "2262": {
+     "SiteName": "Waitohi River at Dublin Street",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "6182": {
+     "SiteName": "Wakamarina River at SH6",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    },
+    "353": {
+     "SiteName": "Wantwood Creek at Ranui",
+     "DataLicense": null,
+     "RecordingAuthority1": null
+    },
+    "2335": {
+     "SiteName": "Wye River at Thomsons Gorge",
+     "DataLicense": null,
+     "RecordingAuthority1": "MDC"
+    }
+   }
+  },
+  "usable": {
+   "flow": [
+    "127",
+    "129",
+    "149",
+    "15",
+    "155",
+    "16",
+    "17",
+    "20",
+    "2257",
+    "2258",
+    "2262",
+    "2301",
+    "2322",
+    "2334",
+    "2335",
+    "2392",
+    "2475",
+    "2715",
+    "274",
+    "275",
+    "296",
+    "298",
+    "304",
+    "312",
+    "330",
+    "342",
+    "352",
+    "377",
+    "38",
+    "5921",
+    "5965",
+    "5966",
+    "6178",
+    "6182",
+    "6749"
+   ],
+   "rainfall": [
+    "12740",
+    "12829",
+    "12830",
+    "131",
+    "14",
+    "18",
+    "22",
+    "2304",
+    "2306",
+    "2308",
+    "2309",
+    "232",
+    "2341",
+    "2349",
+    "235",
+    "2356",
+    "24",
+    "25",
+    "26",
+    "2723",
+    "2756",
+    "28",
+    "29",
+    "296",
+    "31",
+    "330",
+    "5935",
+    "5977",
+    "6198",
+    "9164"
+   ],
+   "stage": [
+    "12302",
+    "127",
+    "145",
+    "149",
+    "15",
+    "155",
+    "16",
+    "17",
+    "19",
+    "20",
+    "2256",
+    "2257",
+    "2258",
+    "2262",
+    "2283",
+    "2299",
+    "2301",
+    "2322",
+    "2334",
+    "2335",
+    "2392",
+    "2475",
+    "2588",
+    "2715",
+    "273",
+    "274",
+    "275",
+    "296",
+    "298",
+    "304",
+    "312",
+    "330",
+    "342",
+    "35",
+    "350",
+    "352",
+    "37",
+    "377",
+    "38",
+    "396",
+    "5921",
+    "5928",
+    "5929",
+    "5965",
+    "5966",
+    "6178",
+    "6180",
+    "6182",
+    "6749"
+   ]
+  }
+ }
+}

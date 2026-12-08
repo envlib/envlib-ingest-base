@@ -1,6 +1,7 @@
 """envlib-ingest-base: shared toolkit for envlib data-ingest repos.
 
-- ``resample``: source-agnostic time-series resampling (exact trapezoidal mean; accumulation sum).
+- ``resample``: source-agnostic time-series resampling (exact trapezoidal mean; accumulation sum; from 0.12.0 an
+  event sum for tipping buckets that log each tip).
 - ``tsortho``: build + idempotent commons-update of station (ts_ortho) datasets.
 - ``tsforecast``: build + append of point-forecast (ts_forecast) datasets, one run at a time.
 - ``stations``: station identity, altitude and text-field helpers shared by both builders.
@@ -8,9 +9,9 @@
 - ``quality``: NEMS quality codes: the ancillary declaration, the ranking, the worst code per interval.
 - ``runner``: a system-agnostic runner that keeps one source's station datasets up to date (update,
   create, supervised backfill), over a small adapter interface.
-- ``hilltop``, ``hilltop_assess``, ``hilltop_survey``: a Hilltop source adapter (and the runner's
-  ``HilltopAdapter``), its site assessment and a server survey. Behind the ``[hilltop]`` extra and never
-  imported here, so the core stays pandas-free.
+- ``hilltop``, ``hilltop_assess``, ``hilltop_survey``, ``hilltop_council``: a Hilltop source adapter (and the
+  runner's ``HilltopAdapter``), its site assessment, a server survey, and (0.12.0) a council repo's datasets and
+  commands. Behind the ``[hilltop]`` extra and never imported here, so the core stays pandas-free.
 - ``fenz``: the FENZ fire-weather adapter and a reader of tethys's FENZ history (0.11.0), and a reader of FENZ's own
   2021 archive (0.11.3), behind the ``[fenz]`` extra and never imported here.
 """
@@ -28,7 +29,7 @@ from envlib_ingest_base.tsortho import (
     update_and_publish,
 )
 
-__version__ = '0.11.3'
+__version__ = '0.12.0'
 __all__ = [
     'build_and_publish',
     'build_and_push',
