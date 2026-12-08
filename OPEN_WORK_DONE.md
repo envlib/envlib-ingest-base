@@ -4,6 +4,15 @@ Completed items from `OPEN_WORK.md` (the datasets/ingestion track), moved here o
 
 ## Done (newest first)
 
+- [x] **[toolkit + ingest/mdc] Tipping-bucket rain and other Hilltop gaps found at MDC** — **CLOSED 2026-12-09: the
+  close-check passed.** Toolkit 0.12.0 is on PyPI (the wheel equals the source); MDC's five datasets, rain included,
+  passed the local gate against tethys (rain: 379 unequal hours all in named classes, 15 "other" against a ceiling
+  of 30) and are live with history from 2026-10-09; GDC runs the release with its six dataset ids unchanged. Plan
+  review `mdc-gaps-plan-1` and code review `mdc-gaps-code-1` (Fable + Sonnet); record `planning/hilltop-migration.md`,
+  "MDC live (2026-12-09)"; evidence `planning/mdc/`. Follow-up: the item "To watch in the next councils' surveys:
+  per-site measurement names and empty SiteIDs".
+  - *History:* **[toolkit + ingest/mdc] Tipping-bucket rain and other Hilltop gaps found at MDC** (added 2026-12-08, Mike: MDC waits for these, then goes live with all its datasets). Found while setting up `envlib-ingest-mdc`; evidence in `planning/hilltop-migration.md`, "Setting up MDC", and `~/data/mdc-gate-2026-12-08/`; MDC's steps after the release are in `envlib-ingest-mdc/README.md`, "Going live". One toolkit plan, with its review. Corrections: tipping-bucket rain (the sum kept 996 of tethys's 2,300 wet hours); a per-site unit multiplier (Mike: councils are not consistent with their units; Doctors Creek serves L/s under `m3/sec`); the assessment judging mean datasets as points; its licence wording; the survey's stop rule; a routine clock check; a credential probe in the dry run. Simplifications: a station-table generator, `cache.py` in the toolkit, `backfill --stations all`, a dataset helper pinned to GDC's and MDC's metadata, a site-rule factory with `SiteType`, `assess.py` as a module command and the survey's `--measurement` released, the history start derived from the raw cache, QC bounds per council. Nothing tethys-related goes into the toolkit (Mike, 2026-12-08).
+
 - [x] **[ingest/fenz] `metservice-relative-humidity`: one object answers B2 500** — **CLOSED 2026-12-08: the
   close-check passed.** The deployed restricted envlib-api (`api-restricted.envlib.xyz`) lists both
   `metservice-relative-humidity` datasets in `/collections`, and an area query on 2026-12-07 returns values from

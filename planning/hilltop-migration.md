@@ -452,6 +452,36 @@ evidence is in `~/data/mdc-gate-2026-12-08/`.
 - **For `mdc-flow-forecasts`.** Its third rain input, Wairau at Narrows (SiteID 2309), has had no reading since
   2025-09-16 09:00 NZST, nor has Wairau River at Narrows stage. The server still lists the site as active.
 
+### MDC live (2026-12-09)
+
+The toolkit changes MDC waited for were planned, reviewed and released as 0.12.0 (closed tracker item "Tipping-bucket
+rain and other Hilltop gaps found at MDC"). Plan review `mdc-gaps-plan-1` and code review `mdc-gaps-code-1` (Fable +
+Sonnet; reports, syntheses and Mike's rulings in `~/git/ai-review-harness/results/`). Evidence scripts and their
+results: `planning/mdc/README.md`.
+
+- **What 0.12.0 changed for MDC.** Rain is summed as events (each tip, with heartbeats as the liveness signal;
+  `max_gap` 2 h, Mike). Doctors Creek is back with a unit factor of 0.001. The assessment judges flow and stage by
+  the mean's fit rule and flags event logging. MDC's config, like GDC's, is built with `hilltop_council.datasets` and
+  `hilltop.site_rule`; `stations.py` comes from `hilltop_council stations`.
+- **Release.** 0.12.0 on PyPI 2026-12-08 19:05 UTC; the wheel equals the source. Base image 0.12.0 (Mike).
+- **GDC moved first.** Config on the helpers: six definitions identical to HEAD's, every key and id; the site rule
+  equals the old one on 195 saved rows. Image `-gdc:0.3`, redeployed by Mike; its 08:35 NZST run updated all six.
+- **MDC's gate** (`~/data/mdc-gate-2026-12-09/`). Raw cache refreshed (83 series, 0 failed, 286 requests). Tables:
+  MDC's plus Doctors Creek (flow 25, stage 32), every start 2026-10-09T00:00. Against tethys: rain 37,087 of 37,466
+  shared hours equal, the 379 others classed by `checks/tethys_compare.py` (tethys's rounding 139, its 7-day window
+  edge 50, tip sizes recalibrated since tethys fetched 146, code-300 values 29, other 15 against a ceiling of 30);
+  flow and stage over the last 7 days 4 of 3,507 and 33 of 4,663 hours unequal (yesterday's passing gate: 93 and
+  118).
+- **Go-live.** `create` by Mike; the five history backfills by Claude at Mike's request (`--stations all`, from
+  `HISTORY_START`; one precipitation run failed at its first SiteList request, an empty answer from MDC's server,
+  and passed on retry); `kept_existing_differs` 0 throughout (`~/data/mdc-backfill-2026-12-09/`). Stack
+  `mdc-env-envlib` deployed by Mike, cron at :39 (Mike: after MDC's readings for the hour arrive, before the feed at
+  :45). First run 20:39 UTC: all five datasets updated, the hour just ended published, about 6.5 min long.
+- **For the feed, later.** MDC's run ends at about :45, when the feed starts; when MDC and GWRC join it, move one of
+  the two a few minutes.
+- **Log noise.** Each run logs 231 SiteList entries with neither a SiteID nor coordinates as SiteID warnings (OPEN_WORK
+  "Sites with neither a SiteID nor coordinates are logged as SiteID problems every run"; Mike: next release).
+
 ## The tracker item's detail (moved from OPEN_WORK 2026-12-03, verbatim)
 
 These sub-bullets of the OPEN_WORK item "Move the Hilltop councils from tethys to envlib, and keep tethys fed until its last consumer moves" were moved here unchanged when the item passed the tracker's size limit. The item keeps a short version, its statuses and its close-check.
