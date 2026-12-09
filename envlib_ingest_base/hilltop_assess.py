@@ -138,7 +138,7 @@ def _measure_site(cache_dir, server, measurement, site_id, statistic, candidates
 
 
 def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATES, active_days=30, as_of=None,
-           threshold=0.9, floor=0.5, licences=LICENCES, usable=None, factors=None) -> dict:  # fmt: skip
+           threshold=0.9, floor=0.5, licences=LICENCES, usable=None, factors=None, excluded=None) -> dict:  # fmt: skip
     """The assessment as a dict (see the module docstring); ``write`` saves its three files.
 
     A site may be published when its ``DataLicense`` is one of ``licences``, or, when ``usable`` is
@@ -147,9 +147,14 @@ def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATE
     out with the reason "not usable (licence)", or "not usable (site rule)" under ``usable``.
 
     ``factors`` (``{measurement: {site_id: factor}}``): the council's per-site unit corrections
-    (``hilltop.site_factors``), applied to the cached values as the adapter applies them."""
+    (``hilltop.site_factors``), applied to the cached values as the adapter applies them.
+
+    ``excluded`` (``{measurement: {site_id}}``): each series' exclusions (``hilltop.site_excluded``). An excluded
+    measurement is not measured for that site and is named in the site's ``excluded``; the site is judged on its
+    other measurements in the group, and is left out with the reason "excluded by config" when it has none."""
     groups = GROUPS if groups is None else groups
     factors = factors or {}
+    excluded = {m: {str(s) for s in ids} for m, ids in (excluded or {}).items()}
     as_of = np.datetime64('now', 'us') if as_of is None else np.datetime64(as_of, 'us')
     important = {str(x) for x in important}
     sites, summary = {}, {}
@@ -162,8 +167,11 @@ def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATE
                     'owner': row.get('RecordingAuthority1'), 'licence': row.get('DataLicense'),
                     'comment': row.get('Comment'), 'important': sid in important or row['SiteName'] in important,
                     'usable': bool(usable(sid, row)) if usable else row.get('DataLicense') in licences,
-                    'measurements': {}, 'uncached': {},
+                    'measurements': {}, 'uncached': {}, 'excluded': {},
                 })  # fmt: skip
+                if sid in excluded.get(m, ()):
+                    site['excluded'][m] = gname
+                    continue
                 res = _measure_site(cache_dir, server, m, sid, statistic, candidates, threshold=threshold, floor=floor,
                                     factor=float(factors.get(m, {}).get(sid, 1.0)))  # fmt: skip
                 if res is None:
@@ -180,6 +188,10 @@ def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATE
                 mine = {m: r for m, r in site['measurements'].items() if r['group'] == gname}
                 uncached = sorted(m for m, g in site['uncached'].items() if g == gname)
                 if not mine and not uncached:
+                    out = sorted(m for m, g in site['excluded'].items() if g == gname)
+                    if out:  # every measurement it serves in this group is excluded: a reason, never an omission
+                        left.append({'site_id': sid, 'reasons': ['excluded by config: ' + ', '.join(out)],
+                                     'important': site['important']})  # fmt: skip
                     continue
                 reasons = []
                 if uncached:
@@ -207,6 +219,7 @@ def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATE
             'licences': list(licences),
             'rule': rule,
             'factors': {m: dict(f) for m, f in factors.items()},
+            'excluded': {m: sorted(ids, key=lambda x: (len(x), x)) for m, ids in excluded.items()},
             'sites': sites,
             'summary': summary,
         }
@@ -240,6 +253,9 @@ def to_markdown(a: dict) -> str:
     lines = [f'# Site assessment: {a["server"]}', '',
              f'As of {a["as_of"][:19]} UTC. A start is proposed where the stored share stays at or above '
              f'{a["threshold"]} (one month down to {a["floor"]} is tolerated). {usable}', '']  # fmt: skip
+    for m, ids in (a.get('excluded') or {}).items():
+        if ids:
+            lines += [f'Excluded from `{m}` by config (not measured there): {", ".join(ids)}.', '']
     for g, info in a['groups'].items():
         lines += [f'## {g} ({", ".join(info["measurements"])}; `{info["statistic"]}`)', '',
                   '| interval | kept | left out | important left out |', '|---|---|---|---|']  # fmt: skip

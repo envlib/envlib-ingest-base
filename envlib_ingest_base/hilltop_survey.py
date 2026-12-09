@@ -242,6 +242,7 @@ def survey(src: hilltop.HilltopSource, work_dir, *, active_days=30, sample_sites
 CLOCK_WINDOW_H = 3  # hours either side of a daylight-saving change
 CLOCK_MIN_READINGS = 12
 CLOCK_TRIES = 3  # active sites tried for windows with data at both changes
+CLOCK_MEASUREMENTS = 1  # measurements with a finely sampled site that are tried (each up to CLOCK_TRIES sites)
 
 
 def nz_dst_changes(as_of_local, n=2) -> list:
@@ -292,8 +293,17 @@ def clock_check(src, agg, out, as_of, *, pause=0.0) -> dict:
     changes = nz_dst_changes(as_local)
     inst = [m for m, a in agg.items() if 'Instant' in a['interpolation'] and a['active']]
     inst.sort(key=lambda m: -len(agg[m]['active']))
-    for m in inst[:1]:
+    # the measurement with the most active sites first; one sampled at no fine interval is passed over without a
+    # request (GWRC's was a derived daily mean, and 0.12.0 stopped there: 'not testable'), up to CLOCK_MEASUREMENTS
+    # measurements that have a finely sampled site
+    tried = 0
+    for m in inst:
         fine = [n for n, s in out[m]['sampled_intervals_s'].items() if isinstance(s, float) and s <= 900]  # noqa: PLR2004
+        if not fine:
+            continue
+        tried += 1
+        if tried > CLOCK_MEASUREMENTS:
+            break
         for site in fine[:CLOCK_TRIES]:
             windows = []
             for kind, at in changes:

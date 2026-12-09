@@ -706,3 +706,81 @@ def test_a_site_factor_must_be_positive_and_name_a_listed_site(src):
         "series 'flow': site_factors for SiteID '4231', which the 'Flow' SiteList does not list with coordinates"]
     fresh = hilltop.HilltopAdapter(src, {'flow': dict(SERIES['flow'], site_factors={'4231': 0.001})})
     assert len(fresh.config_problems('flow')) == 1  # asks the SiteList itself when stations() has not run
+
+
+# --- 0.12.1 -------------------------------------------------------------------------------------------------------
+
+
+def test_gwrc_labels_flow_m3_per_sec_with_a_superscript(src, fake):
+    # GWRC serves flow under 'm³/sec' (2026-12-09 survey), which 0.12.0 refused at every site
+    fake.measurement_list = fake.measurement_list.replace('<Units>cumecs</Units>', '<Units>m³/sec</Units>')
+    adapter = hilltop.HilltopAdapter(src, {'flow': dict(SERIES['flow'], units='m³/sec')})
+    adapter.stations('flow')
+    assert adapter.check('flow', ['423']) == {}
+    assert src.measurement(KAN, 'Flow', variable='streamflow', statistic='point')['factor'] == 1.0
+
+
+def test_a_series_can_exclude_a_site_its_other_series_keep(src):
+    # GWRC's lake sites carry a rain gauge (wanted) and a lake level (not a river's stage): one series leaves the
+    # site out, the others keep it
+    series = {'flow': SERIES['flow'], 'stage': dict(SERIES['stage'], excluded=('128',))}
+    adapter = hilltop.HilltopAdapter(src, series)
+    assert sorted(adapter.stations('stage')) == ['423']
+    assert sorted(adapter.stations('flow')) == ['128', '423']
+    assert sorted(adapter._rows['stage']) == ['423']  # what `record`, `cache` and `check` read
+    assert adapter.config_problems('stage') == []
+    assert hilltop.site_excluded(series['stage'], 'stage') == frozenset({'128'})
+    assert hilltop.site_excluded(series['flow'], 'flow') == frozenset()
+
+
+def test_an_exclusion_must_be_a_list_and_name_a_listed_site(src):
+    with pytest.raises(TypeError, match='needs a list or tuple'):
+        hilltop.HilltopAdapter(src, {'stage': dict(SERIES['stage'], excluded='128')})
+    adapter = hilltop.HilltopAdapter(src, {'stage': dict(SERIES['stage'], excluded=('128', '999'))})
+    assert sorted(adapter.stations('stage')) == ['423']
+    assert adapter.config_problems('stage') == [
+        "series 'stage': excluded SiteID '999', which the 'Water Level' SiteList does not list with coordinates"]
+
+
+def test_a_failed_measurement_list_refuses_that_site_only(src, monkeypatch):
+    # hilltop-py raises ValueError on an empty answer (GWRC, 2026-12-08); 0.12.0's check caught only SiteRefused, so
+    # one failure skipped the whole series' daily check (review gwrc-plan-1, finding 5)
+    adapter = hilltop.HilltopAdapter(src, SERIES)
+    adapter.stations('flow')
+    real = src.ht.get_measurement_list
+
+    def flaky(site, *a, **kw):
+        if site == KAN:
+            msg = 'No results returned from URL request'
+            raise ValueError(msg)
+        return real(site, *a, **kw)
+
+    monkeypatch.setattr(src.ht, 'get_measurement_list', flaky)
+    refused = adapter.check('flow', ['423', '128'])
+    assert list(refused) == ['423'] and 'No results returned' in refused['423']
+    src.max_consecutive_failures = 2  # a success between two failures resets the run of failures
+    assert list(adapter.check('flow', ['423', '128', '423'])) == ['423']
+
+
+def test_a_run_of_failed_measurement_lists_still_raises(src, monkeypatch):
+    # a server failing mid-check is one skipped check (the runner's warning), not an alarm per site
+    adapter = hilltop.HilltopAdapter(src, SERIES)
+    adapter.stations('flow')
+    src.max_consecutive_failures = 2
+
+    def down(*_a, **_kw):
+        msg = 'No results returned from URL request'
+        raise ValueError(msg)
+
+    monkeypatch.setattr(src.ht, 'get_measurement_list', down)
+    with pytest.raises(ValueError, match='No results returned'):
+        adapter.check('flow', ['423', '128'])
+
+
+def test_a_site_with_neither_siteid_nor_coordinates_is_not_a_siteid_problem(src, fake):
+    # MDC's 231 such entries were logged as SiteID warnings on every run; they join the no-coordinates summary
+    fake.sitelist = _sitelist(('A', '1', -38.1), ('B', None, None))
+    rows, no_coords, problems = src.site_rows('Water Level')
+    assert list(rows) == ['1'] and no_coords == ['B'] and problems == []
+    fake.sitelist = _sitelist(('A', '1', -38.1), ('B', None, -38.2))  # with coordinates it is still a problem
+    assert [p['site_id'] for p in src.site_rows('Water Level')[2]] == [None]

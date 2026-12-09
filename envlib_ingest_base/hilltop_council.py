@@ -233,8 +233,11 @@ def cache_jobs(config, adapter, wanted=None, *, save=False):
     """Yield ``(key, series, site_id, site_row, measurement_row)`` for every usable site of each series, chosen by
     the adapter's own ``stations()`` (so the cache, the runner and the assessment use one rule, including its
     handling of SiteID problems), in SiteID order. With ``save`` each SiteList is saved beside the cache (the
-    assessment reads it). A site whose measurement row is refused or in another unit is logged and skipped."""
+    assessment reads it). A site whose measurement row is refused or in another unit is logged and skipped. A site
+    whose MeasurementList request fails is logged, skipped and named again at the end (0.12.1; review gwrc-plan-1,
+    finding 5); ``source.max_consecutive_failures`` failures in a row raise (the server is down)."""
     src = adapter.source
+    failed, streak = [], 0
     for key, s in config.SERIES.items():
         adapter.stations(key)
         rows = adapter._rows[key]
@@ -249,11 +252,23 @@ def cache_jobs(config, adapter, wanted=None, *, save=False):
                 m = src.measurement(row['SiteName'], s['measurement'], variable=s['variable'], statistic=s['statistic'])
             except hilltop.SiteRefused as e:
                 logger.warning('%s %s: refused: %s', key, sid, e)
+                streak = 0
                 continue
+            except Exception as e:  # one failed request skips that site, unless the server is down
+                streak += 1
+                if streak >= src.max_consecutive_failures:
+                    raise
+                logger.warning('%s %s: the MeasurementList request failed; skipped: %s', key, sid, e)
+                failed.append(f'{key} {sid}')
+                continue
+            streak = 0
             if m.get('Units') != s['units']:
                 logger.warning('%s %s: units %r, config expects %r; refused', key, sid, m.get('Units'), s['units'])
                 continue
             yield key, s, sid, row, m
+    if failed:
+        logger.warning('skipped after a failed MeasurementList request: %s (run the pull again for them, with --sites)',
+                       ', '.join(failed))  # fmt: skip
 
 
 def _window(m, offset, now, days):
@@ -345,11 +360,13 @@ def assessment_groups(config) -> dict:
 
 
 def assess(config, *, important=(), as_of=None, candidates=hilltop_assess.CANDIDATES) -> dict:
-    """``hilltop_assess.assess`` on the council's raw cache, with config's groups, site rule and unit factors."""
+    """``hilltop_assess.assess`` on the council's raw cache, with config's groups, site rule, unit factors and each
+    series' exclusions."""
     factors = {s['measurement']: hilltop.site_factors(s, k) for k, s in config.SERIES.items() if s.get('site_factors')}
+    excluded = {s['measurement']: hilltop.site_excluded(s, k) for k, s in config.SERIES.items() if s.get('excluded')}
     return hilltop_assess.assess(config.CACHE_DIR, hilltop.server_key(config.BASE_URL, config.HTS),
                                  assessment_groups(config), important=important, as_of=as_of, candidates=candidates,
-                                 usable=config.usable, factors=factors)  # fmt: skip
+                                 usable=config.usable, factors=factors, excluded=excluded)  # fmt: skip
 
 
 # --- stations -------------------------------------------------------------------------------------------------

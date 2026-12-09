@@ -61,7 +61,7 @@ SITE_PARAMETERS = ('SiteID', 'FirstSynonym', 'LawaSiteID', 'Altitude', 'Comment'
 # GDC serves (m, cumecs) and those in the tethys Hilltop extractions (l/s, mm). An unknown unit
 # refuses the site.
 UNITS = {
-    'streamflow': {'cumecs': 1.0, 'm3/sec': 1.0, 'm3/s': 1.0, 'm^3/s': 1.0, 'm³/s': 1.0, 'l/s': 0.001},
+    'streamflow': {'cumecs': 1.0, 'm3/sec': 1.0, 'm3/s': 1.0, 'm^3/s': 1.0, 'm³/s': 1.0, 'm³/sec': 1.0, 'l/s': 0.001},
     'gage_height': {'m': 1.0, 'metres': 1.0, 'mm': 0.001},
     'precipitation': {'mm': 1.0},
 }
@@ -185,11 +185,12 @@ class HilltopSource:
             name = rec['SiteName']
             sid = _text(rec.get('SiteID'))
             lat, lon = _text(rec.get('Latitude')), _text(rec.get('Longitude'))
-            if sid is not None and (lat is None or lon is None):
+            if lat is None or lon is None:
+                # coordinates first: a site without them is never published, so a missing SiteID there is not a
+                # problem (MDC's 231 such entries were logged as SiteID warnings on every run; 0.12.1)
                 no_coords.append(name)
                 continue
-            row = {'SiteName': name, 'lat': None if lat is None else float(lat),
-                   'lon': None if lon is None else float(lon)}  # fmt: skip
+            row = {'SiteName': name, 'lat': float(lat), 'lon': float(lon)}
             row |= {k: _text(rec.get(k)) for k in SITE_PARAMETERS}
             if sid is None:
                 problems.append({'message': f'site {name!r} has no SiteID: station_ref needs one at every site',
@@ -555,38 +556,46 @@ class HilltopAdapter:
         self._rows = {}
         self._listed = {}
         self._unlisted_factors = {}
+        self._unlisted_excluded = {}
         for key, s in series.items():
             if UNITS.get(s['variable'], {}).get(s['units']) is None:
                 msg = f'series {key!r}: unit {s["units"]!r} is not in hilltop.UNITS for {s["variable"]!r}'
                 raise ValueError(msg)
             site_factors(s, key)  # refuses a bad factor at construction
+            site_excluded(s, key)  # and a malformed exclusion
 
     def stations(self, key) -> dict:
         meas = self.series[key]['measurement']
+        excluded = site_excluded(self.series[key], key)
         rows, _no_coords, problems = self.source.site_rows(meas)
         for p in problems:
-            if any(self.usable(p['site_id'], r) and r['lat'] is not None for r in p['rows']):
+            if any(self.usable(p['site_id'], r) and p['site_id'] not in excluded for r in p['rows']):
                 msg = f'{meas}: {p["message"]} (a usable site)'
                 raise ValueError(msg)
             logger.warning('%s: %s; skipped (not a usable site)', meas, p['message'])
         self._unlisted_factors[key] = sorted(set(site_factors(self.series[key], key)) - set(rows))
-        if self._unlisted_factors[key]:
-            # a warning, never a stop: a council withdrawing one factored site must not stop every dataset (code
-            # review mdc-gaps-code-1, finding 2); `check` refuses it (config_problems)
-            logger.warning('%s: site_factors for SiteID(s) %s, which the SiteList does not list with coordinates',
-                           meas, self._unlisted_factors[key])  # fmt: skip
+        self._unlisted_excluded[key] = sorted(excluded - set(rows))
+        for what, sids in (('site_factors', self._unlisted_factors[key]), ('excluded', self._unlisted_excluded[key])):
+            if sids:
+                # a warning, never a stop: a council withdrawing one such site must not stop every dataset (code
+                # review mdc-gaps-code-1, finding 2); `check` refuses it (config_problems)
+                logger.warning('%s: %s for SiteID(s) %s, which the SiteList does not list with coordinates', meas,
+                               what, sids)  # fmt: skip
         self._listed[key] = rows  # every listed site, usable or not (the cache saves them for the assessment)
-        self._rows[key] = {sid: r for sid, r in rows.items() if self.usable(sid, r)}
+        # `record`, `check`, the cache command and the backfill all read these rows, so the exclusion holds in each
+        self._rows[key] = {sid: r for sid, r in rows.items() if self.usable(sid, r) and sid not in excluded}
         return stations(self._rows[key])
 
     def config_problems(self, key) -> list:
         """Config that names what the server no longer lists (``runner.check`` refuses on any): a ``site_factors``
-        SiteID the SiteList does not list with coordinates. Updates only warn about these."""
+        or ``excluded`` SiteID the SiteList does not list with coordinates. Updates only warn about these."""
         if key not in self._unlisted_factors:
             self.stations(key)
         meas = self.series[key]['measurement']
-        return [f'series {key!r}: site_factors for SiteID {sid!r}, which the {meas!r} SiteList does not list with '
-                'coordinates' for sid in self._unlisted_factors[key]]  # fmt: skip
+        return [f'series {key!r}: {what} SiteID {sid!r}, which the {meas!r} SiteList does not list with coordinates'
+                for what, sids in (('site_factors for', self._unlisted_factors[key]),
+                                   ('excluded', self._unlisted_excluded[key]))
+                for sid in sids]  # fmt: skip
 
     def _row(self, key) -> dict:
         s = self.series[key]
@@ -602,15 +611,26 @@ class HilltopAdapter:
         return t, v * site_factor(self.series[key], key, ref), q
 
     def check(self, key, refs) -> dict:
+        """The daily measurement check. A site whose MeasurementList request fails (hilltop-py raises ValueError on
+        an empty answer) is refused for this run like any other refusal, and the other sites are still checked
+        (0.12.1; review gwrc-plan-1, finding 5). ``source.max_consecutive_failures`` failures in a row raise: a server
+        failing mid-check is one skipped check (the runner's warning), not an alarm per site."""
         s = self.series[key]
-        refused = {}
+        refused, failures = {}, 0
         for ref in refs:
             try:
                 m = self.source.measurement(self._site_name(key, ref), s['measurement'], variable=s['variable'],
                                             statistic=s['statistic'])  # fmt: skip
             except SiteRefused as e:
-                refused[ref] = str(e)
+                refused[ref], failures = str(e), 0
                 continue
+            except Exception as e:  # a failed request: that site's refusal, unless the server is down
+                failures += 1
+                if failures >= self.source.max_consecutive_failures:
+                    raise
+                refused[ref] = f'the MeasurementList request failed: {e}'
+                continue
+            failures = 0
             if m.get('Units') != s['units']:
                 refused[ref] = f'units {m.get("Units")!r}, config expects {s["units"]!r}'
         return refused
@@ -671,6 +691,19 @@ def site_rule(*, licences=(), unlicensed=(), authorities=(), unattributed=(), ex
         return True
 
     return usable
+
+
+def site_excluded(series: dict, key='?') -> frozenset:
+    """A series' per-series site exclusions, ``SERIES[key]['excluded']`` (SiteIDs), checked: a list or tuple, never a
+    bare string. For a site whose one series is not wanted while its others are (GWRC's lake and wetland sites: the
+    rain gauge is used, the lake level is not a river's stage). ``site_rule``'s ``excluded`` leaves a site out of
+    every series. Honoured in ``HilltopAdapter.stations`` (and so in ``record``, ``check``, the cache command and the
+    backfill) and in the assessment."""
+    val = series.get('excluded') or ()
+    if isinstance(val, str):
+        msg = f'series {key!r}: excluded needs a list or tuple, not the string {val!r} (one item needs a comma)'
+        raise TypeError(msg)
+    return frozenset(map(str, val))
 
 
 def site_factors(series: dict, key='?') -> dict:

@@ -359,3 +359,15 @@ def test_the_clock_check_tells_a_fixed_offset_from_daylight_time(server, tmp_pat
     assert [w['verdict'] for w in clock['windows']] == ['continuous', 'hole']
     other = hilltop.HilltopSource('http://hilltop.example/', 'data.hts', utc_offset='+10:00')
     assert hilltop_survey.survey(other, tmp_path, as_of=AS_OF, sample_hours=2)['clock']['verdict'] == 'not testable'
+
+
+def test_the_clock_check_moves_on_from_a_measurement_with_no_fine_samples(server):  # noqa: ARG001 - the fake
+    # GWRC (2026-12-09): the Instant measurement with the most active sites was a derived daily mean, sampled at no
+    # fine interval, so 0.12.0 stopped at it and reported 'not testable'
+    src = hilltop.HilltopSource('http://hilltop.example/', 'data.hts')
+    agg = {'Daily mean flow': {'interpolation': {'Instant': 3}, 'active': ['Alpha', 'Bravo', 'Charlie']},
+           'Water Level': {'interpolation': {'Instant': 1}, 'active': ['Alpha']}}  # fmt: skip
+    out = {'Daily mean flow': {'sampled_intervals_s': {'Alpha': None, 'Bravo': 'error'}},
+           'Water Level': {'sampled_intervals_s': {'Alpha': 300.0}}}  # fmt: skip
+    clock = hilltop_survey.clock_check(src, agg, out, pd.Timestamp(AS_OF))
+    assert (clock['verdict'], clock['measurement'], clock['site']) == ('fixed offset', 'Water Level', 'Alpha')

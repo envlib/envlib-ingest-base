@@ -298,6 +298,56 @@ def test_the_cache_command_chooses_sites_through_the_adapter(monkeypatch, tmp_pa
     assert saved == [['10', '2', '3']]  # the whole SiteList is saved for the assessment
 
 
+def _cache_setup(fail):
+    """A cache_jobs adapter over sites 1..4 whose MeasurementList request raises for the SiteNames in ``fail``."""
+
+    class Src:
+        server, max_consecutive_failures = 's', 2
+
+        def measurement(self, name, meas, **_kw):
+            if name in fail:
+                msg = 'No results returned from URL request'
+                raise ValueError(msg)
+            return {'MeasurementName': meas, 'Units': 'cumecs'}
+
+    class Adapter:
+        source = Src()
+        _rows, _listed = {}, {}
+
+        def stations(self, key):
+            self._rows[key] = self._listed[key] = {str(i): {'SiteName': f'S{i}'} for i in range(1, 5)}
+
+    config = types.SimpleNamespace(SERIES={'flow': {'measurement': 'Flow', 'variable': 'streamflow',
+                                                    'statistic': 'point', 'units': 'cumecs'}})  # fmt: skip
+    return config, Adapter()
+
+
+def test_the_cache_command_goes_on_past_a_failed_measurement_list(caplog):
+    # 0.12.0 stopped the whole pull on one empty answer (review gwrc-plan-1, finding 5)
+    config, adapter = _cache_setup({'S2'})
+    assert [j[2] for j in hilltop_council.cache_jobs(config, adapter)] == ['1', '3', '4']
+    assert 'flow 2: the MeasurementList request failed; skipped: No results returned' in caplog.text
+    assert 'skipped after a failed MeasurementList request: flow 2 ' in caplog.text  # named again at the end
+    config, adapter = _cache_setup({'S2', 'S4'})  # a success between two failures resets the run of failures
+    assert [j[2] for j in hilltop_council.cache_jobs(config, adapter)] == ['1', '3']
+
+
+def test_the_cache_command_stops_on_a_run_of_failures():
+    config, adapter = _cache_setup({'S2', 'S3'})
+    with pytest.raises(ValueError, match='No results returned'):
+        list(hilltop_council.cache_jobs(config, adapter))
+
+
+def test_the_assess_command_passes_each_series_exclusions(monkeypatch, tmp_path):
+    (tmp_path / 'config.py').write_text(CONFIG.replace('@CACHE@', str(tmp_path / 'cache')).replace(
+        "'units': 'm'}", "'units': 'm', 'excluded': ('7', '8')}"))  # fmt: skip
+    config = hilltop_council.load_config(tmp_path / 'config.py')
+    seen = {}
+    monkeypatch.setattr(hilltop_council.hilltop_assess, 'assess', lambda *a, **kw: seen.update(args=a, **kw) or {})
+    hilltop_council.assess(config, as_of='2026-12-08')
+    assert seen['excluded'] == {'Stage': frozenset({'7', '8'})}
+
+
 def test_the_module_docstring_names_every_command():
     doc = textwrap.dedent(hilltop_council.__doc__)
     for c in ('cache', 'assess', 'stations'):

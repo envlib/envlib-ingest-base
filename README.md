@@ -668,7 +668,8 @@ t, v, q, n_conflicts = src.fetch(rows['423']['SiteName'], row, start, end)   # U
 
 - **Station identity.** `station_ref` is the council's **SiteID** (text). Hilltop fetches by
   SiteName, which councils rename, so each run resolves SiteID → SiteName from one SiteList
-  request; a missing or shared SiteID refuses. SiteName, Altitude (`7m` parses), FirstSynonym,
+  request; a missing or shared SiteID refuses. A site without coordinates is left out before its SiteID is
+  read, so an entry with neither is not a SiteID problem (0.12.1). SiteName, Altitude (`7m` parses), FirstSynonym,
   LawaSiteID and Comment fill `station_name`, `station_altitude`, `station_alt_name`,
   `station_lawa_id` and `station_comment`. DataLicense and RecordingAuthority1 stay in the rows
   for the assessment and the config.
@@ -676,7 +677,7 @@ t, v, q, n_conflicts = src.fetch(rows['423']['SiteName'], row, start, end)   # U
   check series) whose Interpolation fits the statistic (`Incremental` for a sum, `Instant` for a
   mean or a point) and whose Units are in `hilltop.UNITS`; otherwise the site is refused
   (`SiteRefused`). At GDC, `Flow` is the rated flow (`cumecs`), distinct from
-  `Flow [Gauging Results]`.
+  `Flow [Gauging Results]`. GWRC labels its flow `m³/sec`, and the table holds that label from 0.12.1.
 - **Time.** The server's fixed local offset (NZST at the councils checked) converts both ways.
 - **Errors.** Only GDC's exact wording `No data from <date time> to <date time>` (or an empty
   `<Hilltop>` reply) means "no data in this window"; every other server error, a nested `<Error>`,
@@ -785,7 +786,8 @@ From 0.12.0 the survey also reports:
   daylight-saving changes. A fixed-offset server shows continuous stamps there; one on daylight time skips an
   hour when daylight time starts and repeats one when it ends. An outage, a repeated stamp, or logging on change
   looks the same. So the verdict is "fixed offset" only when both windows are continuous, and otherwise "check
-  the windows".
+  the windows". From 0.12.1 the check passes over a measurement that was sampled at no fine interval (GWRC's
+  most widely served Instant measurement is a derived daily mean).
 
 **For the runner**, `hilltop.HilltopAdapter(source, series, usable=, cache_dir=)` implements `runner.Adapter`:
 one SiteList per series per run, fetches by the configured measurement name and unit, the daily measurement
@@ -806,6 +808,20 @@ rule. `hilltop.server_key(base_url, hts)` is the cache key.
   refused by `check`; an update raises an alarm and carries on, so one withdrawn site never stops a council's
   other datasets. **Limit:** if a council later fixes the values but not the label, the factor double-corrects,
   and the daily check cannot see it.
+- **Per-series exclusions** (0.12.1). `SERIES[key]['excluded'] = ('SiteID', ...)` leaves a site out of one
+  series and keeps it in the others. GWRC's lake and wetland sites carry a rain gauge and a lake level: the
+  gauge is wanted, but the level is not a river's stage. `site_rule(excluded=)` leaves a site out of every series
+  instead.
+  The exclusion holds wherever the adapter's site rows are read: updates, `check`, `record` and backfills, and
+  the `cache` command. The assessment does not measure an excluded measurement at that site and names it. A site
+  whose every measurement in a group is excluded is left out with the reason "excluded by config". A bare string
+  is refused. An excluded SiteID the SiteList no longer lists is treated as a `site_factors` one: `check`
+  refuses it, and an update raises an alarm and carries on.
+- **A failed MeasurementList request** (0.12.1). hilltop-py raises on an empty answer (GWRC, 2026-12-08). The
+  daily check now refuses that site for the run and checks the others; the refusal raises an alarm. Before, one
+  failure skipped the whole series' check with only a warning. The `cache` command logs the site, skips it, names
+  it again at the end, and goes on. Both raise after the source's `max_consecutive_failures` failures in a row:
+  the server is then down.
 
 **A council repo as config** (0.12.0, `hilltop_council`). `hilltop_council.datasets(owner=, abbrev=, council=,
 region=, attribution=, interval=, subhourly=, stations=, encodings=)` builds a council's `DATASETS`: flow,

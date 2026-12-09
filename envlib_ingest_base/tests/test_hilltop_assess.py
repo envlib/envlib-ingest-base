@@ -226,6 +226,23 @@ def test_event_logging_is_flagged_with_its_evidence(fake, tmp_path):  # noqa: F8
     assert props['423']['rainfall_events'] is True and props['128']['rainfall_events'] is False
 
 
+def test_a_measurement_a_series_excludes_is_not_assessed_for_that_site(cache):
+    # 0.12.1: Willowflat's 10-min stage does not fit 5 min; with its stage excluded by config (as GWRC's lake levels
+    # are) the site is judged on its 5-min flow alone, and the excluded measurement is named, never measured
+    base = hilltop_assess.assess(cache, SERVER, candidates=('5min',), as_of=AS_OF)
+    assert '128' not in base['summary']['flow_stage']['5min']['kept']
+    a = hilltop_assess.assess(cache, SERVER, candidates=('5min',), as_of=AS_OF, excluded={'Water Level': {'128'}})
+    assert '128' in a['summary']['flow_stage']['5min']['kept']
+    assert 'Water Level' not in a['sites']['128']['measurements'] and 'Flow' in a['sites']['128']['measurements']
+    assert a['sites']['128']['excluded'] == {'Water Level': 'flow_stage'}
+    assert a['excluded'] == {'Water Level': ['128']}
+    # a site whose every measurement in the group is excluded is left out, with the reason
+    b = hilltop_assess.assess(cache, SERVER, candidates=('5min',), as_of=AS_OF,
+                              excluded={'Water Level': {'128'}, 'Flow': {'128'}})  # fmt: skip
+    left = {x['site_id']: x['reasons'] for x in b['summary']['flow_stage']['5min']['left_out']}
+    assert left['128'] == ['excluded by config: Flow, Water Level']
+
+
 def test_a_council_usable_rule_replaces_the_licence_test(cache):
     # 999 has no DataLicense: by default it is not usable; a council's rule can accept it, and can refuse
     # a licensed site (423) as third-party
