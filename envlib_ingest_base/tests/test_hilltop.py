@@ -742,9 +742,11 @@ def test_an_exclusion_must_be_a_list_and_name_a_listed_site(src):
         "series 'stage': excluded SiteID '999', which the 'Water Level' SiteList does not list with coordinates"]
 
 
-def test_a_failed_measurement_list_refuses_that_site_only(src, monkeypatch):
+def test_a_failed_measurement_list_leaves_that_site_unchecked_not_refused(src, monkeypatch, caplog):
     # hilltop-py raises ValueError on an empty answer (GWRC, 2026-12-08); 0.12.0's check caught only SiteRefused, so
-    # one failure skipped the whole series' daily check (review gwrc-plan-1, finding 5)
+    # one failure skipped the whole series' daily check (review gwrc-plan-1, finding 5). 0.12.1 then refused the site,
+    # which alarmed and dropped it from the deep run on every flaky request (review gwrc-gate-code-1, finding 9): a
+    # failed request says nothing about the site, so 0.12.2 leaves it in the run, unchecked, and logs it once
     adapter = hilltop.HilltopAdapter(src, SERIES)
     adapter.stations('flow')
     real = src.ht.get_measurement_list
@@ -756,10 +758,143 @@ def test_a_failed_measurement_list_refuses_that_site_only(src, monkeypatch):
         return real(site, *a, **kw)
 
     monkeypatch.setattr(src.ht, 'get_measurement_list', flaky)
-    refused = adapter.check('flow', ['423', '128'])
-    assert list(refused) == ['423'] and 'No results returned' in refused['423']
+    assert adapter.check('flow', ['423', '128']) == {}
+    assert adapter.unchecked['flow'] == ['423']
+    assert "flow: 1 site(s) not checked (the MeasurementList request failed): ['423']" in caplog.text
     src.max_consecutive_failures = 2  # a success between two failures resets the run of failures
-    assert list(adapter.check('flow', ['423', '128', '423'])) == ['423']
+    assert adapter.check('flow', ['423', '128', '128', '128', '423']) == {}
+    assert adapter.unchecked['flow'] == ['423', '423']
+
+
+def test_a_refusal_resets_the_run_of_failed_requests(src, fake, monkeypatch):
+    adapter = hilltop.HilltopAdapter(src, SERIES)
+    adapter.stations('flow')
+    src.max_consecutive_failures = 2
+    calls = []
+    real = src.ht.get_measurement_list
+
+    def pattern(site, *a, **kw):  # fail, refuse (no Flow: SiteRefused), fail, then good: never two failures in a row
+        calls.append(site)
+        if len(calls) in (1, 3):
+            msg = 'No results returned from URL request'
+            raise ValueError(msg)
+        return real(site, *a, **kw)
+
+    full = fake.measurement_list
+    no_flow = full.replace('<RequestAs>Flow</RequestAs>', '<RequestAs>Flowx</RequestAs>').replace(
+        'Name="Flow"', 'Name="Flowx"')  # fmt: skip
+
+    def pattern_with_refusal(site, *a, **kw):
+        fake.measurement_list = no_flow if len(calls) == 1 else full
+        try:
+            return pattern(site, *a, **kw)
+        finally:
+            fake.measurement_list = full
+
+    monkeypatch.setattr(src.ht, 'get_measurement_list', pattern_with_refusal)
+    refused = adapter.check('flow', ['423', '128', '423', '128', '128'])  # 2 of 5 failed: under half
+    assert list(refused) == ['128'] and "no measurement 'Flow'" in refused['128']
+    assert adapter.unchecked['flow'] == ['423', '423']
+
+
+def test_a_run_of_failures_stops_the_check_before_half_the_sites_fail(src, monkeypatch):
+    adapter = hilltop.HilltopAdapter(src, SERIES)
+    adapter.stations('flow')
+    src.max_consecutive_failures = 2
+    real = src.ht.get_measurement_list
+    calls = []
+
+    def first_two_fail(site, *a, **kw):
+        calls.append(site)
+        if len(calls) <= 2:
+            msg = 'No results returned from URL request'
+            raise ValueError(msg)
+        return real(site, *a, **kw)
+
+    monkeypatch.setattr(src.ht, 'get_measurement_list', first_two_fail)
+    with pytest.raises(ValueError, match='No results returned'):  # 2 of 6: under half, but two in a row
+        adapter.check('flow', ['423', '128', '423', '128', '423', '128'])
+
+
+def test_most_sites_failing_stops_the_check(src, monkeypatch):
+    # a server failing half the requests is not checked site by site (one skipped check), even without a long run
+    adapter = hilltop.HilltopAdapter(src, SERIES)
+    adapter.stations('flow')
+    real = src.ht.get_measurement_list
+    calls = []
+
+    def every_other(site, *a, **kw):
+        calls.append(site)
+        if len(calls) % 2:
+            msg = 'No results returned from URL request'
+            raise ValueError(msg)
+        return real(site, *a, **kw)
+
+    monkeypatch.setattr(src.ht, 'get_measurement_list', every_other)
+    with pytest.raises(ValueError, match='No results returned'):
+        adapter.check('flow', ['423', '128', '423', '128', '423'])
+
+
+def test_a_site_name_lookup_error_is_not_read_as_a_failed_request(src):
+    adapter = hilltop.HilltopAdapter(src, SERIES)
+    adapter.stations('flow')
+    with pytest.raises(KeyError):  # a toolkit or config bug, not the server's
+        adapter.check('flow', ['not-a-listed-site'])
+
+
+def test_a_shared_siteid_at_an_excluded_site_does_not_stop_the_series(src, fake):
+    fake.sitelist = _sitelist(('A', '1', -38.1), ('C', '7', -38.3), ('D', '7', -38.4))
+    series = {'stage': dict(SERIES['stage'], excluded=('7',))}
+    adapter = hilltop.HilltopAdapter(src, series, usable=lambda _sid, _row: True)
+    assert sorted(adapter.stations('stage')) == ['1']  # SiteID 7 is shared, but excluded here: skipped, not raised
+
+
+def test_excluded_siteids_are_compared_as_text(src):
+    adapter = hilltop.HilltopAdapter(src, {'stage': dict(SERIES['stage'], excluded=(128,))})
+    assert sorted(adapter.stations('stage')) == ['423']
+
+
+EMPTY_ML = '<?xml version="1.0" ?><HilltopServer><Agency>T</Agency></HilltopServer>'
+
+
+def test_an_empty_measurement_list_is_a_failed_request_not_a_refusal(src, fake, monkeypatch):
+    # 0.12.2: GWRC's server answered whole bursts of MeasurementList requests with an empty list (2026-12-09), which
+    # 0.12.1 read as "no measurement 'Rainfall'": a refusal, alarmed per site on the daily check. A site the SiteList
+    # just listed under the measurement never has an empty list, so it is a failed request: the site stays unchecked
+    adapter = hilltop.HilltopAdapter(src, SERIES)
+    adapter.stations('flow')
+    full = fake.measurement_list
+    fake.measurement_list = EMPTY_ML
+    with pytest.raises(FetchError, match='empty MeasurementList'):
+        src.measurement(KAN, 'Flow', variable='streamflow', statistic='point')
+    fake.measurement_list = full
+    real = src.ht.get_measurement_list
+    empty_once = []
+
+    def first_empty(site, *a, **kw):  # the first request answers with an empty list, the others in full
+        if not empty_once:
+            empty_once.append(site)
+            fake.measurement_list = EMPTY_ML
+            try:
+                return real(site, *a, **kw)
+            finally:
+                fake.measurement_list = full
+        return real(site, *a, **kw)
+
+    monkeypatch.setattr(src.ht, 'get_measurement_list', first_empty)
+    assert adapter.check('flow', ['423', '128', '128']) == {} and adapter.unchecked['flow'] == ['423']
+    monkeypatch.setattr(src.ht, 'get_measurement_list', real)
+    fake.measurement_list = EMPTY_ML
+    src.max_consecutive_failures = 2
+    with pytest.raises(FetchError):  # a burst of them stops the check (one skipped check), not an alarm per site
+        adapter.check('flow', ['423', '128'])
+
+
+def test_a_list_without_the_measurement_is_still_a_refusal(src, fake):
+    fake.measurement_list = fake.measurement_list.replace('<RequestAs>Flow</RequestAs>', '<RequestAs>Flowx</RequestAs>')
+    fake.measurement_list = fake.measurement_list.replace('Name="Flow"', 'Name="Flowx"')
+    with pytest.raises(SiteRefused, match="no measurement 'Flow'"):
+        src.measurement(KAN, 'Flow', variable='streamflow', statistic='point')
 
 
 def test_a_run_of_failed_measurement_lists_still_raises(src, monkeypatch):

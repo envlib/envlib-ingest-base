@@ -1,0 +1,47 @@
+"""Mutants for toolkit 0.12.2 (GWRC's flaky server, 2026-12-09). Run from planning/mdc with
+`uv run python mut.py ../gwrc/mutants_0122.py test_hilltop.py test_hilltop_council.py`. Every mutant must be KILLED."""
+
+MUTANTS = [
+    # the daily check: a failed request leaves the site unchecked, never refused (review gwrc-gate-code-1, finding 9)
+    ('a failed request is a refusal again', 'hilltop.py', '                unchecked.append(ref)\n',
+     "                unchecked.append(ref)\n                refused[ref] = 'failed'\n"),
+    ('check catches only SiteRefused (a failure stops the check)', 'hilltop.py',
+     '            except Exception:  # a failed request', '            except SiteRefused:  # a failed request'),
+    ('check never raises on a run of failures', 'hilltop.py',
+     '                if streak >= self.source.max_consecutive_failures or len(unchecked) > len(refs) // 2:',
+     '                if len(unchecked) > len(refs) // 2:'),
+    ('check never raises when most sites fail', 'hilltop.py',
+     '                if streak >= self.source.max_consecutive_failures or len(unchecked) > len(refs) // 2:',
+     '                if streak >= self.source.max_consecutive_failures:'),
+    ('check does not reset the run on a success', 'hilltop.py',
+     "            streak = 0\n            if m.get('Units')", "            if m.get('Units')"),
+    ('a refusal does not reset the run', 'hilltop.py', '                refused[ref], streak = str(e), 0',
+     '                refused[ref] = str(e)'),
+    ('the site-name lookup inside the catch', 'hilltop.py',
+     "            site_name = self._site_name(key, ref)  # outside the catch",
+     "            site_name = self._rows[key].get(ref, {}).get('SiteName', ref)  # outside the catch"),
+    ('unchecked sites not recorded', 'hilltop.py', '        self.unchecked[key] = unchecked\n',
+     '        self.unchecked[key] = []\n'),
+    ('unchecked sites not logged', 'hilltop.py', '        if unchecked:\n            logger.warning(',
+     '        if False:\n            logger.warning('),
+    # the exclusion's edges (the arm's surviving mutants)
+    ('a shared SiteID at an excluded site raises', 'hilltop.py',
+     "and p['site_id'] not in excluded for r in p['rows']):", "for r in p['rows']):"),
+    ('excluded SiteIDs not compared as text', 'hilltop.py', '    return frozenset(map(str, val))',
+     '    return frozenset(val)'),
+    ('an empty MeasurementList is a refusal again (no check)', 'hilltop.py',
+     '        if ml.empty:\n            # a site the SiteList', '        if False:\n            # a site the SiteList'),
+    ('an empty MeasurementList raises SiteRefused', 'hilltop.py',
+     '            raise FetchError(msg)\n        sel = ml[', '            raise SiteRefused(msg)\n        sel = ml['),
+    ('the estimate samples a series outside the window', 'hilltop_council.py',
+     '        if span_days > 0:\n            try:', '        if True:\n            try:'),
+    ('the estimate does not catch a failed sample', 'hilltop_council.py',
+     '            except Exception as e:  # one failed sample',
+     '            except hilltop.SiteRefused as e:  # one failed sample'),
+    ('the estimate never raises on a run of failures', 'hilltop_council.py',
+     "                if streak >= src.max_consecutive_failures:\n                    raise\n"
+     "                logger.warning('%s %s: the sample",
+     "                if False:\n                    raise\n                logger.warning('%s %s: the sample"),
+    ('the estimate does not reset the run on a success', 'hilltop_council.py',
+     '            streak = 0\n        else:\n            t = np.empty(0)', '        else:\n            t = np.empty(0)'),
+]

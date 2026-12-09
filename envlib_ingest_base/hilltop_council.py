@@ -280,11 +280,25 @@ def _window(m, offset, now, days):
 
 
 def cache_estimate(config, adapter, traffic, wanted, days, now) -> list:
-    src, total_n, total_req, rows = adapter.source, 0.0, 0, []
+    """The pull's cost, from a 1-day sample at the end of each series in the window. A series that ends before the
+    window is listed at 0 days and not sampled (0.12.2: GWRC's dead series answer such samples with errors). A failed
+    sample is logged and its series skipped; ``source.max_consecutive_failures`` in a row raise."""
+    src, total_n, total_req, rows, streak = adapter.source, 0.0, 0, [], 0
     for key, _s, sid, row, m in cache_jobs(config, adapter, wanted):
         start, end = _window(m, src._offset, now, days)
         span_days = max((end - start) / np.timedelta64(1, 'D'), 0.0)
-        t, _v, _q, _nc = src.fetch(row['SiteName'], m, end - np.timedelta64(1, 'D'), end)  # the 1-day sample
+        if span_days > 0:
+            try:
+                t, _v, _q, _nc = src.fetch(row['SiteName'], m, end - np.timedelta64(1, 'D'), end)  # the 1-day sample
+            except Exception as e:  # one failed sample skips that series, unless the server is down
+                streak += 1
+                if streak >= src.max_consecutive_failures:
+                    raise
+                logger.warning('%s %s: the sample request failed; skipped: %s', key, sid, e)
+                continue
+            streak = 0
+        else:
+            t = np.empty(0)
         rate = float(t.size)
         n = rate * span_days
         req = _pieces(rate, span_days) if span_days > 0 else 0

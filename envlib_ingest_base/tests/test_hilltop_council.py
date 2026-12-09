@@ -338,6 +338,64 @@ def test_the_cache_command_stops_on_a_run_of_failures():
         list(hilltop_council.cache_jobs(config, adapter))
 
 
+def _estimate_setup(fetch_fails=()):
+    """cache_estimate over sites 1..4: site 1 ended in 1991 (outside any window), the others are live; a fetch at a
+    SiteName in ``fetch_fails`` raises as GWRC's dead sites did (2026-12-09)."""
+    fetched = []
+
+    class Src:
+        server, max_consecutive_failures, _offset = 's', 2, np.timedelta64(12, 'h')
+
+        def measurement(self, name, meas, **_kw):
+            to = '1991-12-22 05:15:00' if name == 'S1' else '2026-12-09 10:00:00'
+            return {'MeasurementName': meas, 'Units': 'cumecs', 'From': '1980-01-01 00:00:00', 'To': to}
+
+        def fetch(self, name, _m, a, b):
+            fetched.append(name)
+            if name in fetch_fails:
+                msg = f'{name!r}: No rating in the file'
+                raise hilltop.FetchError(msg)
+            t = np.arange(a, b, np.timedelta64(5, 'm'))
+            return t, np.ones(t.size), np.zeros(t.size), 0
+
+    class Adapter:
+        source = Src()
+        _rows, _listed = {}, {}
+
+        def stations(self, key):
+            self._rows[key] = self._listed[key] = {str(i): {'SiteName': f'S{i}'} for i in range(1, 5)}
+
+    config = types.SimpleNamespace(SERIES={'flow': {'measurement': 'Flow', 'variable': 'streamflow',
+                                                    'statistic': 'point', 'units': 'cumecs'}})  # fmt: skip
+    traffic = types.SimpleNamespace(requests=0, bytes=0)
+    return config, Adapter(), traffic, fetched
+
+
+NOW = np.datetime64('2026-12-09T00:00', 'us')
+
+
+def test_the_estimate_takes_no_sample_of_a_series_outside_the_window(capsys):
+    # 0.12.1 sampled a day at the end of every series, even one that ended decades before the window, and GWRC's dead
+    # sites answer such a sample with errors ('No rating in the file ...')
+    config, adapter, traffic, fetched = _estimate_setup()
+    rows = hilltop_council.cache_estimate(config, adapter, traffic, None, 60, NOW)
+    assert 'S1' not in fetched and sorted(fetched) == ['S2', 'S3', 'S4']
+    assert [r[1] for r in rows] == ['1', '2', '3', '4'] and rows[0][3:] == (0.0, 0, 0, 0)  # still listed, 0 days
+    assert '4 series' in capsys.readouterr().out
+
+
+def test_the_estimate_goes_on_past_a_failed_sample(caplog):
+    config, adapter, traffic, _f = _estimate_setup(fetch_fails={'S3'})
+    rows = hilltop_council.cache_estimate(config, adapter, traffic, None, 60, NOW)
+    assert [r[1] for r in rows] == ['1', '2', '4']
+    assert 'flow 3: the sample request failed; skipped' in caplog.text
+    config, adapter, traffic, _f = _estimate_setup(fetch_fails={'S2', 'S4'})  # a success between resets the run
+    assert [r[1] for r in hilltop_council.cache_estimate(config, adapter, traffic, None, 60, NOW)] == ['1', '3']
+    config, adapter, traffic, _f = _estimate_setup(fetch_fails={'S3', 'S4'})
+    with pytest.raises(hilltop.FetchError):  # a run of failures: the server is down
+        hilltop_council.cache_estimate(config, adapter, traffic, None, 60, NOW)
+
+
 def test_the_assess_command_passes_each_series_exclusions(monkeypatch, tmp_path):
     (tmp_path / 'config.py').write_text(CONFIG.replace('@CACHE@', str(tmp_path / 'cache')).replace(
         "'units': 'm'}", "'units': 'm', 'excluded': ('7', '8')}"))  # fmt: skip

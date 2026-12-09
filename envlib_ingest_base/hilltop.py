@@ -213,6 +213,11 @@ class HilltopSource:
         unit conversion to the envlib unit). Raises ``SiteRefused`` when the row is missing,
         ambiguous, from the wrong kind of datasource, or in an unknown unit."""
         ml = self.ht.get_measurement_list(site_name)
+        if ml.empty:
+            # a site the SiteList lists under a measurement never has an empty list: the server failed the request
+            # (GWRC answered whole bursts this way, 2026-12-09), so it is an error for the streak rule, not a refusal
+            msg = f'{site_name!r}: empty MeasurementList (a failed request)'
+            raise FetchError(msg)
         sel = ml[ml['MeasurementName'].str.lower() == name.lower()] if 'MeasurementName' in ml else ml.iloc[0:0]
         if sel.empty:
             msg = f'{site_name!r}: no measurement {name!r}'
@@ -557,6 +562,7 @@ class HilltopAdapter:
         self._listed = {}
         self._unlisted_factors = {}
         self._unlisted_excluded = {}
+        self.unchecked = {}  # series key -> refs whose last daily check failed to read the MeasurementList
         for key, s in series.items():
             if UNITS.get(s['variable'], {}).get(s['units']) is None:
                 msg = f'series {key!r}: unit {s["units"]!r} is not in hilltop.UNITS for {s["variable"]!r}'
@@ -611,28 +617,37 @@ class HilltopAdapter:
         return t, v * site_factor(self.series[key], key, ref), q
 
     def check(self, key, refs) -> dict:
-        """The daily measurement check. A site whose MeasurementList request fails (hilltop-py raises ValueError on
-        an empty answer) is refused for this run like any other refusal, and the other sites are still checked
-        (0.12.1; review gwrc-plan-1, finding 5). ``source.max_consecutive_failures`` failures in a row raise: a server
-        failing mid-check is one skipped check (the runner's warning), not an alarm per site."""
+        """The daily measurement check: ``{ref: reason}`` for each site whose MeasurementList no longer matches config
+        (a refusal: the runner alarms and leaves the site out of this run).
+
+        A site whose MeasurementList request fails (hilltop-py raises on an empty answer; an empty list is a
+        `FetchError`) is NOT refused: a failed request says nothing about the site, so it stays in the run, unchecked,
+        and is named in ``self.unchecked[key]`` and one warning (0.12.2; reviews gwrc-plan-1 finding 5 and
+        gwrc-gate-code-1 finding 9). ``source.max_consecutive_failures`` failures in a row, or failures at more than
+        half the sites, raise: the server is failing, and the runner skips the check for this run."""
         s = self.series[key]
-        refused, failures = {}, 0
+        refused, unchecked, streak = {}, [], 0
         for ref in refs:
+            site_name = self._site_name(key, ref)  # outside the catch: a lookup error is a bug, not the server's
             try:
-                m = self.source.measurement(self._site_name(key, ref), s['measurement'], variable=s['variable'],
+                m = self.source.measurement(site_name, s['measurement'], variable=s['variable'],
                                             statistic=s['statistic'])  # fmt: skip
             except SiteRefused as e:
-                refused[ref], failures = str(e), 0
+                refused[ref], streak = str(e), 0
                 continue
-            except Exception as e:  # a failed request: that site's refusal, unless the server is down
-                failures += 1
-                if failures >= self.source.max_consecutive_failures:
+            except Exception:  # a failed request: the site stays unchecked, unless the server is failing
+                streak += 1
+                unchecked.append(ref)
+                if streak >= self.source.max_consecutive_failures or len(unchecked) > len(refs) // 2:
                     raise
-                refused[ref] = f'the MeasurementList request failed: {e}'
                 continue
-            failures = 0
+            streak = 0
             if m.get('Units') != s['units']:
                 refused[ref] = f'units {m.get("Units")!r}, config expects {s["units"]!r}'
+        self.unchecked[key] = unchecked
+        if unchecked:
+            logger.warning('%s: %d site(s) not checked (the MeasurementList request failed): %s', key, len(unchecked),
+                           unchecked)  # fmt: skip
         return refused
 
     def record(self, key, ref, start=None, end=None) -> tuple:

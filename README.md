@@ -817,11 +817,22 @@ rule. `hilltop.server_key(base_url, hts)` is the cache key.
   whose every measurement in a group is excluded is left out with the reason "excluded by config". A bare string
   is refused. An excluded SiteID the SiteList no longer lists is treated as a `site_factors` one: `check`
   refuses it, and an update raises an alarm and carries on.
-- **A failed MeasurementList request** (0.12.1). hilltop-py raises on an empty answer (GWRC, 2026-12-08). The
-  daily check now refuses that site for the run and checks the others; the refusal raises an alarm. Before, one
-  failure skipped the whole series' check with only a warning. The `cache` command logs the site, skips it, names
-  it again at the end, and goes on. Both raise after the source's `max_consecutive_failures` failures in a row:
-  the server is then down.
+- **A failed MeasurementList request** (0.12.1, changed in 0.12.2). hilltop-py raises on an empty answer (GWRC,
+  2026-12-08). In 0.12.0 one failure skipped the whole series' check with only a warning. 0.12.1 refused that site
+  instead: an alarm, and the site left out of the deep run, on every flaky request. From 0.12.2 a failed
+  request says nothing about the site: the site stays in the run unchecked, is listed in `adapter.unchecked`, and
+  the check logs one warning for the series. Only a MeasurementList that no longer matches config is a refusal.
+  The check raises after the source's `max_consecutive_failures` failures in a row or failures at more than half
+  the sites: the server is then failing, and the runner skips the check for that run. The `cache` command logs
+  a failed site, skips it, names it again at the end, and goes on; it raises after a run of failures.
+- **An empty MeasurementList** (0.12.2). GWRC's server answered whole bursts of MeasurementList requests with an
+  empty list (2026-12-09). A site the SiteList lists under a measurement never has an empty list, so the toolkit
+  counts it as a failed request (`FetchError`), not as a site without the measurement. The rule above then
+  applies: one is that site's refusal for the run, and a run of them stops the check. A list that holds other
+  measurements but not this one is still a refusal.
+- **The cache estimate** (0.12.2) samples only the series that reach into its window. A series that ended before
+  the window is listed at 0 days and not requested; GWRC's dead series answer such samples with errors. A failed
+  sample is logged and its series skipped, and `max_consecutive_failures` in a row raise.
 
 **A council repo as config** (0.12.0, `hilltop_council`). `hilltop_council.datasets(owner=, abbrev=, council=,
 region=, attribution=, interval=, subhourly=, stations=, encodings=)` builds a council's `DATASETS`: flow,

@@ -20,19 +20,14 @@ MUTANTS = [
     ('the assess command does not pass the exclusions', 'hilltop_council.py',
      'usable=config.usable, factors=factors, excluded=excluded)', 'usable=config.usable, factors=factors)'),
     # 1.3 per-site errors
-    ('check catches only SiteRefused again', 'hilltop.py',
-     '            except Exception as e:  # a failed request', '            except SiteRefused as e:  # a failed request'),
-    ('check never raises on a run of failures', 'hilltop.py',
-     '                if failures >= self.source.max_consecutive_failures:\n                    raise',
-     '                if False:\n                    raise'),
-    ('check does not reset the run on a success', 'hilltop.py',
-     "            failures = 0\n            if m.get('Units')", "            if m.get('Units')"),
+    # (the check's per-site failure mutants moved to mutants_0122.py when 0.12.2 changed that rule)
     ('cache_jobs catches only SiteRefused again', 'hilltop_council.py',
      '            except Exception as e:  # one failed request',
      '            except hilltop.SiteRefused as e:  # one failed request'),
     ('cache_jobs never raises on a run of failures', 'hilltop_council.py',
-     '                if streak >= src.max_consecutive_failures:\n                    raise',
-     '                if False:\n                    raise'),
+     "                if streak >= src.max_consecutive_failures:\n                    raise\n"
+     "                logger.warning('%s %s: the MeasurementList request failed",
+     "                if False:\n                    raise\n                logger.warning('%s %s: the MeasurementList request failed"),
     ('cache_jobs does not reset the run on a success', 'hilltop_council.py',
      "            streak = 0\n            if m.get('Units')", "            if m.get('Units')"),
     ('cache_jobs does not name the skipped sites at the end', 'hilltop_council.py',

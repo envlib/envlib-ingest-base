@@ -12,8 +12,9 @@
 - ``hilltop``, ``hilltop_assess``, ``hilltop_survey``, ``hilltop_council``: a Hilltop source adapter (and the
   runner's ``HilltopAdapter``), its site assessment, a server survey, and (0.12.0) a council repo's datasets and
   commands; (0.12.1) GWRC's flow unit, per-series site exclusions, and a failed MeasurementList request that refuses
-  one site rather than the whole check. Behind the ``[hilltop]`` extra and never imported here, so the core stays
-  pandas-free.
+  one site rather than the whole check; (0.12.2) an empty MeasurementList counted as a failed request, and a cache
+  estimate that samples only series in its window. Behind the ``[hilltop]`` extra and never imported here, so the
+  core stays pandas-free.
 - ``fenz``: the FENZ fire-weather adapter and a reader of tethys's FENZ history (0.11.0), and a reader of FENZ's own
   2021 archive (0.11.3), behind the ``[fenz]`` extra and never imported here.
 """
@@ -31,7 +32,7 @@ from envlib_ingest_base.tsortho import (
     update_and_publish,
 )
 
-__version__ = '0.12.1'
+__version__ = '0.12.2'
 __all__ = [
     'build_and_publish',
     'build_and_push',
