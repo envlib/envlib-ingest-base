@@ -1,0 +1,362 @@
+[
+ [
+  "flow",
+  "2900",
+  "Ashbys Stream at Ashbys Road Culvert",
+  "GW-Eastern",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "flow",
+  "117",
+  "Booths Creek at Andersons Line",
+  "GW-Eastern",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "flow",
+  "3401",
+  "Burlings Stream at Western Lake Road",
+  "GW-Eastern",
+  "2026-12-09 14:20:00",
+  115
+ ],
+ [
+  "flow",
+  "295",
+  "Floodway at Jenkins Dip",
+  "GW-Eastern",
+  "2026-11-23 22:45:00",
+  22650
+ ],
+ [
+  "flow",
+  "298",
+  "Floodway at Oporua",
+  "GW-Eastern",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "flow",
+  "601",
+  "Kopuaranga River at Stuarts",
+  "GW-Eastern",
+  "2026-12-09 14:20:00",
+  115
+ ],
+ [
+  "flow",
+  "1096",
+  "Papawai Stream at U/S Oxi Pond Confl",
+  "GW-Eastern",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "flow",
+  "1140",
+  "Parkvale Tributary at Lowes Reserve",
+  "GW-Eastern",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "flow",
+  "1203",
+  "Porirua Stream at Town Centre",
+  "GW-Western",
+  "2026-12-09 15:10:00",
+  65
+ ],
+ [
+  "flow",
+  "2360",
+  "Taueru River at Te Whiti Rd Bridge",
+  "GW-Eastern",
+  "2026-12-09 14:20:00",
+  115
+ ],
+ [
+  "flow",
+  "3303",
+  "Waimanu Stream u/s of Chrystalls Bend",
+  "GW-Western",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "flow",
+  "14007",
+  "Wainui Stream at QE Park Campground",
+  "GW-Western",
+  "2026-12-09 15:00:00",
+  75
+ ],
+ [
+  "stage",
+  "3544",
+  "Abbots Creek at SH2 Bridge",
+  "GW-Eastern",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "stage",
+  "2900",
+  "Ashbys Stream at Ashbys Road Culvert",
+  "GW-Eastern",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "stage",
+  "6950",
+  "Boggy Pond Outlet Drain at Parera Rd",
+  "GW-Eastern",
+  "2026-12-09 14:15:00",
+  120
+ ],
+ [
+  "stage",
+  "117",
+  "Booths Creek at Andersons Line",
+  "GW-Eastern",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "stage",
+  "3401",
+  "Burlings Stream at Western Lake Road",
+  "GW-Eastern",
+  "2026-12-09 14:20:00",
+  115
+ ],
+ [
+  "stage",
+  "11267",
+  "Clarks Creek at Birchville Dam",
+  "GW-Western",
+  "2026-12-09 15:00:00",
+  75
+ ],
+ [
+  "stage",
+  "13958",
+  "Donalds Creek at Flood Retention Dam",
+  "GW-Eastern",
+  "2026-12-08 08:12:50",
+  1922
+ ],
+ [
+  "stage",
+  "13957",
+  "Donalds Creek at SH2",
+  "GW-Eastern",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "stage",
+  "294",
+  "Floodway at Hikinui Sill",
+  "GW-Eastern",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "stage",
+  "295",
+  "Floodway at Jenkins Dip",
+  "GW-Eastern",
+  "2026-11-23 22:45:00",
+  22650
+ ],
+ [
+  "stage",
+  "298",
+  "Floodway at Oporua",
+  "GW-Eastern",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "stage",
+  "404",
+  "Huangarua River at Ponatahi Bridge",
+  "GW-Eastern",
+  "2026-12-09 11:59:58",
+  255
+ ],
+ [
+  "stage",
+  "601",
+  "Kopuaranga River at Stuarts",
+  "GW-Eastern",
+  "2026-12-09 14:20:00",
+  115
+ ],
+ [
+  "stage",
+  "685",
+  "Makoura Stream at Colombo Rd",
+  "GW-Eastern",
+  "2026-12-09 14:20:00",
+  115
+ ],
+ [
+  "stage",
+  "14260",
+  "Mangapakeha Stream at Te Maire Bridge",
+  "GW-Eastern",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "stage",
+  "14259",
+  "Mangapakeha Stream at Triangle Bridge",
+  "GW-Eastern",
+  "2026-12-09 11:45:00",
+  270
+ ],
+ [
+  "stage",
+  "3599",
+  "Matthews Lagoon Outlet at Parera Rd",
+  "GW-Eastern",
+  "2026-12-09 08:11:36",
+  483
+ ],
+ [
+  "stage",
+  "1093",
+  "Papawai Stream at Fabians Road",
+  "GW-Eastern",
+  "2026-12-09 14:20:00",
+  115
+ ],
+ [
+  "stage",
+  "1096",
+  "Papawai Stream at U/S Oxi Pond Confl",
+  "GW-Eastern",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "stage",
+  "1088",
+  "Papawai at Benmar Orchard Culvert",
+  "GW-Eastern",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "stage",
+  "1140",
+  "Parkvale Tributary at Lowes Reserve",
+  "GW-Eastern",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "stage",
+  "1203",
+  "Porirua Stream at Town Centre",
+  "GW-Western",
+  "2026-12-09 15:10:00",
+  65
+ ],
+ [
+  "stage",
+  "11452",
+  "Pouaruhe U/S of Lake Onoke Western Stopbank",
+  "GW-Eastern",
+  "2026-12-09 12:01:51",
+  253
+ ],
+ [
+  "stage",
+  "14275",
+  "Pounui Lagoon at Lake Onoke Outlet",
+  "GW-Eastern",
+  "2026-12-09 10:59:30",
+  315
+ ],
+ [
+  "stage",
+  "2360",
+  "Taueru River at Te Whiti Rd Bridge",
+  "GW-Eastern",
+  "2026-12-09 14:20:00",
+  115
+ ],
+ [
+  "stage",
+  "12730",
+  "Tauherenikau Seep Drn at U/S Hauroa Farm Bridge",
+  "GW-Eastern",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "stage",
+  "2421",
+  "Tinui River at Taipos/Waldron",
+  "GW-Eastern",
+  "2026-12-09 12:00:08",
+  255
+ ],
+ [
+  "stage",
+  "3303",
+  "Waimanu Stream u/s of Chrystalls Bend",
+  "GW-Western",
+  "2026-12-09 12:00:00",
+  255
+ ],
+ [
+  "stage",
+  "14007",
+  "Wainui Stream at QE Park Campground",
+  "GW-Western",
+  "2026-12-09 15:00:00",
+  75
+ ],
+ [
+  "stage",
+  "11327",
+  "Waipipi Stream at Waipipi Road Culvert",
+  "GW-Eastern",
+  "2026-12-09 14:15:00",
+  120
+ ],
+ [
+  "stage",
+  "6954",
+  "Waipoua River at SH2 Bridge",
+  "GW-Eastern",
+  "2026-12-09 12:14:25",
+  240
+ ],
+ [
+  "stage",
+  "11388",
+  "Wairio Diversion at Parera Rd",
+  "GW-Eastern",
+  "2026-12-09 14:15:00",
+  120
+ ],
+ [
+  "stage",
+  "14276",
+  "Whareama River at Hodgins",
+  "GW-Eastern",
+  "2026-12-09 03:30:00",
+  765
+ ]
+]

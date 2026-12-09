@@ -482,6 +482,63 @@ results: `planning/mdc/README.md`.
 - **Log noise.** Each run logs 231 SiteList entries with neither a SiteID nor coordinates as SiteID warnings (OPEN_WORK
   "Sites with neither a SiteID nor coordinates are logged as SiteID problems every run"; Mike: next release).
 
+## GWRC (2026-12-09)
+
+The plan (one Fable plan review `gwrc-plan-1`, one Fable code review of the gate `gwrc-gate-code-1`; reports,
+syntheses, and Mike's rulings in `~/git/ai-review-harness/results/`) was written before the survey was committed,
+against the item "Survey each remaining Hilltop council before its plan". The survey and the site decisions are in
+`envlib-ingest-gwrc/assessment/README.md`; the reasons for each setting are in its `config.py`; the evidence scripts
+and their results are in `planning/gwrc/` (its README).
+
+- **What GWRC needed from the toolkit.**
+  - 0.12.1: GWRC labels flow `m³/sec`, which 0.12.0 refused at every site; a per-series site exclusion, so the lake
+    and wetland sites' rain gauges stay in rain while their levels leave stage; SiteList entries without coordinates
+    no longer logged as SiteID problems.
+  - 0.12.2: GWRC's server answered bursts of MeasurementList requests with empty lists (two bursts on 2026-12-09, of
+    about 50 and 23 sites). An empty list is now a failed request, not a refusal, and a failed request leaves the site
+    unchecked in the run rather than refused and alarmed (the code review's finding 9). The cache estimate no longer
+    samples series outside its window.
+  - Both releases: the wheel equals the source; base images by Mike.
+- **Site decisions (Mike, 2026-12-09).** Every GW-authority site under CC BY 4.0 (GWRC's Legal page default; a third
+  of the active sites carry no `DataLicense`), including the joint authorities `GW-Western/Niwa`, `GW-Western/WWL`
+  and `MetService/GW-Western`; `GW-Eastern/Fire Index` out. Bores and backup loggers out of every series; 16
+  non-river stage sites out of stage only; two dead flow sites out of flow (459, 1503: every request fails). Kept:
+  49 flow, 76 stage, and 77 rain sites. Per-site measurement names (8 sites) are deferred to their own toolkit item.
+- **Rain.** All 80 GW gauges log tips as events (0.2 or 0.5 mm) with zero readings that lapse: some gauges are quiet
+  over 2 h every night, and on 2026-11-25/26 the zeros stopped for 7-20 h while tips went on. MDC's largest silence
+  starts the same night (2026-11-26 02 UTC). Over 60 days, `max_gap` 2 h leaves 55 of 12,043 wet hours absent and 3
+  h 53; 3 h stores 250 more dry hours. Mike chose 3 h (`LEAD_HOURS` 3).
+- **Interval.** 15 min, not 10: 30 of the 73 fitting flow and stage sites log every 15 min (Mike). Stage QC top 150 m
+  for Waipoua River at SH2 Bridge (113 m on an elevation datum); flow keeps its 0 floor (Turanganui at Te Rata Rd
+  serves slightly negative flow and stays empty until it turns positive).
+- **The gate.** Moved into tethys-extraction-envlib (`checks/gate.py`, `compare.py --gate`), replacing GDC's and
+  MDC's copies (MDC's in git at `df6a5e1`; GDC's kept in `checks/a5/` as the record of its step A5). The code review
+  found the first version passing wrong rain (doubled, shifted, or lost) and empty comparisons; all nine findings
+  were fixed.
+  The gate reproduces MDC's 2026-12-09 gate exactly.
+- **GWRC's gate** (`~/data/gwrc-gate-2026-12-09/`; local build on 0.12.2, `create` first stamp 2026-12-02T03:00).
+  - Rain passes every criterion: envlib equals the sum of its own raw readings in every hour; "other" 14 against a
+    limit of 57; no wet hour absent while the logger was alive (all 952 absent hours in silences, 76 % on
+    2026-11-25).
+  - Flow and stage pass with four `--known` stations: Waipoua at SH2 (tethys's int16 stage wraps twice at 113 m:
+    -131.072 m), and Pouaruhe, Pounui Lagoon, and Waipoua at Colombo Rd (tethys's unweighted hourly mean at 15-min
+    loggers stamping off the quarter hour; at most 15 mm, 7 mm, and 0.016 m³/s). Recent unequal hours: flow 8 of
+    7,212, stage 4 of 10,718.
+  - All 12 planted defects caught on GWRC's data; the 3 documented limits pass.
+- **Freshness** (2026-12-09 04:14 UTC). Median newest reading 13-14 min behind; 40 Wairarapa sites report in
+  batches hours apart. Cron at :30 (Mike); `UPDATE_HOURS` stays 6, so a batch station's oldest hour can wait for the
+  daily sweep (Mike: not a real-time use).
+- **Go-live.** `create` by Mike; the five history backfills by Claude at Mike's request (`--stations all` from
+  2026-10-11, every one first time, `kept_existing_differs` 0; `~/data/gwrc-backfill-2026-12-09/`). Stack
+  `gwrc-env-envlib` deployed by Mike, cron :30. First run 04:30 UTC: all five datasets updated, the last written at
+  04:42:21 (about 12.5 min).
+- **GWRC's server** has failed some requests in bursts since about 2026-12-07, which matches tethys's GWRC
+  extraction failing often in those days (Mike): empty MeasurementLists, an empty SiteList, and a gateway timeout
+  answered with an HTML page.
+- **For the feed, later.** GWRC's run ends near :43 and MDC's near :45, when the feed starts: one or both move
+  earlier, or the feed later. When the feed replaces tethys's GWRC extraction, the tethys stations envlib leaves out
+  stop updating (third parties, dead sites, the non-river stage sites, the per-site-name sites).
+
 ## The tracker item's detail (moved from OPEN_WORK 2026-12-03, verbatim)
 
 These sub-bullets of the OPEN_WORK item "Move the Hilltop councils from tethys to envlib, and keep tethys fed until its last consumer moves" were moved here unchanged when the item passed the tracker's size limit. The item keeps a short version, its statuses and its close-check.

@@ -4,6 +4,36 @@ Completed items from `OPEN_WORK.md` (the datasets/ingestion track), moved here o
 
 ## Done (newest first)
 
+- [x] **[tethys] Check a council's local build against tethys in tethys-extraction-envlib** — **CLOSED 2026-12-09:
+  the close-check passed.** `compare.py --gate` (code in `checks/gate.py`) reads a council's local build through
+  `checks/local_dump.py`, its self-test covers that path (one case per class, one plant per criterion; 40 mutants in
+  `checks/gate_mutants.py`, all killed; `checks/gate_plants.py` replays planted defects on real data), and GWRC's
+  check used it before its `create`. It reproduces MDC's 2026-12-09 gate exactly. Code review `gwrc-gate-code-1`
+  (Fable) found the first version passing wrong rain and empty comparisons; all nine findings were fixed (Mike: no
+  re-review). GDC's and MDC's copies were retired in the same sweep. Follow-up: the item "The gate cannot tell
+  tethys's 15-min hourly mean from an envlib error".
+  - *History:* **[tethys] Check a council's local build against tethys in tethys-extraction-envlib** (added
+    2026-12-08, Mike: tethys code stays out of the toolkit). Before a council's `create`, its datasets built with
+    `--local` are compared with its tethys data; that comparison caught MDC's rain (the item "Tipping-bucket rain
+    and other Hilltop gaps found at MDC"). GDC's `checks/a5/tethys_compare.py` and MDC's `checks/tethys_compare.py`
+    are the same script with other dataset ids. The feed repo's `checks/compare.py` already compares tethys with
+    envlib (through the API) and has a `--self-test` that plants eleven defects, so extend it to read local cfdb
+    files rather than add a third copy. **Close-check:** `compare.py` reads a local build, its self-test covers that
+    path, and the next council's check uses it.
+- [x] **[ingest/hilltop] To watch in the next councils' surveys: per-site measurement names and empty SiteIDs** —
+  **CLOSED 2026-12-09: the close-check passed.** GWRC's survey checked for both. Per-site names appear (8 small
+  sites serve flow or stage only under a bracketed name, 4 serve both), so a toolkit item is open: "Per-site
+  measurement names". Empty SiteIDs appear only at entries without coordinates or an authority (other agencies' and
+  consent holders' bores, test entries), which no council publishes, so no toolkit change is needed beyond 0.12.1's
+  coordinates-first rule.
+  - *History:* **[ingest/hilltop] To watch in the next councils' surveys: per-site measurement names and empty
+    SiteIDs** (added 2026-12-09, a follow-up of the closed item "Tipping-bucket rain and other Hilltop gaps found at
+    MDC"). Neither GDC nor MDC shows them: a measurement named differently at different sites (the toolkit takes one
+    name per series), and a council that leaves SiteID empty at sites it publishes (the toolkit needs one at every
+    site it uses; MDC's 231 entries without one have no coordinates either, the item "Sites with neither a SiteID
+    nor coordinates are logged as SiteID problems every run"). **Close-check:** GWRC's survey checked for both, and a
+    toolkit item opened if either appears.
+
 - [x] **[toolkit + ingest/mdc] Tipping-bucket rain and other Hilltop gaps found at MDC** — **CLOSED 2026-12-09: the
   close-check passed.** Toolkit 0.12.0 is on PyPI (the wheel equals the source); MDC's five datasets, rain included,
   passed the local gate against tethys (rain: 379 unequal hours all in named classes, 15 "other" against a ceiling
