@@ -787,6 +787,15 @@ Zealand but times out from the swarm, as HBRC's does). Both surveys are in the c
     as before; my first reading ("another version") was wrong. Mangatete 2 at Saunders Rd's flow is `--known` (tethys's
     unweighted mean at 60-300 s spacing).
   - Neither tethys extraction is fixed: both are retired when their council joins the envlib→tethys feed (Mike).
+- **Go-live (2026-12-13/14).** `create` by Mike. TDC's first failed: its member toml's `db_url` and `db_key` named
+  different paths, so envlib's pre-register check read the db object at the wrong one and refused. The orphaned push
+  was deleted (`planning/tdc-trc/delete_orphan.py`, run by Claude at Mike's request), and Mike set both to
+  `envlib/tdc-env` and reran `create`. The first swarm run then failed with a UUID mismatch: the swarm secret still
+  held the old toml. Mike recreated it, and the 20:30 UTC run updated all five datasets. TRC went through first
+  time. Stacks `tdc-env-envlib` (cron :30) and `trc-env-envlib` (:29). History backfills by Claude at Mike's request,
+  in parallel (`--stations all` from 2026-10-13, `--end` the first stamp plus one interval): all eleven exited 0
+  with `kept_existing_differs` 0, about 5 min per council (`backfill-live.log` in each gate folder). Every dataset
+  starts 2026-10-13 in the API. Next: each council's row in the envlib→tethys feed.
 
 ## The tracker item's detail (moved from OPEN_WORK 2026-12-03, verbatim)
 
