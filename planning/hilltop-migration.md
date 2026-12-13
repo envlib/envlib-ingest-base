@@ -537,7 +537,256 @@ and their results are in `planning/gwrc/` (its README).
   answered with an HTML page.
 - **For the feed, later.** GWRC's run ends near :43 and MDC's near :45, when the feed starts: one or both move
   earlier, or the feed later. When the feed replaces tethys's GWRC extraction, the tethys stations envlib leaves out
-  stop updating (third parties, dead sites, the non-river stage sites, the per-site-name sites).
+  stop updating (third parties, dead sites, the non-river stage sites, the per-site-name sites). Settled in "MDC and
+  GWRC join the feed": the feed waits for envlib's runs, and the stations that stop updating were confirmed.
+
+## MDC and GWRC join the feed (2026-12-09/10)
+
+The plan (draft 2), its evidence and the scope's secret sweep are in `planning/feed-gwrc-mdc/` (its README). The plan
+review is round `tethys-feed-gwrc-mdc-plan-1` (Fable + Sonnet; both reports, the synthesis and Mike's rulings are in
+`~/git/ai-review-harness/results/`). The code is in `tethys-extraction-envlib`; its README holds the operation.
+
+- **The shape.** One row, `gwrc` (named like GDC's: row, service `gwrc` and secret `tethys_feed_gwrc`, Mike
+  2026-12-10; the bucket is `gwrc-env`), with two groups by tethys version date: MDC's (2023-03-20) first, then
+  GWRC's (2022-06-21). They are written one after another in one process, each with its own baseline and guard; one
+  group's failure does not stop the other. GDC's row moved to the same shape.
+- **Always after envlib (Mike, 2026-12-09).** Before a group is written, each of its collections must have published
+  the interval ending at the top of the hour, which only that hour's envlib run can do. The feed reads this from the
+  API's `/collections/{id}`; the API's mirror updates a catalogue entry only after the dataset's index. One deadline
+  (`WAIT_MINUTES`, 30) runs from the start, and a ready group is written at once. Cron :47, timeout 45 min.
+- **What the review changed** (the synthesis's table, all adopted, F6 in a leaner form):
+  - a timeout kill was caught as an ordinary error and the run uploaded anyway, in GDC's service too; it is now
+    `FeedKilled`, a `BaseException`;
+  - the rehearsal could not judge two groups, so its pass rule is now per group, and its clean check uses
+    `compare.py`'s own comparison;
+  - the forecast claim was wrong. The forecasts read the newest tethys value, so the MDC forecast now starts from the
+    last complete hour, an hour earlier than before (Mike: envlib's way is the correct one);
+  - the wait is per group, with MDC first;
+  - the three int16 stage stations are a named `known_unequal` skip in `compare.py` (a wrap anywhere else already
+    fails check c).
+- **Rulings (Mike, 2026-12-10).**
+  - Doctors Creek's older tethys values (about 115, L/s mislabelled) stay.
+  - GWRC `last_value` an hour older at about half of its stations is accepted.
+  - 52 active stations stop updating: the 51 envlib leaves out by earlier rulings, plus Turanganui (negative flow).
+    The six 24H products go stale.
+  - The cutover checks are as planned.
+  - Sentry is the old GWRC extraction's project.
+- **The deep runs** (2026-12-09): MDC's ended at 13:48:02 and GWRC's at 14:44:39. Ordinary runs ended by :44:48. A
+  feed at :47 therefore waits about 2 min on MDC's deep hour.
+- **Rehearsals** (logs in `~/data/tethys-feed-rehearsal/logs/`):
+  - **GDC on the new code** (`gdc-full-20261209T1758.log`): the clean run in 25 s, 0 missing or differing. Of 10
+    failure modes, 9 damage the bucket with the guard off, and the guard stops each one. The kill and the two wait
+    modes pass, and the self-test catches all 12 planted defects.
+  - **`gwrc`** (then still named `gwrc-env`: `gwrc-env-full-20261209T1819.log`; seed of 491 live objects, 14.5 MB,
+    taken 17:49 UTC): the
+    clean run in 53-58 s, 0 missing or differing in all eight products, and every seed row outside the window
+    unchanged.
+    - The three int16 stations hold envlib minus 65.536 m (Are Are Creek, Taylor River at Dam) and minus 131.072 m
+      (Waipoua at SH2), with no blanks, as predicted.
+    - Of 20 failure modes, 18 damage the bucket with the guard off. With the guard on, each leaves the failed group
+      unchanged, and the other group is written and equals envlib.
+    - The kill passes, and so do both wait modes (held for the cap, MDC's group is written after GWRC's).
+    - The self-test catches all 12 planted defects.
+  - **Mutants** (`checks/feed_mutants.py`, `feed-mutants-*.log`): 6 of 6 killed, each by the mode meant for it. Each
+    selection passed on the unmutated copy first. The six:
+    - group 2 skipped after a group-1 failure;
+    - `FeedKilled` caught by the isolation handlers;
+    - one wait for the whole row;
+    - the wait target at HH:00 for hourly collections (killed by the clean run's no-wait rule, because the proxy
+      shows each collection's end no later than envlib does);
+    - the wait removed;
+    - the poll result ignored after the first answer.
+  - **A defect in the check, found by the rehearsal.** The planted "perturbed value" first passed in the `gwrc` row. It
+    had perturbed Clarence River at Jollies, a station envlib does not carry, which check c never compares. The plant
+    now picks a row envlib holds.
+- **The baseline for the cutover check:** `checks/baseline-gwrc.json`, live tethys at about 17:48 UTC on
+  2026-12-09 (14 datasets).
+- **Code review, round `tethys-feed-gwrc-mdc-code-1`** (Fable alone, 2026-12-10; synthesis and Mike's rulings in
+  `~/git/ai-review-harness/results/`). It found no path to damaged reader data. It refuted three claims by
+  execution, and all its fixes were adopted:
+  - a SIGTERM inside a tethys-utils read was swallowed by tethysts' bare `except:` (already true at HEAD). The
+    handler now sends Sentry a message at once and records the kill, and checkpoints raise it again, the last just
+    before the upload;
+  - the rehearsal could not judge the wait. A pre-run mode now has every collection where it stands before this
+    hour's run, and a non-first `step` collection of group 2 is held back;
+  - on one hour MDC's run published until 23:50:30. The cron stays :47, since the wait covers such hours (no cap-out
+    alarm: Mike asked, and every cause of a cap-out but a slow envlib run already raises its own alarm).
+
+  New with the change and fixed: an unreadable `/collections` document dropped its group for the run. It now counts
+  as not yet published. Also fixed:
+  - the self-test's plants are now in every group;
+  - at a `known_unequal` station a missing hour now counts;
+  - a group's failure now sends its traceback;
+  - the compose tag is now `0.2`;
+  - the interval and local-host refusals were tightened.
+
+  No re-review (Mike). The deviation from the plan (one deadline instead of a cap per group) is described in
+  "Always after envlib" above.
+- **After the code review's fixes** (2026-12-10, logs `gwrc-env-full-20261210T0029.log`, `gdc-full-20261210T0126.log`,
+  `feed-mutants-20261210T0149.log`):
+  - **`gwrc` (then `gwrc-env`): PASS.** The clean run took 52 s. Of 20 failure modes, 18 damage the bucket with the guard off, and
+    the guard stops each one.
+    - Both kill placements pass. Inside tethys-utils' read, the run exits 1 with the bucket unchanged.
+    - All four wait modes pass. In the mode before this hour's run, all 8 collections were named.
+    - The self-test passes, with plants in both groups.
+  - **GDC: PASS.** Of 10 failure modes, 9 damage the bucket with the guard off, and the guard stops each one. Both
+    kills and all four waits pass.
+  - **Mutants: 10 of 10 killed**, each selection passing on the unmutated copy first.
+- **Cutover (2026-12-10).**
+  - **Mike's steps:** committed and pushed the feed (`f26b4ff`); built and pushed image `0.2`; created the secret
+    `tethys_feed_gwrc`; removed `mdc-env-raw` and `gwrc-env-raw`; redeployed `tethys-extraction-envlib`.
+    swarm-cronjob registered `gdc` (:45) and `gwrc` (:47) at 03:21 UTC.
+  - **The image was built before the row's rename.** At `f26b4ff` the row is still `gwrc-env`, and the deployed
+    service runs `--transfer gwrc-env`. The rename to `gwrc` (row, swarm command, baseline file, mutants) is in the
+    working tree, so the next deploy must ship the image and the swarm file together.
+  - **First runs:**
+    - `gdc` 03:45:00–03:46:23 and `gwrc` 03:47:00–03:49:49, both exit 0, and neither waited;
+    - the guard passed for each group, and MDC's group was written first;
+    - the newest hourly label was 02:00, and `last_value` was at 03:00.
+  - **Stations envlib holds no value for in the window** (skipped by the feed): Turanganui River at Te Rata Rd
+    Bridge (flow), and Floodway at Jenkins Dip and Whakatikei River at Dude Ranch, whose tethys records already
+    ended on 2026-11-23 and 2026-10-12.
+  - **`checks/compare.py` on live tethys** at 04:00 UTC: `gwrc` PASS, 0 missing or differing in all eight products,
+    with no stale-entry warning; `gdc` PASS. Log: `~/data/tethys-feed-rehearsal/logs/first-runs-gwrc-*.log`.
+  - **tethysts read-back:** MDC `last_value` at Wairau at Barnetts Bank and GWRC's at Hutt River at Taita Gorge hold
+    their history from 2025-11 to 2026-12-10 03:00.
+  - **The MDC forecast's next run** (03:55 UTC, the first on fed data) exited 0.
+- **The first day live (2026-12-10, checked at 09:20 UTC).**
+  - Every feed run exited 0 (`gdc` and `gwrc`, 03:45 to 08:47), and the guard passed for every group. The MDC
+    forecast's 03:55 and 06:55 runs exited 0.
+  - **GWRC's Hilltop server failed two of GWRC's envlib runs:** at 04:30 (SiteList read timeouts) and at 08:30 (3
+    sites failed in a row). Each time, the feed wrote MDC's group at once, waited the cap for GWRC's group and wrote it
+    at about :19, naming the collections that had not published.
+  - **`compare.py` at 09:00 failed while the 08:47 run was still waiting.** Envlib was ahead of tethys for GWRC's
+    flow (70 missing, 2 differing): the documented case, a check run during a wait.
+  - **At 09:20, after that run,** every value matched in all eight products. Only check e failed, for GWRC's stage
+    and rain: envlib itself held them only to 06:00, so their staleness comes from the source, not the feed. Logs:
+    `compare-20261210T0900.log`, `compare-20261210T0920.log`. The four new ones are a group
+    waiting for its first collection only, a target an hour too lenient, the kill checkpoints removed (caught by the
+    kill inside tethys-utils' read: the run went on and wrote both groups) and an unreadable document dropping its
+    group.
+
+## Flaky Hilltop servers: what happens, and where (2026-12-11)
+
+GWRC's Hilltop server has failed requests in bursts since about 2026-12-07, which shaped the toolkit's 0.12.2 and
+the feed. This section says what each layer does when a council's server misbehaves, and points to where each rule
+lives. The rules themselves are in the code and READMEs named, not here.
+
+**What a failing server looked like at GWRC:**
+- empty MeasurementLists for a burst of sites (two bursts of about 50 and 23 sites on 2026-12-09);
+- an empty SiteList;
+- a gateway timeout answered with an HTML page;
+- SiteList reads timing out (120 s each, tried four times) until hilltop-py gives up with "The Hilltop request tried
+  too many times...the server is probably down" (2026-12-10, 04:30 and 08:30 UTC).
+
+**The envlib ingest (toolkit).**
+- **A failed request is not a refusal.** An empty MeasurementList, an HTML page or a timeout is a failed request,
+  which says nothing about the site. The daily check leaves such a site in the run, unchecked, and names it in one
+  warning (`HilltopAdapter.check`, `hilltop.py`). It is never refused and alarmed as if the site had stopped serving
+  data.
+- **One dead site does not stop a series; a dead server stops the run.** `max_consecutive_failures` (default 3)
+  sites failing in a row, or failures at more than half the sites, raise (`HilltopSource.fetch_many`,
+  `HilltopAdapter.check`). The runner then stops the later datasets of that run, since they would fail too
+  (`runner.Fetcher.stopped`). Each failed dataset sends its own Sentry event.
+- **The cache pull and the assessment** skip a failed site, name it at the end, and stop on a streak
+  (`hilltop_council.cache_jobs`, `cache_estimate`). Re-pull the sites a `cache` run names as skipped.
+- **Healing needs nothing from an operator.** A missed hour is fetched again by the next run, whose window covers the
+  last `UPDATE_HOURS` (6 at GDC, MDC, and GWRC; each council's `config.py`). A longer outage is healed by the daily
+  sweep of the last `DEEP_DAYS` (7) at `DEEP_UTC_HOUR`. Only an outage longer than that needs a supervised backfill.
+- **A run can take longer than usual** before it fails (four 120-s timeouts per request; GWRC's failed runs took
+  9-10 min). Nothing downstream depends on the run's length, because the feed waits on what was published.
+
+**The envlib→tethys feed (`tethys-extraction-envlib`).**
+- **It waits on what envlib published, not on the clock.** A group is written once each of its collections has
+  published the hour, or at the 30-min cap with what envlib holds (README, "How a run works", step 1). When GWRC's
+  envlib run failed, MDC's group was written on time, and GWRC's at about :19.
+- **An unreadable `/collections` document** only delays its group.
+- **A run killed by its timeout stops**, even when the kill lands inside a tethys-utils read that swallows it
+  (`check_killed`). A hung read is the case the timeout exists for.
+- **The guard** refuses an upload that would lose anything, whatever caused the failed read (README, step 6).
+- **Catch-up is automatic.** Each run rewrites the last 170 h, so whatever envlib heals reaches tethys within the
+  hour.
+
+**Where it alarms, and where it does not.**
+- A failed envlib run alarms in the council's own Sentry project (the DSN in the member toml's `[sentry]`, or
+  `SENTRY_DSN`; `runner.main`).
+- The feed raises only when a product's newest value is more than 3 hours older than its start, so it catches an
+  outage longer than about 3 hours. A run that waits out the cap raises nothing by itself (Mike's ruling,
+  2026-12-10; synthesis of `tethys-feed-gwrc-mdc-code-1`, F4).
+- `checks/compare.py` run while the feed is still waiting can fail on timing alone: envlib is then ahead of tethys
+  for the collections already published (2026-12-10 09:00 UTC; the same check passed at 09:20). Run it again after
+  the feed's run has ended.
+
+**When a council's server misbehaves, check, read-only on the swarm:**
+1. `docker service ps <council>-env-envlib_task`, and each task's state with `docker inspect`: a failed task
+   (`exit 1`) is a failed envlib run.
+2. `docker service logs --timestamps <council>-env-envlib_task`, grepping for "timed out", "server is probably down"
+   and "FAILED", to see which request failed.
+3. The feed's log for the same hour (`tethys-extraction-envlib_<row>`): "has not published … after 30 min" names the
+   collections it gave up waiting for.
+4. The next hour: both should be back to normal with no action. Nothing needs re-running unless the outage outlasts
+   the `DEEP_DAYS` sweep.
+
+## TDC and TRC (2026-12-11)
+
+Tasman District Council and Taranaki Regional Council come next, together, after HRC was found unreachable from the
+swarm (its tethys extraction has failed every run since about 2026-12-10 03:47 UTC; its server answers from New
+Zealand but times out from the swarm, as HBRC's does). Both surveys are in the council repos (`envlib-ingest-tdc`,
+`envlib-ingest-trc`, `assessment/README.md`); the evidence scripts are in
+`planning/tdc-trc/` (its README).
+
+- **No plan** (Mike, 2026-12-11): both are config-only councils on toolkit 0.12.2, so each follows MDC's path (a local
+  gate against tethys before `create`). A toolkit change found by the assessment would get its own plan.
+- **Rulings (Mike, 2026-12-11).** Owners `tdc` and `trc`, the sibling councils' abbreviations (the repos, tomls and
+  stacks follow). Nelson City Council's sites on TDC's server are taken as TDC's: Nelson has no Hilltop server of its
+  own. Neither server carries a `DataLicense`. Both councils' published terms amount to CC BY 4.0, and that licence
+  applies to every site used. A consent holder's compliance records on a council's server are left out, even a
+  river level (STDC's two water-supply intake sites on TRC's server), as MDC's consent holders' water meters were.
+- **What the surveys found.** Both servers answer from the swarm. Units are in the toolkit's table (TDC `m3/sec` and
+  `mm`, TRC `m³/sec` and `m`). TDC's clock is fixed NZST; TRC's could not be tested across a daylight-saving change but
+  reads NZST in daylight time. TDC's sampled rain gauges log tips as events, TRC's log 1-min totals. Both tethys
+  extractions write GDC's seven products and use the server's own site names (TDC's carry the `HY ` prefix).
+- **Site decisions** are in each `config.py`, reviewed and approved by Mike on the map
+  (`assessment/sites-proposed.geojson`, 2026-12-11). The councils' recording authorities are less tidy than MDC's or
+  GWRC's: TDC writes its own three ways, and a third of TRC's active river sites carry no authority, so they are
+  listed by SiteID.
+- **Assessment decisions (Mike, 2026-12-11).** TDC: 10-min flow and stage (40 sites fit 5 and 10 min; 15 min adds four
+  stage sites logging every 15 min), rain hourly only as events with `max_gap` 3 h. TRC: 10-min flow, stage and rain
+  (TRC logs 1-min rain totals), and two more sites out of stage: Motunui M39 at Weston W3 (a bore level, RiverNumber
+  `GND0213`) and Piakau 2 u/s Airport Farm (a water-quality site whose stage reads about 0 m). 60-day caches pulled
+  2026-12-11 (TDC 143 series, TRC 136, none failed); `HISTORY_START` 2026-10-13 for both.
+- **The gate** (`~/data/tdc-gate-2026-12-11/`, `~/data/trc-gate-2026-12-11/`; built by
+  `planning/tdc-trc/gate_build.sh`).
+  It needed changes in tethys-extraction-envlib (2026-12-11, Mike: no plan). TDC's tethys rain is 0 mm, and the
+  planted "every wet hour removed" passed, so lost rain is now also judged from the raw record. TRC's dump was refused
+  for want of a `max_gap`, so slot-logged rain is judged by each gauge's slot.
+- **Code review `tdc-trc-gate-code-1`** (Fable alone; report, synthesis, and Mike's rulings in
+  `~/git/ai-review-harness/results/tdc-trc-gate-code-1/`). It rebuilt both councils' hourly rain with the toolkit's
+  own code: identical to the local builds in every gauge-hour. It found my criterion-2 bound letting wrong rain pass
+  under a stale cache, two edges of the slot coverage rule, 15 of 26 mutants of the new lines surviving, and
+  `gate_plants.py` counting plants caught by prefix. Fixed by Mike's ruling, except the slot edges (documented as
+  limits in `gate.py`): criterion 2 judges every hour but the build's newest and fails on a stale cache; the two
+  halves of criterion 3 carry their own messages; a case per surviving mutant; plants judged by what they add to the
+  unplanted run. Self-test 0.5 s; 67 of 67 mutants killed.
+- **The gate's results** (`gate-final.json` and `logs/*-final.log` in each gate folder). On both councils envlib equals
+  its own raw sums (criterion 2), no wet and alive hour is missing (criterion 3), and 13 of 13 planted defects are
+  caught with the documented limits holding. What still fails is tethys's own extractions, and Mike ruled these
+  explained (2026-12-11), so go-live rests on criteria 1-3 and TDC's 5:
+  - **TDC rain against tethys (criterion 4).** Tethys's TDC extraction tests `MeasurementName != 'rainfall'` in lower
+    case, so it multiplies `Rainfall` (mm) by 0.001 as if it were stage, and every hour stores as 0, the 24H product
+    too, since the product began (2025-11-12). The last wet hour, 2026-08-15, is one site serving rain 1000 times too
+    large (Page Wetland Top Inflow).
+  - **TDC flow and stage pass with three `--known` stations.** TDC re-rated Wangapeka at Walter Peak after tethys
+    fetched (stage equal; tethys equals envlib in the 9 hours its runs reached since). Motueka at Norths Br (15-min) and
+    at Tapawera Br (sporadic) differ by tethys's unweighted hourly mean.
+  - **TRC flow, stage, and rain against tethys (criteria 4, 5).** Tethys's TRC extraction builds each run's start from
+    a UTC clock and passes it to Hilltop, and Hilltop reads it as NZST. Every hourly "6 h" run therefore starts 18 h
+    back at :45 and overwrites that hour with a partial mean. The daily 7-day run at 12:45 UTC repairs all but its own first
+    hour (00:00 UTC). So the unequal block (2026-12-09T19 to 12-10T07) is as long as the number of runs since 12:45 UTC,
+    and the 146 "other" and 160 "window edge" rain hours are the same partial hours. TRC's server serves the same data
+    as before; my first reading ("another version") was wrong. Mangatete 2 at Saunders Rd's flow is `--known` (tethys's
+    unweighted mean at 60-300 s spacing).
+  - Neither tethys extraction is fixed: both are retired when their council joins the envlib→tethys feed (Mike).
 
 ## The tracker item's detail (moved from OPEN_WORK 2026-12-03, verbatim)
 

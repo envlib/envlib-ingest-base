@@ -1,0 +1,96 @@
+  'Stage;waterway': gage_height raw_data 1H mean owner=Greater Wellington Regional Council
+  'Stage;waterway': gage_height raw_data 24H mean owner=Greater Wellington Regional Council
+  'Flow;waterway': streamflow raw_data 1H mean owner=Greater Wellington Regional Council
+  'Flow;waterway': streamflow raw_data 24H mean owner=Greater Wellington Regional Council
+  'Flow;waterway': streamflow last_value None instantaneous owner=Greater Wellington Regional Council
+  'Rainfall;atmosphere': precipitation raw_data 1H cumulative owner=Greater Wellington Regional Council
+  'Rainfall;atmosphere': precipitation raw_data 24H cumulative owner=Greater Wellington Regional Council
+  swarm: image: mullenkamp/tethys-gwrc-env-raw:1.11
+  swarm: command: ["python", "-u", "env_data.py"]
+  swarm: - "swarm.cronjob.schedule=40 * * * *"
+  'Flow;waterway': streamflow quality_controlled_data None continuous owner=Greater Wellington Regional Council
+  'Flow;waterway': streamflow quality_controlled_data 1H mean owner=Greater Wellington Regional Council
+  'Flow;waterway': streamflow quality_controlled_data 24H mean owner=Greater Wellington Regional Council
+  'Nitrate Nitrogen;still_waters': nitrogen_nitrate quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Nitrate Nitrogen;waterway': nitrogen_nitrate quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Nitrate Nitrogen;groundwater': nitrogen_nitrate quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Nitrite Nitrogen;still_waters': nitrogen_nitrite quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Nitrite Nitrogen;waterway': nitrogen_nitrite quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Nitrite Nitrogen;groundwater': nitrogen_nitrite quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Ammoniacal Nitrogen;still_waters': nitrogen_ammonia_+_ammonium quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Ammoniacal Nitrogen;waterway': nitrogen_ammonia_+_ammonium quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Ammoniacal Nitrogen;groundwater': nitrogen_ammonia quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Total Nitrogen;still_waters': nitrogen_total quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Total Nitrogen;waterway': nitrogen_total quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Total Nitrogen;groundwater': nitrogen_total quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Dissolved Reactive Phosphorus;still_waters': phosphorus_orthophosphate quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Dissolved Reactive Phosphorus;waterway': phosphorus_orthophosphate quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Dissolved Reactive Phosphorus;groundwater': phosphorus_orthophosphate quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Total Phosphorus;still_waters': phosphorus_total quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Total Phosphorus;waterway': phosphorus_total quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Total Phosphorus;groundwater': phosphorus_total quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Conductivity (Lab);still_waters': electrical_conductivity quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Conductivity (Lab);waterway': electrical_conductivity quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Conductivity (Lab);groundwater': electrical_conductivity quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Conductivity (Field)(X);still_waters': electrical_conductivity quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Conductivity (Field)(X);waterway': electrical_conductivity quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Conductivity (Field)(X);groundwater': electrical_conductivity quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Chloride;still_waters': chloride_dissolved quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Chloride;waterway': chloride_dissolved quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Chloride;groundwater': chloride_dissolved quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Faecal Coliforms;still_waters': coliform_fecal quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Faecal Coliforms;waterway': coliform_fecal quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Faecal Coliforms;groundwater': coliform_fecal quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Total Coliforms;still_waters': coliform_total quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Total Coliforms;waterway': coliform_total quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Total Coliforms;groundwater': coliform_total quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'E-Coli;still_waters': e-coli quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'E-Coli;waterway': e-coli quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'E-Coli;groundwater': e-coli quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Dissolved Oxygen (Field);groundwater': oxygen_dissolved quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Dissolved Oxygen (Field);waterway': oxygen_dissolved quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Dissolved Oxygen (Field);still_waters': oxygen_dissolved quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Dissolved Oxygen;waterway': oxygen_dissolved quality_controlled_data None continuous owner=Greater Wellington Regional Council
+  'Dissolved Oxygen;waterway': oxygen_dissolved quality_controlled_data 1H mean owner=Greater Wellington Regional Council
+  'Dissolved Oxygen;waterway': oxygen_dissolved quality_controlled_data 24H mean owner=Greater Wellington Regional Council
+  'Dissolved Oxygen;still_waters': oxygen_dissolved quality_controlled_data 1H mean owner=Greater Wellington Regional Council
+  'Dissolved Oxygen;still_waters': oxygen_dissolved quality_controlled_data 24H mean owner=Greater Wellington Regional Council
+  'Water Temperature;still_waters': temperature quality_controlled_data 1H mean owner=Greater Wellington Regional Council
+  'Water Temperature;still_waters': temperature quality_controlled_data 24H mean owner=Greater Wellington Regional Council
+  'Water Temperature;waterway': temperature quality_controlled_data None continuous owner=Greater Wellington Regional Council
+  'Water Temperature;waterway': temperature quality_controlled_data 1H mean owner=Greater Wellington Regional Council
+  'Water Temperature;waterway': temperature quality_controlled_data 24H mean owner=Greater Wellington Regional Council
+  'Water Temperature;groundwater': temperature quality_controlled_data 1H mean owner=Greater Wellington Regional Council
+  'Water Temperature;groundwater': temperature quality_controlled_data 24H mean owner=Greater Wellington Regional Council
+  'Turbidity (Lab);still_waters': turbidity quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Turbidity (Lab);waterway': turbidity quality_controlled_data None sporadic owner=Greater Wellington Regional Council
+  'Turbidity (Hach);waterway': turbidity quality_controlled_data None continuous owner=Greater Wellington Regional Council
+  'Turbidity (Hach);waterway': turbidity quality_controlled_data 1H mean owner=Greater Wellington Regional Council
+  'Turbidity (Hach);waterway': turbidity quality_controlled_data 24H mean owner=Greater Wellington Regional Council
+  'Rainfall;atmosphere': precipitation quality_controlled_data 1H cumulative owner=Greater Wellington Regional Council
+  'Rainfall;atmosphere': precipitation quality_controlled_data 24H cumulative owner=Greater Wellington Regional Council
+  swarm: image: tethysts/tethys-gwrc-env-qa:1.1
+  swarm: command: ["python", "-u", "env_data.py"]
+  swarm: - "swarm.cronjob.schedule=5 22 * * 6"
+  'Rainfall;atmosphere': precipitation raw_data 1H cumulative owner=Marlborough District Council
+  'Rainfall;atmosphere': precipitation raw_data 24H cumulative owner=Marlborough District Council
+  'Flow;waterway': streamflow raw_data 1H mean owner=Marlborough District Council
+  'Flow;waterway': streamflow raw_data 24H mean owner=Marlborough District Council
+  'Flow;waterway': streamflow last_value None instantaneous owner=Marlborough District Council
+  'Stage;waterway': gage_height raw_data 1H mean owner=Marlborough District Council
+  'Stage;waterway': gage_height raw_data 24H mean owner=Marlborough District Council
+  swarm: image: mullenkamp/tethys-mdc-env-raw:1.6
+  swarm: command: ["python", "-u", "env_data.py"]
+  swarm: - "swarm.cronjob.schedule=33 * * * *"
+  'Stage;River and Stream Levels': gage_height raw_data None continuous owner=Greater Wellington Regional Council
+  'Stage;River and Stream Levels': gage_height raw_data 1H mean owner=Greater Wellington Regional Council
+  'Stage;River and Stream Levels': gage_height raw_data 24H mean owner=Greater Wellington Regional Council
+  'Flow;River and Stream Levels': streamflow raw_data None continuous owner=Greater Wellington Regional Council
+  'Flow;River and Stream Levels': streamflow raw_data 1H mean owner=Greater Wellington Regional Council
+  'Flow;River and Stream Levels': streamflow raw_data 24H mean owner=Greater Wellington Regional Council
+  'Rainfall;Rainfall': precipitation raw_data None cumulative owner=Greater Wellington Regional Council
+  'Rainfall;Rainfall': precipitation raw_data 1H cumulative owner=Greater Wellington Regional Council
+  'Rainfall;Rainfall': precipitation raw_data 24H cumulative owner=Greater Wellington Regional Council
+  swarm: image: tethysts/tethys-gwrc-env-raw:1.0
+  swarm: command: ["python", "-u", "env_data.py"]
+  swarm: - "swarm.cronjob.schedule=50 */3 * * *"

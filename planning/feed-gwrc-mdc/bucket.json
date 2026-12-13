@@ -1,0 +1,296 @@
+[
+ {
+  "id": "c15e34b7978c20c622aef4e4",
+  "owner": "Greater Wellington Regional Council",
+  "feature": "waterway",
+  "parameter": "gage_height",
+  "product": "raw_data",
+  "freq": "1H",
+  "stat": "mean",
+  "versions": [
+   "2022-06-21T00:00:00"
+  ],
+  "time_range": {
+   "from_date": "2025-11-12T12:00:00",
+   "to_date": "2026-12-09T06:00:00"
+  },
+  "encoding": {
+   "scale_factor": 0.001,
+   "dtype": "int16",
+   "_FillValue": -9999
+  }
+ },
+ {
+  "id": "e008cd0b17d2e5043f11773f",
+  "owner": "Greater Wellington Regional Council",
+  "feature": "waterway",
+  "parameter": "gage_height",
+  "product": "raw_data",
+  "freq": "24H",
+  "stat": "mean",
+  "versions": [
+   "2022-06-21T00:00:00"
+  ],
+  "time_range": {
+   "from_date": "2025-11-12T12:00:00",
+   "to_date": "2026-12-08T12:00:00"
+  },
+  "encoding": {
+   "scale_factor": 0.001,
+   "dtype": "int16",
+   "_FillValue": -9999
+  }
+ },
+ {
+  "id": "7320bc2a0ce4b9fc06e15ee6",
+  "owner": "Greater Wellington Regional Council",
+  "feature": "atmosphere",
+  "parameter": "precipitation",
+  "product": "raw_data",
+  "freq": "1H",
+  "stat": "cumulative",
+  "versions": [
+   "2022-06-21T00:00:00"
+  ],
+  "time_range": {
+   "from_date": "2026-06-24T11:00:00",
+   "to_date": "2026-12-09T05:00:00"
+  },
+  "encoding": {
+   "scale_factor": 0.1,
+   "dtype": "int16",
+   "_FillValue": -99
+  }
+ },
+ {
+  "id": "921fee1325bd0ba23e590ea9",
+  "owner": "Greater Wellington Regional Council",
+  "feature": "atmosphere",
+  "parameter": "precipitation",
+  "product": "raw_data",
+  "freq": "24H",
+  "stat": "cumulative",
+  "versions": [
+   "2022-06-21T00:00:00"
+  ],
+  "time_range": {
+   "from_date": "2025-11-11T12:00:00",
+   "to_date": "2026-12-08T12:00:00"
+  },
+  "encoding": {
+   "scale_factor": 0.1,
+   "dtype": "int16",
+   "_FillValue": -99
+  }
+ },
+ {
+  "id": "d6ea22cb7b8e77341026d25b",
+  "owner": "Greater Wellington Regional Council",
+  "feature": "waterway",
+  "parameter": "streamflow",
+  "product": "last_value",
+  "freq": "None",
+  "stat": "instantaneous",
+  "versions": [
+   "2022-06-21T00:00:00"
+  ],
+  "time_range": {
+   "from_date": "2025-11-12T12:00:00",
+   "to_date": "2026-12-09T05:00:00"
+  },
+  "encoding": {
+   "scale_factor": 0.0001,
+   "dtype": "int32",
+   "_FillValue": -9999
+  }
+ },
+ {
+  "id": "ee7644458ed666c7d2937115",
+  "owner": "Greater Wellington Regional Council",
+  "feature": "waterway",
+  "parameter": "streamflow",
+  "product": "raw_data",
+  "freq": "1H",
+  "stat": "mean",
+  "versions": [
+   "2022-06-21T00:00:00"
+  ],
+  "time_range": {
+   "from_date": "2025-11-12T12:00:00",
+   "to_date": "2026-12-09T05:00:00"
+  },
+  "encoding": {
+   "scale_factor": 0.0001,
+   "dtype": "int32",
+   "_FillValue": -9999
+  }
+ },
+ {
+  "id": "dc547dd5fb065a56c5d94303",
+  "owner": "Greater Wellington Regional Council",
+  "feature": "waterway",
+  "parameter": "streamflow",
+  "product": "raw_data",
+  "freq": "24H",
+  "stat": "mean",
+  "versions": [
+   "2022-06-21T00:00:00"
+  ],
+  "time_range": {
+   "from_date": "2025-11-12T12:00:00",
+   "to_date": "2026-12-08T12:00:00"
+  },
+  "encoding": {
+   "scale_factor": 0.0001,
+   "dtype": "int32",
+   "_FillValue": -9999
+  }
+ },
+ {
+  "id": "a92de36a1f8d5ab38ae33db2",
+  "owner": "Marlborough District Council",
+  "feature": "waterway",
+  "parameter": "gage_height",
+  "product": "raw_data",
+  "freq": "1H",
+  "stat": "mean",
+  "versions": [
+   "2023-03-20T00:00:00"
+  ],
+  "time_range": {
+   "from_date": "2025-11-12T12:00:00",
+   "to_date": "2026-12-09T05:00:00"
+  },
+  "encoding": {
+   "scale_factor": 0.001,
+   "dtype": "int16",
+   "_FillValue": -9999
+  }
+ },
+ {
+  "id": "1e15615c205aef7ed3501ced",
+  "owner": "Marlborough District Council",
+  "feature": "waterway",
+  "parameter": "gage_height",
+  "product": "raw_data",
+  "freq": "24H",
+  "stat": "mean",
+  "versions": [
+   "2023-03-20T00:00:00"
+  ],
+  "time_range": {
+   "from_date": "2025-11-12T12:00:00",
+   "to_date": "2026-12-08T12:00:00"
+  },
+  "encoding": {
+   "scale_factor": 0.001,
+   "dtype": "int16",
+   "_FillValue": -9999
+  }
+ },
+ {
+  "id": "3d2b6e62081632920679dbaf",
+  "owner": "Marlborough District Council",
+  "feature": "atmosphere",
+  "parameter": "precipitation",
+  "product": "raw_data",
+  "freq": "1H",
+  "stat": "cumulative",
+  "versions": [
+   "2023-03-20T00:00:00"
+  ],
+  "time_range": {
+   "from_date": "2025-11-12T11:00:00",
+   "to_date": "2026-12-09T05:00:00"
+  },
+  "encoding": {
+   "scale_factor": 0.1,
+   "dtype": "int16",
+   "_FillValue": -99
+  }
+ },
+ {
+  "id": "3d39b4efedbc15340eaeea86",
+  "owner": "Marlborough District Council",
+  "feature": "atmosphere",
+  "parameter": "precipitation",
+  "product": "raw_data",
+  "freq": "24H",
+  "stat": "cumulative",
+  "versions": [
+   "2023-03-20T00:00:00"
+  ],
+  "time_range": {
+   "from_date": "2025-11-11T12:00:00",
+   "to_date": "2026-12-08T12:00:00"
+  },
+  "encoding": {
+   "scale_factor": 0.1,
+   "dtype": "int16",
+   "_FillValue": -99
+  }
+ },
+ {
+  "id": "fa9d1b5601797f042f19e8c6",
+  "owner": "Marlborough District Council",
+  "feature": "waterway",
+  "parameter": "streamflow",
+  "product": "last_value",
+  "freq": "None",
+  "stat": "instantaneous",
+  "versions": [
+   "2023-03-20T00:00:00"
+  ],
+  "time_range": {
+   "from_date": "2025-11-12T12:00:00",
+   "to_date": "2026-12-09T05:00:00"
+  },
+  "encoding": {
+   "scale_factor": 0.0001,
+   "dtype": "int32",
+   "_FillValue": -9999
+  }
+ },
+ {
+  "id": "c77ffc2da729b54c1b7bdea5",
+  "owner": "Marlborough District Council",
+  "feature": "waterway",
+  "parameter": "streamflow",
+  "product": "raw_data",
+  "freq": "1H",
+  "stat": "mean",
+  "versions": [
+   "2023-03-20T00:00:00"
+  ],
+  "time_range": {
+   "from_date": "2025-11-12T12:00:00",
+   "to_date": "2026-12-09T05:00:00"
+  },
+  "encoding": {
+   "scale_factor": 0.0001,
+   "dtype": "int32",
+   "_FillValue": -9999
+  }
+ },
+ {
+  "id": "8f8436ee56851d30ea077de0",
+  "owner": "Marlborough District Council",
+  "feature": "waterway",
+  "parameter": "streamflow",
+  "product": "raw_data",
+  "freq": "24H",
+  "stat": "mean",
+  "versions": [
+   "2023-03-20T00:00:00"
+  ],
+  "time_range": {
+   "from_date": "2025-11-12T12:00:00",
+   "to_date": "2026-12-08T12:00:00"
+  },
+  "encoding": {
+   "scale_factor": 0.0001,
+   "dtype": "int32",
+   "_FillValue": -9999
+  }
+ }
+]
