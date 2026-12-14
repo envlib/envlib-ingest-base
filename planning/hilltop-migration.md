@@ -797,6 +797,26 @@ Zealand but times out from the swarm, as HBRC's does). Both surveys are in the c
   with `kept_existing_differs` 0, about 5 min per council (`backfill-live.log` in each gate folder). Every dataset
   starts 2026-10-13 in the API. Next: each council's row in the envlib→tethys feed.
 
+### TDC and TRC join the feed (2026-12-14)
+
+No plan, by Mike's agreement: the feed needed no code change. The evidence and the rehearsal logs are in
+`planning/feed-tdc-trc/README.md`.
+
+- **The rows.** `tdc` (bucket `tasman-env`) and `trc` (`trc-env`) are each one group at version date 2022-07-01.
+  Each feeds hourly flow, stage, and rain, and `last_value` from the 10-min flow (`step: PT1H`). Every fed station was already in
+  tethys under envlib's name, and no stage reaches int16's limit, so no product has `known_unequal`.
+- **Accepted by Mike:** the tethys stations envlib leaves out by the site rulings stop updating (`profile.log` names
+  them), and so do the six 24H products. TDC's tethys rain stays 0 mm from 2025-11-12 to the first run's window, and
+  TRC's older partial-hour means stay; no repair of history.
+- **Rehearsals:** both PASS (clean run, 10 failure modes with the guard refusing each, kill and wait modes, and
+  `compare.py --self-test`). A rehearsal startup flake was fixed: its wait for moto now retries on a read timeout.
+- **Cutover (Mike, 2026-12-14).** Image `tethys-extraction-envlib:0.3` (all four services); secrets
+  `tethys_feed_tdc` and `tethys_feed_trc`, built by `planning/feed-tdc-trc/make_secrets.py`; `tasman-env-raw` and
+  `trc-env-raw` removed. Crons: `trc` at :39 and `tdc` at :40. The first runs (01:39 and 01:40 UTC) exited 0 with the
+  guard passing, and `checks/compare.py --transfer tdc` and `--transfer trc` pass on live tethys: no envlib value in
+  the window missing or different, and no station or row lost against the baselines (logs in
+  `planning/feed-tdc-trc/README.md`). `gdc` and `gwrc` ran on 0.3 with exit 0.
+
 ## The tracker item's detail (moved from OPEN_WORK 2026-12-03, verbatim)
 
 These sub-bullets of the OPEN_WORK item "Move the Hilltop councils from tethys to envlib, and keep tethys fed until its last consumer moves" were moved here unchanged when the item passed the tracker's size limit. The item keeps a short version, its statuses and its close-check.
