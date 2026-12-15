@@ -1,0 +1,103 @@
+<?xml version="1.0" ?>
+<HilltopServer>
+<Agency>West Coast Regional Council</Agency>
+<Projection>NZTM2000</Projection>
+<Site Name="Arnold Rv @ Moana">
+<Easting>1475234</Easting><Northing>5285021</Northing>
+</Site>
+<Site Name="Callery Rv @ Swingbridge">
+<Easting>1372154</Easting><Northing>5190822</Northing>
+</Site>
+<Site Name="Coal Ck @ SH6 Br No.2">
+</Site>
+<Site Name="Crooked Rv at Cashmere Bay Rd">
+<Easting>1477388</Easting><Northing>5282372</Northing>
+</Site>
+<Site Name="Grey Rv @ Cobden Cut">
+<Easting>1452172</Easting><Northing>5299764</Northing>
+</Site>
+<Site Name="Hokitika Rv @ Kaniere Br">
+<Easting>1436317</Easting><Northing>5265502</Northing>
+</Site>
+<Site Name="Hokitika Rv @ SH6 Br">
+</Site>
+<Site Name="Inangahua Rv @ Landing">
+<Easting>1508278</Easting><Northing>5359474</Northing>
+</Site>
+<Site Name="Inangahua Rv @ Reefton SH7 Br">
+</Site>
+<Site Name="Jacobs Rv @ SH6">
+</Site>
+<Site Name="Kaniere Rv @ Kaniere Kowhitirangi Br">
+</Site>
+<Site Name="Karamea Rv @ SH67 Br">
+<Easting>1527183</Easting><Northing>5431936</Northing>
+</Site>
+<Site Name="Kokatahi Rv @ Kaniere Kowhitirangi Br">
+</Site>
+<Site Name="Kokatahi Rv @ Middle Branch Rd">
+<Easting>1447641</Easting><Northing>5249174</Northing>
+</Site>
+<Site Name="Little Wanganui Rv @ SH67">
+<Easting>1524143</Easting><Northing>5419110</Northing>
+</Site>
+<Site Name="Mahitahi Rv @ SH6">
+</Site>
+<Site Name="Maruia Rv @ Lower Maruia Br">
+<Easting>1537567</Easting><Northing>5363565</Northing>
+</Site>
+<Site Name="Matainui RD @ Golf Course">
+</Site>
+<Site Name="Moana @ Jetty">
+</Site>
+<Site Name="Mokihinui Rv @ SH67 Br">
+<Easting>1513883</Easting><Northing>5401999</Northing>
+</Site>
+<Site Name="Nile Rv @ Swingbridge">
+</Site>
+<Site Name="Okuru Rv @ Jackson Bay Rd">
+<Easting>1272512</Easting><Northing>5131162</Northing>
+</Site>
+<Site Name="Orowaiti Rv @ SH67 Br">
+<Easting>1485650</Easting><Northing>5376841</Northing>
+</Site>
+<Site Name="Orowaiti Rv @ Stephens Rd">
+<Easting>1486350</Easting><Northing>5375835</Northing>
+</Site>
+<Site Name="Poerua Rv @ SH6">
+</Site>
+<Site Name="Pororari Rv @ SH6 Br">
+<Easting>1462713</Easting><Northing>5337115</Northing>
+</Site>
+<Site Name="Potters Ck @ SH6">
+</Site>
+<Site Name="Saltwater Ck @ SH6">
+<Easting>1449440</Easting><Northing>5291769</Northing>
+</Site>
+<Site Name="Sawyers Ck @ Marsden Rd">
+</Site>
+<Site Name="Stony Ck @ Donovan Dr">
+</Site>
+<Site Name="Styx Rv @ Bridge 1">
+<Easting>1445883</Easting><Northing>5250526</Northing>
+</Site>
+<Site Name="Taramakau Rv @ Stanley Gooseman Br">
+</Site>
+<Site Name="Taramakau Rv @ William Stewart Br">
+<Easting>1452342</Easting><Northing>5278878</Northing>
+</Site>
+<Site Name="Tatare Stm @ SH6">
+<Easting>1371916</Easting><Northing>5194422</Northing>
+</Site>
+<Site Name="Waiho Rv @ SH6">
+<Easting>1371617</Easting><Northing>5191590</Northing>
+</Site>
+<Site Name="Waimangaroa Rv @ Railway Br">
+<Easting>1497282</Easting><Northing>5381599</Northing>
+</Site>
+<Site Name="Wanganui Rv @ SH6 Br North">
+</Site>
+<Site Name="Wanganui Rv @ SH6 Br South">
+</Site>
+<CRC>32788</CRC>
+</HilltopServer>

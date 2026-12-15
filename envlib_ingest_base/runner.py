@@ -78,7 +78,7 @@ try:  # the standard library from Python 3.11; the package supports 3.10
 except ModuleNotFoundError:  # pragma: no cover - Python 3.10
     import tomli as tomllib
 
-from envlib_ingest_base.intervals import fit_report, mean_fit, subhourly_series
+from envlib_ingest_base.intervals import event_fit, fit_report, mean_fit, subhourly_series
 from envlib_ingest_base.quality import QUALITY_CODE, interval_worst_code
 from envlib_ingest_base.resample import _freq_us, resample
 from envlib_ingest_base.tsortho import build_and_publish, build_local, merge_dataset, update_and_publish
@@ -133,14 +133,16 @@ def _slot_s(config, key, ref):
 LOGGING_MODES = ('slot', 'events')
 
 
-def _event_gap(config, key):
-    """A series' event-sum gap (``SERIES[key]['max_gap']``) when it is declared ``'logging': 'events'``, else None.
-    The one place an event series is judged, so every path that sums one (values, alarms, ``check``, start-up)
-    refuses the same configurations: events on a series whose statistic is not ``sum``; no ``max_gap``; a
-    ``max_gap`` longer than ``LEAD_HOURS`` (a window's first alive segment must start inside the fetch);
-    ``SLOTS`` for the series (a slot belongs to slot logging); and a subhourly dataset built from it (a
-    council-made slot total inside an event record would be stored whole in one short interval; hourly is right,
-    plan mdc-gaps-plan-1, finding 2)."""
+def _event_gap(config, key, cfg=None):
+    """The event-sum gap of series ``key`` when it is declared ``'logging': 'events'``, else None: dataset ``cfg``'s
+    own ``max_gap`` when it declares one, else the series' (``SERIES[key]['max_gap']``). The one place an event series
+    is judged, so every path that sums one (values, alarms, ``check``, start-up) refuses the same configurations:
+    events on a series whose statistic is not ``sum``; no ``max_gap``; a ``max_gap`` longer than ``LEAD_HOURS`` (a
+    window's first alive segment must start inside the fetch); ``SLOTS`` for the series (a slot belongs to slot
+    logging); a dataset ``max_gap`` on a slot series or on an hourly-or-longer dataset; and a subhourly dataset built
+    from it without its own ``max_gap``, or with one longer than its interval. A council-made total inside an event
+    record is left out only when it ends a silence longer than ``max_gap`` (``resample``), so a subhourly dataset
+    needs a ``max_gap`` no longer than its interval (plan mdc-gaps-plan-1, finding 2; review wcrc-names-plan-1)."""
     s = getattr(config, 'SERIES', {}).get(key, {})  # a series config does not list logs by slot (today's rule)
     mode = s.get('logging', 'slot')
     if mode not in LOGGING_MODES:
@@ -149,7 +151,12 @@ def _event_gap(config, key):
     if mode == 'slot' and 'max_gap' in s:  # a misspelt 'logging' key would otherwise sum tips by slot, silently
         msg = f"series {key!r}: max_gap belongs to logging 'events', but the series logs by slot (is 'logging' set?)"
         raise ValueError(msg)
+    mine = {n: c for n, c in (getattr(config, 'DATASETS', None) or {}).items() if c['series'] == key}
     if mode == 'slot':
+        with_gap = sorted(n for n, c in mine.items() if 'max_gap' in c)
+        if with_gap:
+            msg = f"series {key!r} logs by slot: dataset(s) {with_gap} take no max_gap (it belongs to logging 'events')"
+            raise ValueError(msg)
         return None
     if s.get('statistic') != 'sum':
         msg = f"series {key!r}: logging 'events' is a sum of tips; its statistic is {s.get('statistic')!r}"
@@ -165,10 +172,24 @@ def _event_gap(config, key):
     if getattr(config, 'SLOTS', {}).get(key):
         msg = f"series {key!r}: logging 'events' takes no SLOTS (config.SLOTS[{key!r}] is set)"
         raise ValueError(msg)
-    sub = sorted(n for n, cfg in config.DATASETS.items() if cfg['series'] == key and _freq_us_of(cfg) < _freq_us('1h'))
-    if sub:
-        msg = f"series {key!r}: logging 'events' feeds subhourly dataset(s) {sub}; only hourly or longer is supported"
-        raise ValueError(msg)
+    for name, c in sorted(mine.items()):
+        f_us = _freq_us_of(c)
+        own = c.get('max_gap')
+        if f_us >= _freq_us('1h'):
+            if own is not None:
+                msg = (f'dataset {name!r}: a max_gap of its own is for a subhourly dataset fed by an event series; an '
+                       "hourly-or-longer one takes the series' max_gap")  # fmt: skip
+                raise ValueError(msg)
+            continue
+        if own is None:
+            msg = (f"series {key!r}: logging 'events' feeds subhourly dataset {name!r}, which needs its own max_gap, "
+                   'no longer than its interval (a council-made total would otherwise be stored whole in one interval)')
+            raise ValueError(msg)
+        if _freq_us(own) > f_us:
+            msg = f'dataset {name!r}: max_gap {own!r} is longer than its interval'
+            raise ValueError(msg)
+    if cfg is not None and cfg.get('max_gap') is not None:
+        return cfg['max_gap']
     return gap
 
 
@@ -305,7 +326,7 @@ def _trim_after_last(vals, t_last, stat, f_us):
 
 
 def _values(config, cfg, ref, t, v, q, stat, freq, window_start, strict):
-    gap = _event_gap(config, cfg['series'])
+    gap = _event_gap(config, cfg['series'], cfg)
     if gap is not None:  # an event logger (tips and heartbeats): no slot, no markers
         times, values = resample(t, v, statistic=stat, freq=freq, max_gap=gap, events=True)
         if times.size == 0:
@@ -358,8 +379,17 @@ def fit_alarm(config, cfg, ref, t, v, window_start):
     than the dataset's interval. Returns the message, or None."""
     meta = cfg['metadata']
     stat, freq = meta['aggregation_statistic'], meta['frequency_interval']
-    if _event_gap(config, cfg['series']) is not None:
-        return None  # tips are instants: nothing straddles, and event series feed hourly datasets only
+    gap = _event_gap(config, cfg['series'], cfg)
+    if gap is not None:
+        if _freq_us_of(cfg) >= _freq_us('1h'):
+            return None  # an hourly event dataset has no station table to fall out of
+        # tips are instants, so nothing straddles: the signal is a heartbeat no longer fine enough for the interval
+        # (intervals.event_fit, the assessment's rule), measured up to the last reading
+        r = event_fit(t, v, freq=freq, max_gap=gap, live_gap=_event_gap(config, cfg['series']))
+        if r['stored_frac'] is not None and r['stored_frac'] < ALARM_STORED_FRAC:
+            return (f'stored share {r["stored_frac"]:.2f} below {ALARM_STORED_FRAC} (the heartbeat no longer fits '
+                    f'{freq}?)')  # fmt: skip
+        return None
     slot = _slot_s(config, cfg['series'], ref)
     if stat == 'mean':
         # the mean's one fit rule (intervals.mean_fit, shared with the assessment): logging at or finer than the
@@ -452,6 +482,18 @@ class Fetcher:
         return self.cache[k]
 
 
+def _adapter_alarms(adapter) -> list:
+    """The adapter's queued alarms (optional method ``drain_alarms`` -> ``[(name, ref, message)]``, 0.13.0: the
+    Hilltop adapter's measurement-name alarms)."""
+    drain = getattr(adapter, 'drain_alarms', None)
+    return list(drain()) if drain is not None else []
+
+
+def _raise_adapter_alarms(adapter):
+    for name, ref, msg in _adapter_alarms(adapter):
+        _alarm(name, ref, msg)
+
+
 def _access_alarm(e):
     with sentry_sdk.new_scope() as scope:
         scope.fingerprint = ['source-access-denied']
@@ -497,6 +539,7 @@ def update(config, adapter, publisher, *, now=None) -> list:
         return list(config.DATASETS)
     for problem in _config_problems(adapter, keys):  # an alarm each, never a stop (`check` refuses them)
         _alarm('config', 'config', problem)
+    _raise_adapter_alarms(adapter)
     if deep:
         for k in keys:
             try:
@@ -518,6 +561,7 @@ def update(config, adapter, publisher, *, now=None) -> list:
                     gone = sorted(set(cfg['stations']) - served)
                     if gone:
                         logger.warning('%s: station table refs no longer usable in the site list: %s', name, gone)
+        _raise_adapter_alarms(adapter)
     logger.info('%s run: publishing from %s (raw from %s)', 'DEEP' if deep else 'UPDATE', pub_start, raw_start)
     fetcher = _fetcher(config, adapter)
     failed = []
@@ -807,6 +851,8 @@ def check(config, adapter, *, now=None, publisher=None) -> dict:
     if problems:  # updates only alarm on these; the dry run refuses, so config is corrected before a go-live
         raise ValueError('; '.join(problems))
     out['refused_by_check'] = {k: adapter.check(k, sorted(stations[k])) for k in keys}
+    # the dry run reports the adapter's alarms (measurement names) instead of raising them
+    out['adapter_alarms'] = [list(a) for a in _adapter_alarms(adapter)]
     for name, cfg in config.DATASETS.items():
         st = stations[cfg['series']]
         table = cfg.get('stations')
@@ -1163,7 +1209,8 @@ def main(config, make_adapter, argv=None, *, preflight=None) -> int:
         p.error('--local needs a directory (an empty value would publish for real)')
     _assert_envlib()
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s', datefmt='%H:%M:%S')
-    _, member_doc = _load_toml('ENVLIB_MEMBER_TOML', config.MEMBER_TOML, 'member')
+    # a local dry run reads no member toml (0.13.0): it would be read only for the DSN, which --local ignores
+    member_doc = {} if args.local is not None else _load_toml('ENVLIB_MEMBER_TOML', config.MEMBER_TOML, 'member')[1]
     # a local dry run (--local) and `check` never report: the DSN is production's
     dsn = None if (args.local is not None or args.command == 'check') else (os.environ.get('SENTRY_DSN') or
                                                                  member_doc.get('sentry', {}).get('dsn'))  # fmt: skip

@@ -14,14 +14,15 @@ from envlib_ingest_base import hilltop, hilltop_council, resample
 config = hilltop_council.load_config(sys.argv[1])
 a = json.load(open('assessment/assessment.json'))
 server = hilltop.server_key(config.BASE_URL, config.HTS)
-GAPS = ('2h', '3h', '4h', '6h', '8h', '12h')
+RAIN = hilltop_council.names_of(config, 'rain')[0]  # 'Rainfall' at most councils, 'Rainfall (raw)' at WCRC
+GAPS =('2h', '3h', '4h', '6h', '8h', '12h')
 tot = {g: {'stored': 0, 'wet_lost': 0, 'mm_lost': 0.0} for g in GAPS}
 wet_all, mm_all, per = 0, 0.0, {}
 H = np.timedelta64(1, 'h')
 for sid, st in a['sites'].items():
-    if not st['usable'] or 'Rainfall' not in st['measurements'] or not st['measurements']['Rainfall']['active']:
+    if not st['usable'] or RAIN not in st['measurements'] or not st['measurements'][RAIN]['active']:
         continue
-    t, v, q = hilltop.read_record(config.CACHE_DIR, server, 'Rainfall', sid)
+    t, v, q = hilltop.read_record(config.CACHE_DIR, server, RAIN, sid)
     t0 = t[0].astype('datetime64[h]') + H  # hours fully inside the record (first-stamp hour aside)
     lab = (t - np.timedelta64(1, 'us')).astype('datetime64[h]')  # right-closed: (L, L+1h] -> L
     wet_h = {}

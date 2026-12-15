@@ -14,13 +14,17 @@ to copy (GDC's and MDC's ``cache.py``, ``assess.py`` and ``make_stations.py``; p
   - ``assess [--important FILE] [--out DIR]``: the site assessment (``hilltop_assess``), with the groups and
     statistics from config's datasets, the site rule and the unit factors;
   - ``stations [--out FILE]``: ``stations.py`` from the assessment: ``SLOTS``, the subhourly tables and
-    ``HISTORY_START`` (the first whole UTC day of the raw cache).
+    ``HISTORY_START`` (the first whole UTC day of the raw cache);
+  - ``overlap (--restricted-toml FILE | --public-only) [--near-km KM] [--out FILE]`` (0.13.0): each rain gauge the
+    council's server lists, against every other owner's sensor-recorded hourly rain station in envlib, so no station
+    is published twice (``overlap``).
 
   When the config's directory has no ``stations.py`` yet, an empty one is written first, so a new council's
   ``config.py`` (which imports it) loads.
 
 The config module provides ``BASE_URL``, ``HTS``, ``UTC_OFFSET``, ``SERIES``, ``usable`` (for example
-``hilltop.site_rule(...)``), ``CACHE_DIR`` and ``DATASETS``.
+``hilltop.site_rule(...)``), ``CACHE_DIR`` and ``DATASETS``; a council whose series name several measurements
+(0.13.0) also sets ``MEASUREMENTS = stations.MEASUREMENTS``, the recorded choice the adapter follows.
 """
 
 from __future__ import annotations
@@ -30,15 +34,23 @@ import datetime
 import importlib.util
 import json
 import logging
+import math
 import pathlib
 import sys
 import time
+import urllib.parse
+import urllib.request
 
 import numpy as np
 import pandas as pd
 from envlib.vocabularies import frequency_entry
 
 from envlib_ingest_base import hilltop, hilltop_assess
+
+try:  # the standard library from Python 3.11; the package supports 3.10
+    import tomllib
+except ModuleNotFoundError:  # pragma: no cover - Python 3.10
+    import tomli as tomllib
 
 logger = logging.getLogger(__name__)
 
@@ -70,11 +82,14 @@ def table_name(series_key, interval) -> str:
 
 
 def datasets(*, owner, abbrev, council, region, attribution, interval=None, subhourly=(), stations=None,
-             encodings=None) -> dict:  # fmt: skip
+             encodings=None, subhourly_max_gap=None) -> dict:  # fmt: skip
     """A Hilltop council's ``DATASETS``: hourly flow and stage (time-weighted means) and rain (totals) at every usable
     site, plus a dataset at ``interval`` for each variable in ``subhourly``, holding the stations of its table in
     ``stations`` (``table_name``; a table not there yet is empty). Metadata as GDC's: ``owner``, CC-BY-4.0,
     ``preliminary``, the revision policy in every description. ``encodings`` overrides ``ENCODINGS`` per variable.
+    ``subhourly_max_gap`` (0.13.0): the subhourly rain dataset's own event-sum ``max_gap``, for a council whose rain
+    logs events (``runner._event_gap`` refuses an event series at a subhourly interval without one); no key is added
+    when it is None, so the slot-logging councils' definitions are unchanged.
 
     ``council``/``abbrev``/``region`` (``'Gisborne District Council'``, ``'GDC'``, ``'Tairawhiti'``) only fill the
     descriptions and the revision text; the identity fields come from ``owner`` and the dataset's kind."""
@@ -129,7 +144,8 @@ def datasets(*, owner, abbrev, council, region, attribution, interval=None, subh
 
     if stations is not None and subhourly:
         want = {table_name(SERIES_OF[v], interval) for v in subhourly}
-        have = {a for a in dir(stations) if a.isupper() and isinstance(getattr(stations, a), dict)} - {'SLOTS'}
+        have = {a for a in dir(stations) if a.isupper() and isinstance(getattr(stations, a), dict)} - {
+            'SLOTS', 'MEASUREMENTS'}  # fmt: skip
         if want - have and have - want:  # tables under other names: an older stations.py (MDC's *_SUBHOURLY)
             msg = (f'stations.py holds tables {sorted(have - want)} but not {sorted(want - have)}: regenerate it '
                    '(delete stations.py, then `python -m envlib_ingest_base.hilltop_council stations`)')  # fmt: skip
@@ -148,6 +164,8 @@ def datasets(*, owner, abbrev, council, region, attribution, interval=None, subh
         else:
             lead = f'{n}-minute time-weighted mean, at sites logging every {n} min or finer.'
         out[f'{_KIND[v][4]}_{interval}'] = one(v, interval, f'{lead} {text[v]}', {} if table is None else table)
+        if v == 'precipitation' and subhourly_max_gap is not None:
+            out[f'{_KIND[v][4]}_{interval}']['max_gap'] = subhourly_max_gap
     return out
 
 
@@ -158,6 +176,7 @@ config.py loads before the first assessment; replace it with `... hilltop_counci
 
 SLOTS = {}
 HISTORY_START = None
+MEASUREMENTS = {}
 '''
 
 
@@ -187,7 +206,8 @@ def source(config, **requests_kwargs) -> hilltop.HilltopSource:
 def make_adapter(config, **requests_kwargs) -> hilltop.HilltopAdapter:
     """The council's ``HilltopAdapter`` (what its ``ingest.py`` passes to ``runner.main``)."""
     return hilltop.HilltopAdapter(source(config, **requests_kwargs), config.SERIES, usable=config.usable,
-                                  cache_dir=config.CACHE_DIR)  # fmt: skip
+                                  cache_dir=config.CACHE_DIR,
+                                  measurements=getattr(config, 'MEASUREMENTS', None))  # fmt: skip
 
 
 # --- cache ---------------------------------------------------------------------------------------------------
@@ -239,21 +259,23 @@ def cache_jobs(config, adapter, wanted=None, *, save=False):
     src = adapter.source
     failed, streak = [], 0
     for key, s in config.SERIES.items():
-        adapter.stations(key)
-        rows = adapter._rows[key]
+        rows, listing = adapter.discover(key)
+        empty = getattr(adapter, '_empty_lists', {}).get(key)
+        if empty:  # the resolution would read the missing name's sites as served by their other names
+            names = ' and '.join(repr(n) for n in empty)
+            msg = f'series {key!r}: the {names} SiteList has no sites (a failed request, or a name it does not know)'
+            raise hilltop.FetchError(msg)
+        units = dict(hilltop.series_names(s, key))
         if save:
-            hilltop.save_sites(adapter._listed[key], config.CACHE_DIR, src.server, s['measurement'])
-        logger.info('%s: %d usable sites', s['measurement'], len(rows))
+            for name, listed in adapter._listed[key].items():
+                hilltop.save_sites(listed, config.CACHE_DIR, src.server, name)
+        logger.info('%s (%s): %d usable sites', key, ', '.join(units), len(rows))
         for sid in sorted(rows, key=lambda x: (len(x), x)):
             if wanted and sid not in wanted:
                 continue
             row = rows[sid]
             try:
-                m = src.measurement(row['SiteName'], s['measurement'], variable=s['variable'], statistic=s['statistic'])
-            except hilltop.SiteRefused as e:
-                logger.warning('%s %s: refused: %s', key, sid, e)
-                streak = 0
-                continue
+                ml = src.measurement_list(row['SiteName'])
             except Exception as e:  # one failed request skips that site, unless the server is down
                 streak += 1
                 if streak >= src.max_consecutive_failures:
@@ -262,10 +284,17 @@ def cache_jobs(config, adapter, wanted=None, *, save=False):
                 failed.append(f'{key} {sid}')
                 continue
             streak = 0
-            if m.get('Units') != s['units']:
-                logger.warning('%s %s: units %r, config expects %r; refused', key, sid, m.get('Units'), s['units'])
-                continue
-            yield key, s, sid, row, m
+            # every name listing the site (0.13.0): the assessment chooses among them by their cached records
+            for name in listing[sid]:
+                try:
+                    m = src.measurement(row['SiteName'], name, variable=s['variable'], statistic=s['statistic'], ml=ml)
+                except hilltop.SiteRefused as e:
+                    logger.warning('%s %s: refused: %s', key, sid, e)
+                    continue
+                if not hilltop.unit_matches(m, s['variable'], units[name]):
+                    logger.warning('%s %s: units %r, config expects %r; refused', key, sid, m.get('Units'), units[name])
+                    continue
+                yield key, s, sid, row, m
     if failed:
         logger.warning('skipped after a failed MeasurementList request: %s (run the pull again for them, with --sites)',
                        ', '.join(failed))  # fmt: skip
@@ -309,8 +338,11 @@ def cache_estimate(config, adapter, traffic, wanted, days, now) -> list:
                     row['SiteName'], span_days, rate, n, req)  # fmt: skip
     lo, hi = (total_n * b / 1e9 for b in BYTES_PER_READING)
     kind = 'an UPPER BOUND (every day at the current logging rate)' if days is None else 'an estimate'
+    # one MeasurementList per series and site, one SiteList per measurement name (0.13.0: several per series)
+    n_ml = len({(r[0], r[1]) for r in rows})
+    n_sl = sum(len(names_of(config, k)) for k in config.SERIES)
     print(f'\n{len(rows)} series; ~{total_n / 1e6:.1f} M readings; {lo:.2f}-{hi:.2f} GB; ~{total_req} GetData '  # noqa: T201
-          f'requests (+ {len(rows)} MeasurementList, + {len(config.SERIES)} SiteList). This is {kind}.')  # fmt: skip
+          f'requests (+ {n_ml} MeasurementList, + {n_sl} SiteList). This is {kind}.')  # fmt: skip
     print(f'The estimate itself took {traffic.requests} requests and {traffic.bytes / 1e6:.1f} MB.')  # noqa: T201
     return rows
 
@@ -370,17 +402,86 @@ def assessment_groups(config) -> dict:
     groups = {}
     for key, s in stat.items():
         groups.setdefault(s, []).append(key)
-    return {'_'.join(keys): (tuple(config.SERIES[k]['measurement'] for k in keys), s) for s, keys in groups.items()}
+    return {'_'.join(keys): (tuple(n for k in keys for n in names_of(config, k)), s) for s, keys in groups.items()}
+
+
+def names_of(config, key) -> list:
+    """Series ``key``'s measurement names in order of preference (``hilltop.series_names``, without units)."""
+    return [n for n, _u in hilltop.series_names(config.SERIES[key], key)]
+
+
+def _events(config) -> dict:
+    """``{measurement: {'freq', 'max_gap', 'live_gap'}}`` for each name of an event series that feeds a subhourly
+    dataset with its own ``max_gap`` (the assessment judges that interval by the event fit)."""
+    out = {}
+    for cfg in config.DATASETS.values():
+        s = config.SERIES[cfg['series']]
+        if s.get('logging') == 'events' and cfg.get('max_gap') is not None:
+            for n in names_of(config, cfg['series']):
+                out[n] = {'freq': cfg['metadata']['frequency_interval'], 'max_gap': cfg['max_gap'],
+                          'live_gap': s['max_gap']}  # fmt: skip
+    return out
+
+
+def resolution(config, server) -> dict:
+    """``{series_key: {SiteID: {'name', 'listed'}}}`` for every series that names several measurements: every site of
+    the saved SiteLists, each resolved by ``hilltop.resolve`` with its pin and the activity of its cached records. A
+    name is active at a site when its last cached reading is within ``ACTIVE_DAYS`` of the site's freshest name: judged
+    among the site's own records, never against the clock, so an assessment long after the pull, or after `cache
+    --sites` refreshed only other sites, resolves as one right after it (review wcrc-names-code-1, finding 6). What the
+    assessment judges each site on, and (for the usable, not excluded sites) what ``stations.py`` records
+    (``MEASUREMENTS``). A pin to a name that does not list its site raises."""
+    out = {}
+    window = np.timedelta64(ACTIVE_DAYS, 'D')
+    for key, s in config.SERIES.items():
+        names = names_of(config, key)
+        if len(names) == 1:
+            continue
+        rows = {n: hilltop_assess._latest_sites(config.CACHE_DIR, server, n) for n in names}
+        listed = {n: set(r) for n, r in rows.items()}
+        last = {}  # SiteID -> {name: its last cached reading}
+        for n in names:
+            for sid in listed[n]:
+                t, _v, _q = hilltop.read_record(config.CACHE_DIR, server, n, sid)
+                if t.size:
+                    last.setdefault(sid, {})[n] = t[-1]
+        active = {}
+        for sid, by_name in last.items():
+            newest = max(by_name.values())
+            for n, t_last in by_name.items():
+                if t_last >= newest - window:
+                    active.setdefault(n, set()).add(sid)
+        resolved, problems = hilltop.resolve(names, hilltop.site_measurements(s, key), listed, active)
+        if problems:
+            raise ValueError('; '.join(f'series {key!r}: {p}' for p in problems))
+        out[key] = resolved
+    return out
 
 
 def assess(config, *, important=(), as_of=None, candidates=hilltop_assess.CANDIDATES) -> dict:
     """``hilltop_assess.assess`` on the council's raw cache, with config's groups, site rule, unit factors and each
-    series' exclusions."""
-    factors = {s['measurement']: hilltop.site_factors(s, k) for k, s in config.SERIES.items() if s.get('site_factors')}
-    excluded = {s['measurement']: hilltop.site_excluded(s, k) for k, s in config.SERIES.items() if s.get('excluded')}
-    return hilltop_assess.assess(config.CACHE_DIR, hilltop.server_key(config.BASE_URL, config.HTS),
-                                 assessment_groups(config), important=important, as_of=as_of, candidates=candidates,
-                                 usable=config.usable, factors=factors, excluded=excluded)  # fmt: skip
+    series' exclusions. A series that names several measurements is resolved first (``resolution``): each site is
+    judged on its chosen name only, and the choice is kept in the assessment's ``resolved`` for ``stations``."""
+    server = hilltop.server_key(config.BASE_URL, config.HTS)
+    as_of = np.datetime64('now', 'us') if as_of is None else np.datetime64(as_of, 'us')
+    factors, excluded = {}, {}
+    for k, s in config.SERIES.items():
+        for n in names_of(config, k):
+            if s.get('site_factors'):
+                factors[n] = hilltop.site_factors(s, k)
+            if s.get('excluded'):
+                excluded[n] = hilltop.site_excluded(s, k)
+    resolved = resolution(config, server)
+    chosen = {}
+    for key, sites in resolved.items():
+        for n in names_of(config, key):
+            chosen[n] = {sid for sid, r in sites.items() if r['name'] == n}
+    a = hilltop_assess.assess(config.CACHE_DIR, server, assessment_groups(config), important=important, as_of=as_of,
+                              candidates=candidates, usable=config.usable, factors=factors, excluded=excluded,
+                              events=_events(config), chosen=chosen)  # fmt: skip
+    if resolved:
+        a['resolved'] = resolved
+    return a
 
 
 # --- stations -------------------------------------------------------------------------------------------------
@@ -421,7 +522,8 @@ def tables(assessment, series, subhourly, interval, start, *, no_slots=(), per_s
         if not site['usable']:
             continue
         for key, meas in series.items():
-            rec = site['measurements'].get(meas)
+            # a series naming several measurements is measured under each site's chosen name only (assess's chosen)
+            rec = next((site['measurements'][m] for m in _as_list(meas) if m in site['measurements']), None)
             if rec is None:
                 continue
             if key in slots:
@@ -442,23 +544,44 @@ def verify(assessment, series, subhourly, groups, interval, subs) -> list:
     Returns the problems found."""
     problems = []
     for t, key in subhourly.items():
-        meas, grp = series[key], assessment['summary'][groups[key]][interval]
+        ms, grp = set(_as_list(series[key])), assessment['summary'][groups[key]][interval]
         left = {x['site_id']: x['reasons'] for x in grp['left_out']}
         for sid in subs[t]:
-            bad = [r for r in left.get(sid, []) if meas in r.split(':', 1)[-1] or r.startswith('inactive')]
+            # names matched whole (0.13.0): 'Stage' is a substring of 'Stage (radar)' (review wcrc-names-plan-1)
+            bad = [r for r in left.get(sid, []) if ms & set(_reason_names(r)) or r.startswith('inactive')]
             if bad:
                 problems.append(f'{t}: {sid} is left out by the assessment: {bad}')
         for sid in grp['kept']:
-            if meas in assessment['sites'][sid]['measurements'] and sid not in subs[t]:
+            if ms & set(assessment['sites'][sid]['measurements']) and sid not in subs[t]:
                 problems.append(f'{t}: {sid} is kept by the assessment but missing')
     return problems
 
 
-def render(slots, subs, header, *, history_start=None) -> str:
-    """``stations.py``'s text (byte for byte GDC's, given GDC's header and no ``history_start``)."""
+def _as_list(meas) -> list:
+    """A series' measurement (``tables``/``verify`` take a name or a list of names, in order of preference)."""
+    return [meas] if isinstance(meas, str) else list(meas)
+
+
+def _reason_names(reason) -> list:
+    """The measurement names a reason names ('does not fit: Stage (radar), Flow (radar)'), or none."""
+    return [x.strip() for x in reason.split(':', 1)[1].split(',')] if ':' in reason else []
+
+
+def render(slots, subs, header, *, history_start=None, measurements=None) -> str:
+    """``stations.py``'s text (byte for byte GDC's, given GDC's header and no ``history_start``). ``measurements``
+    (0.13.0): the recorded choice, ``{series_key: {SiteID: {'name', 'listed'}}}``, written as ``MEASUREMENTS``."""
     lines = [f'"""{header}"""', '']
     if history_start is not None:
         lines += [f"HISTORY_START = '{history_start}'  # the first whole UTC day of the raw cache", '']
+    if measurements:
+        lines.append('MEASUREMENTS = {')
+        for key, d in measurements.items():
+            lines.append(f"    '{key}': {{")
+            lines += [f"        '{sid}': {{'name': {json.dumps(r['name'], ensure_ascii=False)}, "
+                      f"'listed': {json.dumps(list(r['listed']), ensure_ascii=False)}}},"
+                      for sid, r in d.items()]  # fmt: skip
+            lines.append('    },')
+        lines += ['}', '']
     lines.append('SLOTS = {')
     for key, d in slots.items():
         lines.append(f"    '{key}': {{")
@@ -495,11 +618,23 @@ def history_start(cache_dir, server, measurements) -> str | None:
 
 def stations_text(config, assessment) -> str:
     """``stations.py`` for the council from its assessment: refuses when ``verify`` finds a problem."""
-    series = {k: s['measurement'] for k, s in config.SERIES.items()}
+    series = {k: names_of(config, k) for k in config.SERIES}
     interval, subhourly = subhourly_plan(config)
     groups = {k: g for g, (ms, _st) in assessment_groups(config).items() for k in config.SERIES
-              if config.SERIES[k]['measurement'] in ms}  # fmt: skip
-    start = history_start(config.CACHE_DIR, hilltop.server_key(config.BASE_URL, config.HTS), series.values())
+              if set(series[k]) <= set(ms)}  # fmt: skip
+    start = history_start(config.CACHE_DIR, hilltop.server_key(config.BASE_URL, config.HTS),
+                          [n for ns in series.values() for n in ns])  # fmt: skip
+    # the recorded choice: the usable, not excluded sites of each series that names several measurements
+    measurements = {}
+    for key, sites in (assessment.get('resolved') or {}).items():
+        excluded = hilltop.site_excluded(config.SERIES[key], key)
+        measurements[key] = {sid: r for sid, r in sorted(sites.items(), key=lambda kv: (len(kv[0]), kv[0]))
+                             if sid not in excluded and assessment['sites'].get(sid, {}).get('usable')}  # fmt: skip
+    missing = sorted(k for k in config.SERIES if len(series[k]) > 1 and k not in measurements)
+    if missing:
+        msg = (f'series {missing} name several measurements but the assessment holds no resolution for them: run '
+               '`assess` with this toolkit first')  # fmt: skip
+        raise ValueError(msg)
     # read directly, not through runner._event_gap: that refuses the old SLOTS this command exists to replace
     events = tuple(k for k, s in config.SERIES.items() if s.get('logging') == 'events')
     slots, subs = tables(assessment, series, subhourly, interval, start, no_slots=events)
@@ -520,7 +655,154 @@ def stations_text(config, assessment) -> str:
         f'active in the last {ACTIVE_DAYS} days and fits the interval. Every station starts at HISTORY_START,\nthe '
         'first whole UTC day of the raw cache, which is all the history these real-time datasets take.\n'
     )
-    return render(slots, subs, header, history_start=start)
+    if measurements:
+        header += ('\nMEASUREMENTS records, for each series that names several measurements, the name each site is '
+                   'fetched under\n(its pin, else the first name active in the cache, else the first listing it) and '
+                   'the names that listed it;\nthe runs follow it and alarm when the listing changes.\n')  # fmt: skip
+    return render(slots, subs, header, history_start=start, measurements=measurements)
+
+
+# --- overlap: the council's rain gauges against envlib's ---------------------------------------------------------
+
+PUBLIC_API = 'https://api.envlib.xyz'
+OVERLAP_NEAR_KM = 2.0
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """No request follows a redirect: urllib would send the restricted API's access headers to the new host
+    (review wcrc-names-plan-1, finding 10). A redirect is an ``HTTPError``."""
+
+    def redirect_request(self, *_a, **_k):
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def _api_get(url, headers):
+    if urllib.parse.urlsplit(url).scheme not in ('https', 'http'):  # no file: or custom scheme from a toml
+        msg = f'not an http(s) URL: {url!r}'
+        raise ValueError(msg)
+    req = urllib.request.Request(url, headers={'User-Agent': 'envlib-ingest-base'} | headers)  # noqa: S310 - checked
+    with _OPENER.open(req, timeout=120) as r:
+        return json.load(r)
+
+
+def envlib_rain_stations(base, headers, *, owners_excluded, label, get=_api_get) -> list:
+    """Every station of every sensor-recorded hourly precipitation dataset in one EDR API's catalogue, but those of
+    ``owners_excluded`` (the council's own): ``[{'catalogue', 'owner', 'dataset_id', 'name', 'ref', 'lon', 'lat'}]``.
+    The catalogue's pages are followed on ``base`` only; a simulation (the WRF hindcast) is not a gauge."""
+    out, url = [], f'{base}/catalogue?variable=precipitation&frequency_interval=1h&limit=100'
+    while url:
+        if not url.startswith(base + '/'):
+            msg = f'the {label} catalogue pointed its next page at another host: {url}'
+            raise ValueError(msg)
+        page = get(url, headers)
+        for e in page['entries']:
+            m = e['metadata']
+            if m.get('method') != 'sensor_recording' or m.get('owner') in owners_excluded:
+                continue
+            locs = get(f'{base}/collections/{e["dataset_id"]}/locations?f=json', headers)
+            for f in locs['features']:
+                pr = f.get('properties', {})
+                lon, lat = f['geometry']['coordinates'][:2]
+                out.append({'catalogue': label, 'owner': m['owner'], 'dataset_id': e['dataset_id'],
+                            'name': pr.get('label'), 'ref': pr.get('station_ref'), 'lon': lon, 'lat': lat})  # fmt: skip
+        url = next((ln['href'] for ln in page.get('links', []) if ln.get('rel') == 'next'), None)
+    return out
+
+
+def _km(lon1, lat1, lon2, lat2) -> float:
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
+    return 2 * 6371.0 * math.asin(math.sqrt(h))
+
+
+def nearest(gauges, stations) -> list:
+    """Each gauge (``{'site_id', 'name', 'lon', 'lat', ...}``) with its nearest station (``envlib_rain_stations``) and
+    the distance in km, nearest first; a tie goes to the first station given. Gauges without coordinates come last,
+    with ``nearest`` and ``km`` None."""
+    rows = []
+    for g in gauges:
+        if g.get('lon') is None or g.get('lat') is None or not stations:
+            rows.append(dict(g, nearest=None, km=None))
+            continue
+        dist = [_km(g['lon'], g['lat'], s['lon'], s['lat']) for s in stations]
+        i = int(np.argmin(dist))
+        rows.append(dict(g, nearest=stations[i], km=round(dist[i], 2)))
+    return sorted(rows, key=lambda r: (r['km'] is None, r['km'] if r['km'] is not None else 0.0))
+
+
+def overlap(config, *, restricted_toml=None, near_km=OVERLAP_NEAR_KM) -> dict:
+    """The council's rain gauges against envlib's (the item "Survey each remaining Hilltop council before its plan"):
+    every gauge its rain series' SiteLists list, usable or not and with or without coordinates, with config's verdict,
+    beside the nearest sensor-recorded hourly rain station of another owner in envlib. A council server carries other
+    networks' gauges (FENZ's, ESNZ's, MetService's, a neighbour council's), often without an authority, and a station
+    can sit kilometres from its copy, so read the names as well as the distances. ESNZ's and MetService's stations are
+    in the restricted catalogue, reached with ``restricted_toml`` (``[access]``: ``url``, ``client_id``,
+    ``client_secret``; never printed). Returns ``{'catalogues', 'near_km', 'rows'}``."""
+    access = None
+    if restricted_toml is not None:  # read and checked before any request
+        access = tomllib.loads(pathlib.Path(restricted_toml).expanduser().read_text(encoding='utf-8'))['access']
+        if urllib.parse.urlsplit(access['url']).scheme != 'https':
+            msg = 'the restricted toml must name an https URL: its access headers never travel in clear'
+            raise ValueError(msg)
+    owners = {cfg['metadata']['owner'] for cfg in config.DATASETS.values()}
+    stations = envlib_rain_stations(PUBLIC_API, {}, owners_excluded=owners, label='commons')
+    catalogues = ['commons']
+    if access is not None:
+        headers = {'CF-Access-Client-Id': access['client_id'], 'CF-Access-Client-Secret': access['client_secret']}
+        stations += envlib_rain_stations(access['url'].rstrip('/'), headers, owners_excluded=owners,
+                                         label='restricted')  # fmt: skip
+        catalogues.append('restricted')
+    src = source(config)
+    gauges, seen = [], set()
+    for key, s in config.SERIES.items():
+        if s['variable'] != 'precipitation':
+            continue
+        excluded = hilltop.site_excluded(s, key)
+        for name in names_of(config, key):
+            rows, no_coords, problems = src.site_rows(name)
+            for sid, row in rows.items():
+                if sid in seen:
+                    continue
+                seen.add(sid)
+                usable = bool(config.usable(sid, row)) and sid not in excluded
+                gauges.append({'site_id': sid, 'name': row['SiteName'], 'lon': row['lon'], 'lat': row['lat'],
+                               'authority': row.get('RecordingAuthority1'), 'usable': usable})  # fmt: skip
+            # a gauge with a missing or shared SiteID is never published, but it may still be a copy of a station:
+            # named, never dropped (review wcrc-names-code-1, finding 7)
+            gauges += [{'site_id': p['site_id'], 'name': r['SiteName'], 'lon': r['lon'], 'lat': r['lat'],
+                        'authority': r.get('RecordingAuthority1'), 'usable': False, 'problem': p['message']}
+                       for p in problems for r in p['rows']]  # fmt: skip
+            gauges += [{'site_id': None, 'name': n, 'lon': None, 'lat': None, 'authority': None, 'usable': False}
+                       for n in no_coords if n not in {g['name'] for g in gauges}]  # fmt: skip
+    return {'catalogues': catalogues, 'near_km': near_km, 'rows': nearest(gauges, stations)}
+
+
+def overlap_text(result) -> str:
+    """The overlap's report: the gauges within ``near_km`` of an envlib station (a usable one is a possible
+    duplicate), the gauges left out and further away (compare the names), and the gauges without coordinates."""
+
+    def show(r):
+        n = r['nearest']
+        verdict = 'usable' if r['usable'] else ('SiteID problem' if r.get('problem') else 'left out')
+        return (f'  {r["km"]:6.2f} km  {r["name"]} ({r["site_id"]}, {r["authority"] or "no authority"}; {verdict})  ~  '
+                f'{n["owner"]}: {n["name"]} ({n["ref"]})')  # fmt: skip
+
+    rows, near = result['rows'], result['near_km']
+    lines = [f'Catalogues consulted: {", ".join(result["catalogues"])}.'
+             + ('' if 'restricted' in result['catalogues'] else ' ESNZ and MetService were NOT compared.'),
+             f'{len(rows)} rain gauges. Within {near} km of an envlib station (a usable one is a possible duplicate):']
+    lines += [show(r) for r in rows if r['km'] is not None and r['km'] <= near]
+    lines.append(f'Left out and further than {near} km (compare the names: a station can sit km from its copy):')
+    lines += [show(r) for r in rows if r['km'] is not None and r['km'] > near and not r['usable']]
+    far = sum(1 for r in rows if r['km'] is not None and r['km'] > near and r['usable'])
+    lines.append(f'Usable and further than {near} km: {far}.')
+    none = [r['name'] for r in rows if r['km'] is None]
+    if none:
+        lines.append(f'No coordinates (not compared): {", ".join(none)}.')
+    return '\n'.join(lines) + '\n'
 
 
 # --- the command line --------------------------------------------------------------------------------------------
@@ -528,7 +810,7 @@ def stations_text(config, assessment) -> str:
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="A Hilltop council's cache, assessment and station tables.")
-    p.add_argument('command', choices=('cache', 'assess', 'stations'))
+    p.add_argument('command', choices=('cache', 'assess', 'stations', 'overlap'))
     p.add_argument('--config', default='config.py', help="the council's config.py (default: ./config.py)")
     span = p.add_mutually_exclusive_group()
     span.add_argument('--days', type=float, help='cache: the last N days of each series')
@@ -539,8 +821,18 @@ def main(argv=None) -> int:
     p.add_argument('--important', help='assess: a text file of SiteIDs or SiteNames, one per line')
     p.add_argument('--as-of', help='assess: the assessment time (default now)')
     p.add_argument('--out', help='assess: the output directory (default assessment/ beside config); stations: the '
-                                 'file (default stations.py beside config)')  # fmt: skip
+                                 'file (default stations.py beside config); overlap: the JSON file (default '
+                                 '~/data/hilltop-surveys/<server>/rain-overlap.json, outside the repo: it names '
+                                 'restricted stations)')  # fmt: skip
+    cat = p.add_mutually_exclusive_group()
+    cat.add_argument('--restricted-toml', help="overlap: the restricted API's access toml ([access] url, client_id, "
+                                               'client_secret), for ESNZ and MetService')  # fmt: skip
+    cat.add_argument('--public-only', action='store_true', help='overlap: compare with the commons only')
+    p.add_argument('--near-km', type=float, default=OVERLAP_NEAR_KM, help='overlap: the distance reported as near')
     args = p.parse_args(argv)
+    if args.command == 'overlap' and not (args.restricted_toml or args.public_only):
+        p.error('overlap needs --restricted-toml FILE (ESNZ and MetService are in the restricted catalogue) or '
+                '--public-only')  # fmt: skip
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s', datefmt='%H:%M:%S')
     config = load_config(args.config)
     here = pathlib.Path(args.config).resolve().parent
@@ -564,6 +856,15 @@ def main(argv=None) -> int:
         a = assess(config, important=important, as_of=args.as_of)
         for path in hilltop_assess.write(a, args.out or here / 'assessment').values():
             print(path)  # noqa: T201 - the command's output
+        return 0
+    if args.command == 'overlap':
+        result = overlap(config, restricted_toml=args.restricted_toml, near_km=args.near_km)
+        print(overlap_text(result))  # noqa: T201 - the command's output
+        server = hilltop._slug(hilltop.server_key(config.BASE_URL, config.HTS))
+        out = pathlib.Path(args.out or f'~/data/hilltop-surveys/{server}/rain-overlap.json').expanduser()
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(result, indent=1, ensure_ascii=False), encoding='utf-8')
+        print(out)  # noqa: T201 - the command's output
         return 0
     a = json.loads((here / 'assessment' / 'assessment.json').read_text(encoding='utf-8'))
     out = pathlib.Path(args.out) if args.out else here / 'stations.py'

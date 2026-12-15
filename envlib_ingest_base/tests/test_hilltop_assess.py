@@ -226,6 +226,52 @@ def test_event_logging_is_flagged_with_its_evidence(fake, tmp_path):  # noqa: F8
     assert props['423']['rainfall_events'] is True and props['128']['rainfall_events'] is False
 
 
+def test_an_event_gauge_is_judged_at_its_subhourly_interval_by_the_event_fit(fake, tmp_path):  # noqa: F811
+    # 0.13.0: Kanakanaia logs 0.5 mm tips at arbitrary seconds with a 0 every 5 min, stamped 2 min 30 s off the grid
+    # (a logger clock offset); Willowflat has the same tips with an hourly 0. The slot fit reads each 0 as a 5-min
+    # total straddling a 10-min boundary and stores nothing at Kanakanaia; tips and heartbeats are instants, so the
+    # event fit keeps every interval there, and almost none at Willowflat (an hourly heartbeat cannot vouch for 10 min)
+    fake.sitelist = SITES
+    fake.measurement_list = fake.measurement_list.replace('</HilltopServer>', RAIN_DS + '</HilltopServer>')
+    rng = np.random.default_rng(5)
+    tips = np.unique(np.datetime64('2026-01-01T12:00', 's') + rng.integers(0, 34 * 86400, 900).astype('timedelta64[s]'))
+    for site, hb in ((KAN, local(5) + np.timedelta64(150, 's')), ('Hikuwai River at Willowflat', local(60))):
+        t = np.concatenate([hb, tips[~np.isin(tips, hb)]])
+        v = np.concatenate([np.zeros(hb.size), np.full(t.size - hb.size, 0.5)])
+        o = np.argsort(t, kind='stable')
+        fake.series[(site, 'Rainfall')] = (t[o], v[o], None)
+    src = HilltopSource('http://hilltop.example/', 'data.hts')
+    rows, _ = src.sites('Rainfall')
+    hilltop.save_sites(rows, tmp_path, SERVER, 'Rainfall', now='2026-02-05T00:00:00')
+    for sid in ('423', '128'):
+        mrow = src.measurement(rows[sid]['SiteName'], 'Rainfall', variable='precipitation', statistic='sum')
+        hilltop.cache_record(src, sid, rows[sid], mrow, tmp_path, start=A, end=B, now='2026-02-05T00:00')
+    groups = {'rain': (('Rainfall',), 'sum')}
+    events = {'Rainfall': {'freq': '10min', 'max_gap': '10min', 'live_gap': '3h'}}
+    a = hilltop_assess.assess(tmp_path, SERVER, groups, candidates=('5min', '10min'), as_of=AS_OF, events=events)
+    kan, wil = (a['sites'][s]['measurements']['Rainfall']['candidates'] for s in ('423', '128'))
+    assert kan['10min']['start'] is not None and kan['10min']['latest_stored_frac'] > 0.99
+    assert kan['10min']['rule'] == 'events at max_gap 10min'
+    assert wil['10min']['start'] is None and wil['10min']['latest_stored_frac'] < 0.2
+    assert 'rule' not in kan['5min']  # the other candidates keep the slot fit
+    assert a['summary']['rain']['10min']['kept'] == ['423']
+    slot = hilltop_assess.assess(tmp_path, SERVER, groups, candidates=('10min',), as_of=AS_OF)
+    assert slot['sites']['423']['measurements']['Rainfall']['candidates']['10min']['start'] is None  # the slot fit
+
+
+def test_a_site_is_judged_only_on_the_measurement_chosen_for_it(cache):
+    # 0.13.0: Willowflat serves 10-min stage (does not fit 5 min) and 5-min flow; chosen under Flow only, its stage is
+    # not measured, so it is kept at 5 min; Kanakanaia, chosen under both, is judged on both as before
+    groups = {'flow_stage': (('Water Level', 'Flow'), 'point')}
+    a = hilltop_assess.assess(cache, SERVER, groups, candidates=('5min',), as_of=AS_OF,
+                              chosen={'Water Level': {'423', '999'}, 'Flow': {'423', '128'}})  # fmt: skip
+    assert set(a['sites']['128']['measurements']) == {'Flow'}
+    assert '128' in a['summary']['flow_stage']['5min']['kept']
+    assert set(a['sites']['423']['measurements']) == {'Water Level', 'Flow'}
+    unchosen = hilltop_assess.assess(cache, SERVER, groups, candidates=('5min',), as_of=AS_OF)
+    assert '128' not in unchosen['summary']['flow_stage']['5min']['kept']
+
+
 def test_a_measurement_a_series_excludes_is_not_assessed_for_that_site(cache):
     # 0.12.1: Willowflat's 10-min stage does not fit 5 min; with its stage excluded by config (as GWRC's lake levels
     # are) the site is judged on its 5-min flow alone, and the excluded measurement is named, never measured

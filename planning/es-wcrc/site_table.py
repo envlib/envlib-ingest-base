@@ -57,16 +57,20 @@ def main(config_path, survey_dir, out):
                         '|---|---|---|---|---|---|---|']  # fmt: skip
     counts = {}
     for key, s in config.SERIES.items():
-        m = s['measurement']
-        rows, _nc, _p = src.site_rows(m)
+        # every name of the series (toolkit 0.13.0: a series may name several measurements)
+        names = hilltop_council.names_of(config, key)
+        rows = {}
+        for m in names:
+            for sid, row in src.site_rows(m)[0].items():
+                rows.setdefault(sid, row)
         excluded = hilltop.site_excluded(s, key)
         for sid, row in sorted(rows.items(), key=lambda kv: kv[1]['SiteName']):
             name = row['SiteName']
             if name in ml:
-                last = max((r.get('To') or '' for r in ml[name] if r['MeasurementName'] == m), default='')
+                last = max((r.get('To') or '' for r in ml[name] if r['MeasurementName'] in names), default='')
             else:
                 live = src.ht.get_measurement_list(name)
-                sel = live[live['MeasurementName'] == m]
+                sel = live[live['MeasurementName'].isin(names)]
                 last = str(sel['To'].max()) if len(sel) else ''
             if last < active:
                 continue

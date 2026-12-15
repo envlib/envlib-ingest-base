@@ -88,6 +88,15 @@ FINAL_AFTER = np.timedelta64(7, 'D')
 
 _US = 'datetime64[us]'
 
+# a series' recorded measurement with no reading for this long, while another of its names at the site has one, is
+# reported by the daily check (review wcrc-names-plan-1, finding 8: inside the 7-day sweep, so a pin and a backfill
+# from the cache heal the hole)
+STALE_CHOICE_DAYS = 1
+
+# the commands that re-record a site's measurement name: `stations` writes the choice the last `assess` resolved, so
+# `assess` comes between (review wcrc-names-code-1, finding 2)
+RUNBOOK = '`hilltop_council cache --sites <SiteID>`, `assess` and `stations`'
+
 
 class SiteRefused(ValueError):  # noqa: N818 - a refusal, not a generic error
     """A site that cannot be used as configured (unknown unit, wrong datasource, ambiguous name)."""
@@ -208,16 +217,23 @@ class HilltopSource:
             logger.info('%s: %d site(s) without coordinates left out: %s', measurement, len(no_coords), no_coords)
         return rows, no_coords, problems
 
-    def measurement(self, site_name, name, *, variable, statistic) -> dict:
-        """The MeasurementList row for ``name`` at ``site_name``, checked, plus ``factor`` (the
-        unit conversion to the envlib unit). Raises ``SiteRefused`` when the row is missing,
-        ambiguous, from the wrong kind of datasource, or in an unknown unit."""
+    def measurement_list(self, site_name):
+        """A site's MeasurementList (a DataFrame). Raises ``FetchError`` on an empty one: a site the SiteList lists
+        under a measurement never has an empty list, so the server failed the request (GWRC answered whole bursts
+        this way, 2026-12-09); it is an error for the streak rule, not a refusal."""
         ml = self.ht.get_measurement_list(site_name)
         if ml.empty:
-            # a site the SiteList lists under a measurement never has an empty list: the server failed the request
-            # (GWRC answered whole bursts this way, 2026-12-09), so it is an error for the streak rule, not a refusal
             msg = f'{site_name!r}: empty MeasurementList (a failed request)'
             raise FetchError(msg)
+        return ml
+
+    def measurement(self, site_name, name, *, variable, statistic, ml=None) -> dict:
+        """The MeasurementList row for ``name`` at ``site_name``, checked, plus ``factor`` (the
+        unit conversion to the envlib unit). Raises ``SiteRefused`` when the row is missing,
+        ambiguous, from the wrong kind of datasource, or in an unknown unit. ``ml``: the site's
+        MeasurementList when the caller has it already (``measurement_list``)."""
+        if ml is None:
+            ml = self.measurement_list(site_name)
         sel = ml[ml['MeasurementName'].str.lower() == name.lower()] if 'MeasurementName' in ml else ml.iloc[0:0]
         if sel.empty:
             msg = f'{site_name!r}: no measurement {name!r}'
@@ -551,61 +567,166 @@ class HilltopAdapter:
     matches config (another unit, another datasource kind) is refused for that run only and reported, and
     the next run fetches it again. Verifying the unit on every fetch is backlog (OPEN_WORK "Verify each
     fetch's unit").
+
+    **A series that names several measurements** (``series_names``, 0.13.0) reads one SiteList per name, and each
+    site is fetched under the name recorded for it in ``measurements`` (``{series_key: {SiteID: {'name', 'listed'}}}``,
+    ``stations.py``'s ``MEASUREMENTS``, written by ``hilltop_council stations`` from ``resolve``). A run never chooses:
+    a SiteList with no rows for a configured name is a failed request (``FetchError``), and a usable site the record
+    does not hold, whose recorded name no longer lists it, or whose listing names differ from the record, is reported
+    in ``drain_alarms`` (the runner alarms) and left as recorded. The daily check also reports a recorded name that has
+    stopped while another listed name runs (``STALE_CHOICE_DAYS``). A series with one name works as before 0.13.0.
     """
 
-    def __init__(self, source: HilltopSource, series: dict, *, usable=None, cache_dir=None):
+    def __init__(self, source: HilltopSource, series: dict, *, usable=None, cache_dir=None, measurements=None):
         self.source = source
         self.series = series
         self.usable = usable or (lambda _sid, row: row.get('DataLicense') == 'CC BY 4.0')
         self.cache_dir = cache_dir
+        self.recorded = measurements or {}
         self._rows = {}
-        self._listed = {}
+        self._names = {}  # series key -> {ref: the measurement name it is fetched under}
+        self._listed = {}  # series key -> {name: every site its SiteList lists, usable or not}
         self._unlisted_factors = {}
         self._unlisted_excluded = {}
+        self._pin_problems = {}
+        self._empty_lists = {}  # series key -> its names whose SiteList had no rows at the last discovery
+        self._alarms = []  # (alarm name, ref, message), drained by the runner
         self.unchecked = {}  # series key -> refs whose last daily check failed to read the MeasurementList
         for key, s in series.items():
             if UNITS.get(s['variable'], {}).get(s['units']) is None:
                 msg = f'series {key!r}: unit {s["units"]!r} is not in hilltop.UNITS for {s["variable"]!r}'
                 raise ValueError(msg)
+            series_names(s, key)  # refuses a malformed name list
+            site_measurements(s, key)  # and a pin to a name the series does not have
             site_factors(s, key)  # refuses a bad factor at construction
             site_excluded(s, key)  # and a malformed exclusion
 
-    def stations(self, key) -> dict:
-        meas = self.series[key]['measurement']
+    def names(self, key) -> list:
+        """The series' measurement names in order of preference (``series_names``, without units)."""
+        return [n for n, _u in series_names(self.series[key], key)]
+
+    def _name_alarm(self, key, ref, msg):
+        """Queue a measurement-name alarm (``drain_alarms``) and log it, so a supervised path that never drains (a
+        create, a backfill) still shows it."""
+        logger.warning('name:%s %s: %s', key, ref, msg)
+        self._alarms.append((f'name:{key}', ref, msg))
+
+    def drain_alarms(self) -> list:
+        """The name alarms since the last call, as ``(alarm name, ref, message)``; the runner raises each."""
+        out, self._alarms = self._alarms, []
+        return out
+
+    def discover(self, key) -> tuple:
+        """Every usable, not excluded site listed under any of the series' names: ``({SiteID: SiteList row},
+        {SiteID: [names listing it, in order]})``. One SiteList per name. SiteID problems (missing, shared within one
+        list, or one SiteID with another name or other coordinates in another list) raise at a usable site and are
+        skipped elsewhere. With several names, a SiteList with no rows is never read as "no site serves it" (a
+        misspelling, a withdrawn sensor or a server that failed; review wcrc-names-plan-1, finding 1). It is a config
+        problem (``config_problems``: ``check`` and the cache command refuse, an update raises an alarm and goes on),
+        and the sites recorded under that name are left out with an alarm, so none moves to another sensor (review
+        wcrc-names-code-1, finding 3; Mike, 2026-12-15)."""
+        names = self.names(key)
         excluded = site_excluded(self.series[key], key)
-        rows, _no_coords, problems = self.source.site_rows(meas)
+        multi = len(names) > 1
+        merged, listing, problems, by_name = {}, {}, [], {}
+        self._empty_lists[key] = []
+        for name in names:
+            rows, no_coords, probs = self.source.site_rows(name)
+            if multi and not rows and not no_coords and not probs:
+                self._empty_lists[key].append(name)
+            by_name[name] = rows
+            problems += [dict(p, measurement=name) for p in probs]
+            for sid, row in rows.items():
+                if sid in merged and (merged[sid]['SiteName'], merged[sid]['lat'], merged[sid]['lon']) != (
+                        row['SiteName'], row['lat'], row['lon']):  # fmt: skip
+                    problems.append({'message': f'SiteID {sid!r} is {merged[sid]["SiteName"]!r} in one SiteList and '
+                                                f'{row["SiteName"]!r} (or elsewhere) in the {name!r} one',
+                                     'site_id': sid, 'rows': [merged[sid], row], 'measurement': name})  # fmt: skip
+                    continue
+                merged.setdefault(sid, row)
+                listing.setdefault(sid, []).append(name)
+        bad = set()
         for p in problems:
             if any(self.usable(p['site_id'], r) and p['site_id'] not in excluded for r in p['rows']):
-                msg = f'{meas}: {p["message"]} (a usable site)'
+                msg = f'{p["measurement"]}: {p["message"]} (a usable site)'
                 raise ValueError(msg)
-            logger.warning('%s: %s; skipped (not a usable site)', meas, p['message'])
-        self._unlisted_factors[key] = sorted(set(site_factors(self.series[key], key)) - set(rows))
-        self._unlisted_excluded[key] = sorted(excluded - set(rows))
+            logger.warning('%s: %s; skipped (not a usable site)', p['measurement'], p['message'])
+            bad.add(p['site_id'])
+        self._listed[key] = by_name  # every listed site, usable or not (the cache saves them for the assessment)
+        listed_any = set(merged)
+        self._unlisted_factors[key] = sorted(set(site_factors(self.series[key], key)) - listed_any)
+        self._unlisted_excluded[key] = sorted(excluded - listed_any)
+        self._pin_problems[key] = resolve(names, site_measurements(self.series[key], key),
+                                          {n: set(r) for n, r in by_name.items()})[1]  # fmt: skip
         for what, sids in (('site_factors', self._unlisted_factors[key]), ('excluded', self._unlisted_excluded[key])):
             if sids:
                 # a warning, never a stop: a council withdrawing one such site must not stop every dataset (code
                 # review mdc-gaps-code-1, finding 2); `check` refuses it (config_problems)
-                logger.warning('%s: %s for SiteID(s) %s, which the SiteList does not list with coordinates', meas,
+                logger.warning('%s: %s for SiteID(s) %s, which the SiteList does not list with coordinates', key,
                                what, sids)  # fmt: skip
-        self._listed[key] = rows  # every listed site, usable or not (the cache saves them for the assessment)
+        keep = {sid: r for sid, r in merged.items()
+                if sid not in bad and self.usable(sid, r) and sid not in excluded}  # fmt: skip
+        return keep, {sid: listing[sid] for sid in keep}
+
+    def stations(self, key) -> dict:
+        rows, listing = self.discover(key)
+        names = self.names(key)
+        if len(names) == 1:
+            chosen = dict.fromkeys(rows, names[0])
+        else:
+            chosen = {}
+            record = self.recorded.get(key, {})
+            pins = site_measurements(self.series[key], key)
+            for sid in rows:
+                rec = record.get(sid)
+                if rec is None:
+                    self._name_alarm(key, sid, f'listed under {listing[sid]} but not in the recorded choice '
+                                     f'(MEASUREMENTS); left out until {RUNBOOK} add it')  # fmt: skip
+                    continue
+                if rec['name'] not in listing[sid]:
+                    self._name_alarm(key, sid, f'its recorded name {rec["name"]!r} no longer lists it (listed under '
+                                     f'{listing[sid]}); left out. To move it: pin a name, then {RUNBOOK} and '
+                                     '`backfill`')  # fmt: skip
+                    continue
+                if listing[sid] != list(rec['listed']) or pins.get(sid, rec['name']) != rec['name']:
+                    pinned = '' if sid not in pins else f' (pinned to {pins[sid]!r})'
+                    self._name_alarm(key, sid, f'listed under {listing[sid]}, recorded under {list(rec["listed"])} '
+                                     f'with {rec["name"]!r}{pinned}: a name was added, withdrawn or pinned since the '
+                                     f'record; still fetched under the recorded name until {RUNBOOK} are run '
+                                     'again')  # fmt: skip
+                chosen[sid] = rec['name']
         # `record`, `check`, the cache command and the backfill all read these rows, so the exclusion holds in each
-        self._rows[key] = {sid: r for sid, r in rows.items() if self.usable(sid, r) and sid not in excluded}
+        self._rows[key] = {sid: rows[sid] for sid in chosen}
+        self._names[key] = chosen
         return stations(self._rows[key])
 
     def config_problems(self, key) -> list:
         """Config that names what the server no longer lists (``runner.check`` refuses on any): a ``site_factors``
-        or ``excluded`` SiteID the SiteList does not list with coordinates. Updates only warn about these."""
+        or ``excluded`` SiteID no SiteList of the series lists with coordinates, or a pin to a name whose SiteList does
+        not list the site. Updates only warn about these."""
         if key not in self._unlisted_factors:
-            self.stations(key)
-        meas = self.series[key]['measurement']
-        return [f'series {key!r}: {what} SiteID {sid!r}, which the {meas!r} SiteList does not list with coordinates'
-                for what, sids in (('site_factors for', self._unlisted_factors[key]),
-                                   ('excluded', self._unlisted_excluded[key]))
-                for sid in sids]  # fmt: skip
+            self.discover(key)
+        names = self.names(key)
+        where = f'the {names[0]!r} SiteList does not list' if len(names) == 1 else f'no SiteList of {names} lists'
+        out = [f'series {key!r}: {what} SiteID {sid!r}, which {where} with coordinates'
+               for what, sids in (('site_factors for', self._unlisted_factors[key]),
+                                  ('excluded', self._unlisted_excluded[key]))
+               for sid in sids]  # fmt: skip
+        out += [f'series {key!r}: the {n!r} SiteList has no sites (a failed request, a withdrawn sensor or a name the '
+                'server does not know); the sites recorded under it are left out'
+                for n in self._empty_lists.get(key, [])]  # fmt: skip
+        return out + [f'series {key!r}: {p}' for p in self._pin_problems.get(key, [])]
 
-    def _row(self, key) -> dict:
+    def _name_of(self, key, ref) -> str:
+        if key not in self._names:
+            self.stations(key)
+        return self._names[key][ref]
+
+    def _row(self, key, ref) -> dict:
         s = self.series[key]
-        return {'MeasurementName': s['measurement'], 'factor': UNITS[s['variable']][s['units']]}
+        name = self._name_of(key, ref)
+        units = dict(series_names(s, key))[name]
+        return {'MeasurementName': name, 'factor': UNITS[s['variable']][units]}
 
     def _site_name(self, key, ref) -> str:
         if key not in self._rows:
@@ -613,10 +734,28 @@ class HilltopAdapter:
         return self._rows[key][ref]['SiteName']
 
     def fetch(self, key, ref, start, end) -> tuple:
-        t, v, q, _nc = self.source.fetch(self._site_name(key, ref), self._row(key), start, end)
+        t, v, q, _nc = self.source.fetch(self._site_name(key, ref), self._row(key, ref), start, end)
         return t, v * site_factor(self.series[key], key, ref), q
 
-    def check(self, key, refs) -> dict:
+    def _stale_choice(self, ml, name, units, now):
+        """A message when ``name``'s last reading (MeasurementList ``To``, server time) is more than
+        ``STALE_CHOICE_DAYS`` old while another of the series' names on the list is within it, else None."""
+        last = {}
+        for row in ml.to_dict('records'):
+            n = next((u for u in units if u.lower() == str(row.get('MeasurementName', '')).lower()), None)
+            to = pd.Timestamp(row['To']) if n is not None and not _missing(row.get('To')) else pd.NaT
+            if not pd.isna(to):  # an empty `To` is no evidence either way (review wcrc-names-code-1, finding 12)
+                last[n] = to.to_datetime64().astype(_US) - self.source._offset
+        cutoff = now - np.timedelta64(STALE_CHOICE_DAYS, 'D')
+        if name not in last or last[name] >= cutoff:
+            return None
+        live = [n for n in units if n != name and n in last and last[n] >= cutoff]
+        if not live:
+            return None
+        return (f'its recorded name {name!r} has no reading since {str(last[name])[:16]} UTC while {live} run: pin '
+                f'one, then {RUNBOOK} and `backfill`')
+
+    def check(self, key, refs, now=None) -> dict:
         """The daily measurement check: ``{ref: reason}`` for each site whose MeasurementList no longer matches config
         (a refusal: the runner alarms and leaves the site out of this run).
 
@@ -624,16 +763,28 @@ class HilltopAdapter:
         `FetchError`) is NOT refused: a failed request says nothing about the site, so it stays in the run, unchecked,
         and is named in ``self.unchecked[key]`` and one warning (0.12.2; reviews gwrc-plan-1 finding 5 and
         gwrc-gate-code-1 finding 9). ``source.max_consecutive_failures`` failures in a row, or failures at more than
-        half the sites, raise: the server is failing, and the runner skips the check for this run."""
+        half the sites, raise: the server is failing, and the runner skips the check for this run.
+
+        With several names (0.13.0), a site whose recorded name is missing from its MeasurementList, or has no reading
+        for ``STALE_CHOICE_DAYS`` while another of the series' names it serves has, is also reported in
+        ``drain_alarms`` (the remedy: pin the other name, ``cache --sites``, ``stations``, ``backfill``); a missing
+        name is refused as before, a stopped one stays in the run."""
         s = self.series[key]
+        units = dict(series_names(s, key))
+        multi = len(units) > 1
+        now = np.datetime64('now', 'us') if now is None else np.datetime64(now, 'us')
         refused, unchecked, streak = {}, [], 0
         for ref in refs:
             site_name = self._site_name(key, ref)  # outside the catch: a lookup error is a bug, not the server's
+            name = self._name_of(key, ref)
             try:
-                m = self.source.measurement(site_name, s['measurement'], variable=s['variable'],
-                                            statistic=s['statistic'])  # fmt: skip
+                ml = self.source.measurement_list(site_name)
+                m = self.source.measurement(site_name, name, variable=s['variable'], statistic=s['statistic'], ml=ml)
             except SiteRefused as e:
                 refused[ref], streak = str(e), 0
+                if multi:
+                    self._name_alarm(key, ref, f'its recorded name {name!r} is refused: {e}. To move it: pin a name, '
+                                     f'then {RUNBOOK} and `backfill`')  # fmt: skip
                 continue
             except Exception:  # a failed request: the site stays unchecked, unless the server is failing
                 streak += 1
@@ -642,8 +793,12 @@ class HilltopAdapter:
                     raise
                 continue
             streak = 0
-            if m.get('Units') != s['units']:
-                refused[ref] = f'units {m.get("Units")!r}, config expects {s["units"]!r}'
+            if not unit_matches(m, s['variable'], units[name]):
+                refused[ref] = f'units {m.get("Units")!r}, config expects {units[name]!r}'
+            elif multi:
+                stale = self._stale_choice(ml, name, units, now)
+                if stale:
+                    self._name_alarm(key, ref, stale)
         self.unchecked[key] = unchecked
         if unchecked:
             logger.warning('%s: %d site(s) not checked (the MeasurementList request failed): %s', key, len(unchecked),
@@ -654,7 +809,7 @@ class HilltopAdapter:
         if self.cache_dir is None:
             msg = 'HilltopAdapter has no cache_dir: record (backfill) reads the raw cache'
             raise ValueError(msg)
-        t, v, q = read_record(self.cache_dir, self.source.server, self.series[key]['measurement'], ref)
+        t, v, q = read_record(self.cache_dir, self.source.server, self._name_of(key, ref), ref)
         keep = np.ones(t.size, bool)
         if start is not None:
             keep &= t >= np.datetime64(start, 'us')
@@ -662,6 +817,92 @@ class HilltopAdapter:
             keep &= t <= np.datetime64(end, 'us')
         # the cache holds values as served times the unit table's factor; the site factor is applied here only
         return t[keep], v[keep] * site_factor(self.series[key], key, ref), q[keep]
+
+
+def series_names(series: dict, key='?') -> list:
+    """A series' measurement names in order of preference, each with its unit: ``[(name, units)]`` (0.13.0).
+
+    ``SERIES[key]['measurement']`` is one name (a string, as before 0.13.0) or a list. A list entry is a name, in the
+    series' ``units``, or ``{'name': ..., 'units': ...}`` for a name served in another unit (GWRC's
+    ``Flow [Water Level for Small Streams]`` in ``l/s``). Refused: an empty list, a name given twice (Hilltop matches
+    names regardless of case) and a unit not in ``UNITS``. The one reader of the key, so every path names the same
+    measurements."""
+    m = series.get('measurement')
+    entries = [m] if isinstance(m, str) else list(m or ())
+    if not entries:
+        msg = f'series {key!r}: measurement needs a name or a list of names'
+        raise ValueError(msg)
+    out, seen = [], set()
+    for e in entries:
+        if isinstance(e, str):
+            name, units = e, series.get('units')
+        elif isinstance(e, dict) and 'name' in e and set(e) <= {'name', 'units'}:
+            name, units = e['name'], e.get('units', series.get('units'))
+        else:
+            msg = f"series {key!r}: a measurement entry is a name or {{'name', 'units'}}, not {e!r}"
+            raise TypeError(msg)
+        if name.lower() in seen:
+            msg = f'series {key!r}: measurement {name!r} is named twice'
+            raise ValueError(msg)
+        if UNITS.get(series.get('variable'), {}).get(units) is None:
+            msg = f'series {key!r}: unit {units!r} of {name!r} is not in hilltop.UNITS for {series.get("variable")!r}'
+            raise ValueError(msg)
+        seen.add(name.lower())
+        out.append((name, units))
+    return out
+
+
+def site_measurements(series: dict, key='?') -> dict:
+    """A series' pins, ``SERIES[key]['site_measurements']`` (``{SiteID: name}``, 0.13.0), checked: a dict, each name
+    one of the series' names (returned as the series spells it). For a site the order would give another sensor
+    (WCRC's Karamea Rv @ Gorge WCRC: the encoder, its Primary, though bubbler 1 is listed first)."""
+    val = series.get('site_measurements') or {}
+    if not isinstance(val, dict):
+        msg = f'series {key!r}: site_measurements needs a dict {{SiteID: name}}, not {val!r}'
+        raise TypeError(msg)
+    names = {n.lower(): n for n, _u in series_names(series, key)}
+    out = {}
+    for sid, name in val.items():
+        if not isinstance(name, str) or name.lower() not in names:
+            msg = (f'series {key!r}: site_measurements pins SiteID {sid!r} to {name!r}, not one of '
+                   f'{list(names.values())}')  # fmt: skip
+            raise ValueError(msg)
+        out[str(sid)] = names[name.lower()]
+    return out
+
+
+def resolve(names, pins, listed, active=None) -> tuple:
+    """THE choice of each site's measurement for a series that names several (0.13.0): one pure function, used by the
+    assessment and recorded in ``stations.py`` (``MEASUREMENTS``); the adapter only follows the record.
+
+    ``names``: the series' names in order of preference; ``pins``: ``{SiteID: name}``; ``listed``: ``{name: SiteIDs
+    its SiteList lists with coordinates}``; ``active``: ``{name: SiteIDs whose cached record under it is active}``.
+    Each listed site takes its pin, else the first name active for it, else the first name listing it. Returns
+    ``({SiteID: {'name': chosen, 'listed': [names listing it, in order]}}, problems)``; a site pinned to a name that
+    does not list it is a problem and is left out."""
+    active = active or {}
+    sids = set().union(*(set(s) for s in listed.values())) if listed else set()
+    out, problems = {}, []
+    for sid in sorted(sids, key=lambda x: (len(x), x)):
+        listing = [n for n in names if sid in listed.get(n, ())]
+        if sid in pins:
+            if pins[sid] not in listing:
+                problems.append(f'SiteID {sid!r} is pinned to {pins[sid]!r}, which does not list it (listed under '
+                                f'{listing})')  # fmt: skip
+                continue
+            chosen = pins[sid]
+        else:
+            chosen = next((n for n in listing if sid in active.get(n, ())), listing[0])
+        out[sid] = {'name': chosen, 'listed': listing}
+    return out, problems
+
+
+def unit_matches(row: dict, variable, units) -> bool:
+    """Whether a MeasurementList row's unit converts as ``units`` does (0.13.0: by the unit table's factor, so
+    ``m3/s`` matches ``m3/sec``; before, the strings had to be equal). The one comparison, in the daily check and in
+    the cache command."""
+    served = UNITS.get(variable, {}).get(row.get('Units'))
+    return served is not None and served == UNITS[variable][units]
 
 
 def site_rule(*, licences=(), unlicensed=(), authorities=(), unattributed=(), excluded=(), name_patterns=(),

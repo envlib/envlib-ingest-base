@@ -42,7 +42,8 @@ def snap(config_path, out):
             ml = lists[name]
             if ml is None or ml.empty:
                 continue
-            sel = ml[ml['MeasurementName'] == s['measurement']]
+            # the site's recorded name when the series names several (toolkit 0.13.0), else the series' one name
+            sel = ml[ml['MeasurementName'] == a._name_of(key, sid)]
             if not sel.empty:
                 newest[f'{key}:{sid}'] = str(pd.Timestamp(sel['To'].max()) - offset)
     end = pd.Timestamp.now(tz='UTC').tz_localize(None)

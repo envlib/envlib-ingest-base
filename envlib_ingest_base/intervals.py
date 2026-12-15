@@ -342,6 +342,28 @@ def fit_report(times, values, *, statistic, freq, slot=None, gap_multiplier=3.0,
     return row
 
 
+def event_fit(times, values, *, freq, max_gap, live_gap, monthly=False):
+    """THE fit rule for an event logger's subhourly sum (0.13.0): of the ``freq`` intervals the event sum keeps when
+    liveness is judged at ``live_gap`` (the series' own ``max_gap``: the logger is running), the share it keeps at
+    ``max_gap`` (the subhourly dataset's, no longer than ``freq``). A gauge whose heartbeat is finer than the interval
+    keeps nearly all; one with an hourly heartbeat keeps the intervals of its storms only. An outage is neutral (it is
+    dead at both gaps), and so is the end of the record (no interval ends after the last reading at either).
+
+    Returns ``{'expected', 'stored', 'stored_frac'}`` (``stored_frac`` None when nothing is expected), or with
+    ``monthly`` one such dict per calendar month (UTC) of the labels, with ``month`` and ``straddled`` (always None:
+    the rows read like ``monthly_fit``'s). Used by the assessment and by the runner's alarm, so the two cannot drift."""
+    te, _ = resample(times, values, statistic='sum', freq=freq, events=True, max_gap=live_gap)
+    ts, _ = resample(times, values, statistic='sum', freq=freq, events=True, max_gap=max_gap)
+
+    def row(ne, ns):
+        return {'expected': int(ne), 'stored': int(ns), 'stored_frac': (ns / ne) if ne else None}
+
+    if not monthly:
+        return row(te.size, ts.size)
+    me, ms = te.astype(_MONTH), ts.astype(_MONTH)
+    return [{'month': str(m), **row((me == m).sum(), (ms == m).sum()), 'straddled': None} for m in np.unique(me)]
+
+
 def subhourly_series(times, values, *, statistic, freq, start=None, slot=None, round_to=None, window_start=None):
     """A station's series at ``freq``: readings from ``start`` (inclusive; None keeps them all), through
     the resampler, marked at the station's ``slot`` for a sum. ``start`` comes from config (the assessment

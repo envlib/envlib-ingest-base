@@ -277,17 +277,22 @@ def test_the_cache_command_chooses_sites_through_the_adapter(monkeypatch, tmp_pa
     class Src:
         server = 's'
 
-        def measurement(self, name, meas, **_kw):
+        def measurement_list(self, name):
             calls.append(name)
+
+        def measurement(self, _name, meas, **_kw):
             return {'MeasurementName': meas, 'Units': 'cumecs'}
 
     class Adapter:
         source = Src()
-        _rows, _listed = {}, {}
 
-        def stations(self, key):
-            self._rows[key] = {'2': {'SiteName': 'Two'}, '10': {'SiteName': 'Ten'}}
-            self._listed[key] = self._rows[key] | {'3': {'SiteName': 'Third party'}}
+        def __init__(self):
+            self._listed = {}
+
+        def discover(self, key):
+            rows = {'2': {'SiteName': 'Two'}, '10': {'SiteName': 'Ten'}}
+            self._listed[key] = {'Flow': rows | {'3': {'SiteName': 'Third party'}}}
+            return rows, {sid: ['Flow'] for sid in rows}
 
     config = types.SimpleNamespace(SERIES={'flow': {'measurement': 'Flow', 'variable': 'streamflow',
                                                     'statistic': 'point', 'units': 'cumecs'}}, CACHE_DIR=tmp_path)
@@ -304,18 +309,24 @@ def _cache_setup(fail):
     class Src:
         server, max_consecutive_failures = 's', 2
 
-        def measurement(self, name, meas, **_kw):
+        def measurement_list(self, name):
             if name in fail:
                 msg = 'No results returned from URL request'
                 raise ValueError(msg)
+
+        def measurement(self, _name, meas, **_kw):
             return {'MeasurementName': meas, 'Units': 'cumecs'}
 
     class Adapter:
         source = Src()
-        _rows, _listed = {}, {}
 
-        def stations(self, key):
-            self._rows[key] = self._listed[key] = {str(i): {'SiteName': f'S{i}'} for i in range(1, 5)}
+        def __init__(self):
+            self._listed = {}
+
+        def discover(self, key):
+            rows = {str(i): {'SiteName': f'S{i}'} for i in range(1, 5)}
+            self._listed[key] = {'Flow': rows}
+            return rows, {sid: ['Flow'] for sid in rows}
 
     config = types.SimpleNamespace(SERIES={'flow': {'measurement': 'Flow', 'variable': 'streamflow',
                                                     'statistic': 'point', 'units': 'cumecs'}})  # fmt: skip
@@ -346,6 +357,9 @@ def _estimate_setup(fetch_fails=()):
     class Src:
         server, max_consecutive_failures, _offset = 's', 2, np.timedelta64(12, 'h')
 
+        def measurement_list(self, name):
+            pass
+
         def measurement(self, name, meas, **_kw):
             to = '1991-12-22 05:15:00' if name == 'S1' else '2026-12-09 10:00:00'
             return {'MeasurementName': meas, 'Units': 'cumecs', 'From': '1980-01-01 00:00:00', 'To': to}
@@ -360,14 +374,18 @@ def _estimate_setup(fetch_fails=()):
 
     class Adapter:
         source = Src()
-        _rows, _listed = {}, {}
 
-        def stations(self, key):
-            self._rows[key] = self._listed[key] = {str(i): {'SiteName': f'S{i}'} for i in range(1, 5)}
+        def __init__(self):
+            self._listed = {}
+
+        def discover(self, key):
+            rows = {str(i): {'SiteName': f'S{i}'} for i in range(1, 5)}
+            self._listed[key] = {'Flow': rows}
+            return rows, {sid: ['Flow'] for sid in rows}
 
     config = types.SimpleNamespace(SERIES={'flow': {'measurement': 'Flow', 'variable': 'streamflow',
                                                     'statistic': 'point', 'units': 'cumecs'}})  # fmt: skip
-    traffic = types.SimpleNamespace(requests=0, bytes=0)
+    traffic =types.SimpleNamespace(requests=0, bytes=0)
     return config, Adapter(), traffic, fetched
 
 

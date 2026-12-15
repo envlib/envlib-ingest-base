@@ -1,0 +1,30 @@
+<?xml version="1.0" ?>
+<HilltopServer>
+<Agency>West Coast Regional Council</Agency>
+<Site Name="Hokitika Rv @ SH6 Br">
+<Altitude>
+</Altitude>
+<Comment>VEGA radar surveyed to NZVD2016</Comment>
+<District>
+</District>
+<FirstSynonym>
+</FirstSynonym>
+<GISTag>
+</GISTag>
+<HIRDS>
+</HIRDS>
+<Inactive>0</Inactive>
+<MetNumber>
+</MetNumber>
+<RecordingAuthority1>WCRC</RecordingAuthority1>
+<RecordingAuthority2>
+</RecordingAuthority2>
+<RiverNumber>
+</RiverNumber>
+<SecondSynonym>
+</SecondSynonym>
+<ShortName>
+</ShortName>
+<SiteID>2093</SiteID>
+</Site>
+</HilltopServer>

@@ -18,3 +18,8 @@ Data: Gisborne District Council, licensed under CC BY 4.0
 - `wharerata_rain_stamps_2023q3.npz`: the stamps (UTC, as minutes since 2023-07-01) of Wharerata
   at Radio Track Rd's `Rainfall` (SiteID 2892, CC BY 4.0), July to September 2023: a 10-min gauge
   that lost about a quarter of its slots in August. Only the stamps are kept; the tests supply values.
+- `es_hamilton_burn_rain_2026-12-09.npz`: Environment Southland's `Rainfall` at Hamilton Burn at Mt Hamilton Road
+  (`http://odp.es.govt.nz/`, `data.hts`, SiteID 1307, `DataLicense` CC BY 4.0) on 2026-12-09 UTC, from the raw cache
+  pulled on 2026-12-14: an event logger, with 0.5 mm tips at arbitrary seconds and a 0 every 5 min (406 readings,
+  59.0 mm, code 0). Arrays `t` (int64 µs UTC), `v` (mm) and `q` (quality code). Data: Environment Southland,
+  licensed under CC BY 4.0.

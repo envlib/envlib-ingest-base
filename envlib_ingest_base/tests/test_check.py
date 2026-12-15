@@ -97,6 +97,19 @@ def test_main_passes_the_publisher_to_check(monkeypatch, tmp_path):
     assert isinstance(seen['publisher'], runner.LocalPublisher)
 
 
+def test_a_local_run_needs_no_member_toml(monkeypatch, tmp_path):
+    # 0.13.0: a local dry run reads the member toml for nothing (its Sentry DSN is ignored there), so a new council's
+    # gate ran before its toml existed only with a stub (OPEN_WORK "A `--local` run needs a member toml")
+    missing = tmp_path / 'no-such.toml'
+    monkeypatch.setenv('ENVLIB_MEMBER_TOML', str(missing))
+    monkeypatch.setattr(runner.sentry_sdk, 'init', lambda **_k: None)
+    monkeypatch.setattr(runner, 'check', lambda _c, _a, **_kw: {})
+    config = make_config(MEMBER_TOML=str(missing))
+    assert runner.main(config, FakeAdapter, ['check', '--local', str(tmp_path)]) == 0
+    with pytest.raises(FileNotFoundError):  # a real run still needs it
+        runner.main(config, FakeAdapter, ['check'])
+
+
 def test_update_and_publish_runs_the_dataset_check_before_the_merge(monkeypatch, tmp_path):
     # the production path of the quality-code refusal (code review mdc-gaps-code-1, finding 6)
     class DS:

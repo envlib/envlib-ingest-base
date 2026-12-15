@@ -240,6 +240,15 @@ stored 1,064 of the 2,393 wet hours that the event sum below finds.
   limit below).
 - **Quality codes:** an interval takes the codes of its own readings and of the readings that bracket it
   (`interval_worst_code(..., events=True, max_gap=...)`).
+- **A reading that ends an outage** (0.13.0): a positive reading after a silence longer than `max_gap` makes its
+  interval absent. It may be a council's total for the silence: MDC fills outages in its tip records with hourly
+  and 15-min totals (code 300). Its stamp cannot place it. A total stamped just after an interval boundary used to
+  be stored whole in that interval when live readings followed it (review `wcrc-names-plan-1`, finding 2). A zero
+  after an outage is the logger coming back, and its interval is judged by coverage alone. Over the 60-day caches
+  of 2026-12 the rule removed no interval at ES (hourly or at 10 min) or MDC. At GWRC it removed 2 hours and at TDC
+  4, and at WCRC (`max_gap` 6 h) 6 hours holding 16.0 mm. Each was the first hour after an outage, closed by a single
+  genuine tip; the cost was accepted (Mike, 2026-12-15). Values already stored stay: an update never removes a stored
+  value, so a rebuild of a dataset can differ from it at such hours.
 
 ```python
 # hourly heartbeats (one late), two tips, then a 150-min silence
@@ -260,6 +269,13 @@ In a council config the mode is declared per series: `SERIES['rain'] = {..., 'lo
   With MDC's heartbeats removed, 1,651 of 2,395 wet hours remain.
 - **Delivery order:** a tip that reaches the server after the heartbeat that follows it reads low until a
   later fetch includes it, and permanently if it arrives more than 7 days late (the real-time products' sweep).
+- **Council totals the outage rule cannot see** (0.13.0): a total after a silence no longer than `max_gap` is
+  summed where its stamp falls. At hourly with a 3-h `max_gap`, such a total is an hour's total after an hour's
+  silence. It can land in the hour after the one it belongs to. A total written among live heartbeat readings has no
+  silence at all and is stored whole wherever its stamp falls, at any interval. A subhourly dataset therefore takes
+  a `max_gap` no longer than its interval (the runner), so only the second kind reaches it.
+- **A daylight-saving hole** (WCRC: the readings of 02:00-03:00 lost when daylight time starts) is a silence
+  like any other: under a 3-h `max_gap` that hour reads dry.
 - **Conflicting stamps:** the Hilltop adapter drops both readings of a stamp served with two different values
   (`hilltop._dedupe`), so a tip and a heartbeat served on one stamp lose the tip, and the hour reads 0.0. MDC's
   pulls recorded no such stamp in 60 days.
@@ -833,9 +849,42 @@ rule. `hilltop.server_key(base_url, hts)` is the cache key.
 - **The cache estimate** (0.12.2) samples only the series that reach into its window. A series that ended before
   the window is listed at 0 days and not requested; GWRC's dead series answer such samples with errors. A failed
   sample is logged and its series skipped, and `max_consecutive_failures` in a row raise.
+- **Several measurement names per series** (0.13.0, plan `wcrc-names-plan-1`). WCRC serves flow and stage under its
+  sensors' names (`Flow (bubbler 1)`, `Stage (radar)`), several at some sites. GWRC, TDC, and TRC serve a few small
+  sites' flow only as `Flow [Flow]`. `SERIES[key]['measurement']` may be a list, in order of preference; an entry is
+  a name, in the series' `units`, or `{'name': ..., 'units': ...}` for a name served in another unit (GWRC's
+  `Flow [Water Level for Small Streams]`, `l/s`). `hilltop.series_names` reads it. `site_measurements = {SiteID:
+  name}` pins a site to one of the names.
+  - **The choice is made once and recorded.** `hilltop.resolve` gives each site its pin, else the first name whose
+    cached record is active, else the first name listing it. A name is active at a site when its last cached reading
+    is within 30 days of the site's freshest name: judged among the site's own records, so an `assess` long after the
+    pull resolves as one right after it. The `cache` command caches every name listing a site (so `--whole` fetches
+    the unchosen names' whole records too: nearly twice the readings at WCRC), and `assess` resolves the sites and
+    judges each one on its chosen name only (`hilltop_assess.assess(chosen=)`).
+    `stations` writes the choice into `stations.py` as `MEASUREMENTS = {series: {SiteID: {'name', 'listed'}}}`, and
+    the council's config passes it on (`MEASUREMENTS = stations.MEASUREMENTS`).
+  - **A run follows the record and never chooses.** Each run reads one SiteList per name. A SiteList with no rows
+    for a configured name is never read as "no site serves it": it is a misspelt name, a withdrawn sensor or a failed
+    server. It is a config problem: `check` and the `cache` command refuse it, and an update raises an alarm and goes
+    on. The sites recorded under that name are left out, and no site moves to another sensor (review
+    `wcrc-names-code-1`, finding 3). A usable site not in the record, or whose recorded name no longer lists it, is
+    left out. A site whose listing names differ from the record keeps
+    its recorded name. Each of these raises an alarm (`name:<series>`), as does a SiteID that is another site in
+    another SiteList (at a usable site that raises, as a shared SiteID does).
+  - **The daily check** also raises an alarm when a site's recorded name has had no reading for a day
+    (`STALE_CHOICE_DAYS`; MeasurementList `To`, in server time) while another of the series' names there has one.
+    The site stays in the run. A recorded name missing from the MeasurementList is refused for the run, as before,
+    and raises the same alarm. The remedy for either: pin the live name, then `cache --sites`, `assess`, `stations`
+    and a `backfill` from the cache. `stations` writes the choice the last `assess` resolved, so a pin takes effect
+    only through `assess`. The deep sweep cannot heal a hole older than 7 days.
+  - **Sensors differ.** A list or pin change moves a station to another sensor, and the record shows a step at the
+    seam (WCRC's Buller Rv @ Woolfs: bubbler 1's flow runs a median 13 % above bubbler 2's over 60 days).
+  - **Units by factor** (0.13.0). The daily check and the `cache` command compare a served unit by its factor
+    in `UNITS` (`hilltop.unit_matches`), so `m3/s` matches `m3/sec`; until 0.12.2 the strings had to be equal. Fetch
+    converts with the factor of the name's own unit. A series with one name works as before.
 
 **A council repo as config** (0.12.0, `hilltop_council`). `hilltop_council.datasets(owner=, abbrev=, council=,
-region=, attribution=, interval=, subhourly=, stations=, encodings=)` builds a council's `DATASETS`: flow,
+region=, attribution=, interval=, subhourly=, stations=, encodings=, subhourly_max_gap=)` builds a council's `DATASETS`: flow,
 stage, and rain hourly, and the subhourly ones it chose. Their metadata is GDC's pattern. The identity fields
 are hashed into the dataset ids, so fixtures of GDC's six and MDC's five definitions pin its output. It
 refuses an `encodings` key that is not a variable, and a `stations.py` whose tables carry other names (an
@@ -846,10 +895,22 @@ reads the council's `config.py`, and writes an empty `stations.py` first when th
 python -m envlib_ingest_base.hilltop_council cache --config config.py --estimate --days 60   # then without --estimate
 python -m envlib_ingest_base.hilltop_council assess --config config.py      # assessment/, groups from DATASETS
 python -m envlib_ingest_base.hilltop_council stations --config config.py    # stations.py: SLOTS, tables, HISTORY_START
+python -m envlib_ingest_base.hilltop_council overlap --config config.py --restricted-toml ~/.envlib/restricted-api.toml
 ```
 
-`cache` chooses sites through the adapter's own `stations()`, so the cache, the runner, and the assessment share
-one rule. `stations` writes no SLOTS for an event series. It writes `HISTORY_START`, the first whole UTC day of
+`cache` chooses sites through the adapter's own `discover()`, so the cache, the runner, and the assessment share
+one rule.
+
+`overlap` (0.13.0; it replaces `planning/*/rain_overlap.py`) lists every rain gauge the council's server lists beside
+the nearest sensor-recorded hourly rain station of another owner in envlib. The list holds the gauges config leaves
+out and the gauges without coordinates too. The stations are found through the API's `/catalogue`, so the simulated rain of the WRF hindcast is left
+out. A council server carries other networks' gauges (FENZ's, ESNZ's, MetService's, a neighbour council's), often
+without an authority, and a station can sit kilometres from its copy, so read the names as well as the distances.
+ESNZ's and MetService's stations are in the restricted catalogue. So the command needs `--restricted-toml` (the
+restricted API's access toml, `[access]` `url`, `client_id`, `client_secret`, never printed) or `--public-only`,
+and the report names the catalogues it consulted. No request follows a redirect, so the access headers never
+reach another host. The JSON names restricted stations, so it goes outside the repo by default
+(`~/data/hilltop-surveys/<server>/rain-overlap.json`). `stations` writes no SLOTS for an event series. It writes `HISTORY_START`, the first whole UTC day of
 the raw cache: the datasets' only history. Each subhourly station starts at the later of
 `HISTORY_START` and its own assessed start, so a site cached further back never drags another into a period
 judged unfit. `stations` refuses on a host without the raw cache. With `HISTORY_START` in config, `ingest.py
@@ -888,7 +949,8 @@ sys.exit(runner.main(config, make_adapter))   # python ingest.py [update|create|
   --stations A,B` (supervised) merges history from the adapter's record store into the live dataset; from
   0.12.0 `--stations all` takes the dataset's table or every usable site, and without `--start` the start is
   `config.HISTORY_START` (logged). `check` is a dry run. `--local DIR` publishes to local cfdb files instead
-  of the commons, and reports nothing to Sentry.
+  of the commons, and reports nothing to Sentry. From 0.13.0 it reads no member toml, so a new council's local gate
+  runs before its toml exists.
 - **`check`** (0.12.0) prints each dataset's config `dataset_version_id` beside the stored one (None until
   created; a difference means an update would refuse, and `check` exits 1). Outside `--local` it also probes
   the member key: ebooklet's write test puts and deletes one 1-byte object inside each dataset's namespace
@@ -920,10 +982,19 @@ sys.exit(runner.main(config, make_adapter))   # python ingest.py [update|create|
   unranked code as missing and log it; a backfill raises on one.
 - **Event series** (0.12.0). A series declared `'logging': 'events'` with a `max_gap` (a tipping bucket that
   logs each tip, `resample`'s `events=True`) is summed by the event rule in every dataset built from it. It has
-  no `SLOTS` and no alarm. These are refused at start-up and in `check`: a series whose statistic is not
-  `sum`, a missing `max_gap`, a `max_gap` longer than `LEAD_HOURS`, `SLOTS` for the series, and a subhourly
-  dataset built from it. A council's own slot totals inside an event record (a code-300 fill, say) are summed
-  right at an hour, but one short interval would hold a whole total.
+  no `SLOTS`. These are refused at start-up and in `check`: a series whose statistic is not `sum`, a missing
+  `max_gap`, a `max_gap` longer than `LEAD_HOURS`, and `SLOTS` for the series.
+- **Event series at a subhourly interval** (0.13.0; refused before). A subhourly dataset built from an event series
+  declares its own `max_gap`, no longer than its interval (`DATASETS[name]['max_gap']`;
+  `hilltop_council.datasets(..., subhourly_max_gap='10min')` sets it on the rain dataset). The hourly datasets keep
+  the series' `max_gap`. Refused: a subhourly event dataset without its own `max_gap` or with a longer one, and a
+  dataset `max_gap` on a slot series or on an hourly-or-longer dataset. With a 5-min heartbeat (ES's gauges), a
+  10-min sum at `max_gap` 10 min stores 354,308 intervals over 60 days, against 354,446 at 3 h. Its station table
+  is judged by `intervals.event_fit`: of the intervals the event sum keeps at the series' `max_gap` (the logger
+  is running), the share it keeps at the dataset's. An hourly heartbeat keeps the storms only and is left out. The
+  slot fit is not used here: it reads each heartbeat as a slot total and would leave out a 5-min heartbeat stamped
+  off the grid. The station alarm uses the same share, from the window's start to the station's last reading. See
+  `resample`'s `events=True` for the council-total limit.
 - **The alarm.** Every station of a subhourly dataset is checked on every update: for a sum or a point,
   `intervals.fit_report` (a straddled interval, or a stored share below 0.9); for a mean, logging coarser than
   the dataset's interval. It is a log line and one Sentry warning per station, fingerprinted so repeats group.

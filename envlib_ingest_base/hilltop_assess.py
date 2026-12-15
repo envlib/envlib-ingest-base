@@ -32,7 +32,14 @@ import pathlib
 import numpy as np
 
 from envlib_ingest_base import hilltop
-from envlib_ingest_base.intervals import EVENT_SHARE_FLAG, current_interval, event_share, monthly_fit, propose_start
+from envlib_ingest_base.intervals import (
+    EVENT_SHARE_FLAG,
+    current_interval,
+    event_fit,
+    event_share,
+    monthly_fit,
+    propose_start,
+)
 from envlib_ingest_base.resample import _freq_us
 
 # flow and stage are time-weighted means (Mike, 2026-12-01), judged by the mean's one fit rule (0.12.0); a council
@@ -92,7 +99,11 @@ def _event_evidence(t, v) -> dict:
     }
 
 
-def _measure_site(cache_dir, server, measurement, site_id, statistic, candidates, *, threshold, floor, factor=1.0):
+def _measure_site(cache_dir, server, measurement, site_id, statistic, candidates, *, threshold, floor, factor=1.0,
+                  event=None):  # fmt: skip
+    """One site's record under one measurement. ``event`` (``{'freq', 'max_gap', 'live_gap'}``, 0.13.0): the
+    measurement logs events and feeds a subhourly dataset at ``freq``, so that candidate is judged by the event fit
+    (``intervals.event_fit``) at the dataset's ``max_gap``; the other candidates keep the slot fit."""
     t, v, _q = hilltop.read_record(cache_dir, server, measurement, site_id)
     if t.size == 0:
         return None
@@ -119,8 +130,12 @@ def _measure_site(cache_dir, server, measurement, site_id, statistic, candidates
         out |= _event_evidence(t, v)
     monthly_any = None
     for cand in candidates:
-        monthly = monthly_fit(t, v, statistic=statistic, freq=cand, slot=slot)
-        monthly_any = monthly
+        by_events = event is not None and cand == event['freq']
+        if by_events:
+            monthly = event_fit(t, v, freq=cand, max_gap=event['max_gap'], live_gap=event['live_gap'], monthly=True)
+        else:
+            monthly = monthly_fit(t, v, statistic=statistic, freq=cand, slot=slot)
+            monthly_any = monthly
         start = propose_start(monthly, threshold=threshold, floor=floor)
         if statistic == 'mean' and (current is None or current > _freq_us(cand) / 1e6):
             # a mean fits only logging at or finer than the interval: a station that logs coarser NOW gets no start,
@@ -132,13 +147,18 @@ def _measure_site(cache_dir, server, measurement, site_id, statistic, candidates
             'latest_stored_frac': judged[-1]['stored_frac'] if judged else None,
             'monthly': [{k: r[k] for k in ('month', 'stored_frac', 'straddled')} for r in monthly],
         }
+        if by_events:
+            out['candidates'][cand]['rule'] = f'events at max_gap {event["max_gap"]}'
+    if monthly_any is None:  # every candidate judged by events: the logging eras still come from the slot measure
+        monthly_any = monthly_fit(t, v, statistic=statistic, freq=candidates[0], slot=slot)
     out['monthly'] = [{k: r[k] for k in ('month', 'n', 'modal_interval_s', 'on_grid_frac')} for r in monthly_any]
     out['eras'] = _eras(monthly_any)
     return out
 
 
 def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATES, active_days=30, as_of=None,
-           threshold=0.9, floor=0.5, licences=LICENCES, usable=None, factors=None, excluded=None) -> dict:  # fmt: skip
+           threshold=0.9, floor=0.5, licences=LICENCES, usable=None, factors=None, excluded=None, events=None,
+           chosen=None) -> dict:  # fmt: skip
     """The assessment as a dict (see the module docstring); ``write`` saves its three files.
 
     A site may be published when its ``DataLicense`` is one of ``licences``, or, when ``usable`` is
@@ -151,8 +171,17 @@ def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATE
 
     ``excluded`` (``{measurement: {site_id}}``): each series' exclusions (``hilltop.site_excluded``). An excluded
     measurement is not measured for that site and is named in the site's ``excluded``; the site is judged on its
-    other measurements in the group, and is left out with the reason "excluded by config" when it has none."""
+    other measurements in the group, and is left out with the reason "excluded by config" when it has none.
+
+    ``events`` (``{measurement: {'freq', 'max_gap', 'live_gap'}}``, 0.13.0): event-logged measurements feeding a
+    subhourly dataset, judged at that interval by the event fit (``_measure_site``).
+
+    ``chosen`` (``{measurement: {site_id}}``, 0.13.0): for a series that names several measurements, the sites whose
+    resolved name is each one (``hilltop.resolve``). A site listed under a measurement not chosen for it is neither
+    measured nor reported under that measurement: it is judged on its chosen one."""
     groups = GROUPS if groups is None else groups
+    events = events or {}
+    chosen = {m: {str(s) for s in ids} for m, ids in (chosen or {}).items()}
     factors = factors or {}
     excluded = {m: {str(s) for s in ids} for m, ids in (excluded or {}).items()}
     as_of = np.datetime64('now', 'us') if as_of is None else np.datetime64(as_of, 'us')
@@ -162,6 +191,8 @@ def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATE
     for gname, (measurements, statistic) in groups.items():
         for m in measurements:
             for sid, row in _latest_sites(cache_dir, server, m).items():
+                if m in chosen and sid not in chosen[m]:
+                    continue  # judged on the measurement resolved for it
                 site = sites.setdefault(sid, {
                     'site_id': sid, 'name': row['SiteName'], 'lat': row['lat'], 'lon': row['lon'],
                     'owner': row.get('RecordingAuthority1'), 'licence': row.get('DataLicense'),
@@ -173,7 +204,7 @@ def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATE
                     site['excluded'][m] = gname
                     continue
                 res = _measure_site(cache_dir, server, m, sid, statistic, candidates, threshold=threshold, floor=floor,
-                                    factor=float(factors.get(m, {}).get(sid, 1.0)))  # fmt: skip
+                                    factor=float(factors.get(m, {}).get(sid, 1.0)), event=events.get(m))  # fmt: skip
                 if res is None:
                     # served by the SiteList but nothing cached: a reason, never a silent omission
                     site['uncached'][m] = gname
@@ -220,6 +251,8 @@ def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATE
             'rule': rule,
             'factors': {m: dict(f) for m, f in factors.items()},
             'excluded': {m: sorted(ids, key=lambda x: (len(x), x)) for m, ids in excluded.items()},
+            **({'events': events} if events else {}),
+            **({'chosen': {m: sorted(ids, key=lambda x: (len(x), x)) for m, ids in chosen.items()}} if chosen else {}),
             'sites': sites,
             'summary': summary,
         }

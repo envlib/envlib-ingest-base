@@ -457,9 +457,13 @@ def _resample_events(
     heartbeat). Through the Hilltop adapter they never arrive: ``hilltop._dedupe`` drops an exact repeat, and both
     readings of a stamp served with two values, so a tip on a heartbeat's stamp is lost there (README, limits).
 
+    A positive reading that ends a silence longer than ``max_gap`` makes its interval missing (0.13.0): it may be
+    a council-made total for the silence, which no stamp can place.
+
     Limits: a dead stretch up to ``max_gap`` reads dry; a logger without heartbeats loses its dry hours and
     the wet hours next to its silences; a tip delivered after the heartbeat that follows it reads low until
-    a later fetch includes it."""
+    a later fetch includes it; a council-made total after a silence no longer than ``max_gap``, or written among
+    live heartbeats, is summed where its stamp falls."""
     del gap_multiplier  # the event sum's gap is absolute
     if max_gap is None:
         msg = 'the event sum needs max_gap (the longest silence that is still a live logger)'
@@ -483,6 +487,12 @@ def _resample_events(
     sums = np.bincount(inv, weights=v)
     cl, cov = _alive_coverage(t, freq_us, gap_us)
     keep = (cov >= min_coverage * freq_us) & (cl != _first_label(t, freq_us))
+    # a positive reading that ends a silence longer than max_gap cannot be placed: it may be a council's total for
+    # the silence (MDC's code-300 stretches), and stamped just after a boundary it would sit whole in an interval the
+    # live readings after it make known (review wcrc-names-plan-1, finding 2). Its interval is missing.
+    ends_dead = np.concatenate(([False], np.diff(t) > gap_us)) & (v > 0)
+    if ends_dead.any():
+        keep &= ~np.isin(cl, lab[ends_dead])
     cl = cl[keep]
     pos = np.clip(np.searchsorted(ul, cl), 0, ul.size - 1)
     vals = np.where(ul[pos] == cl, sums[pos], 0.0)

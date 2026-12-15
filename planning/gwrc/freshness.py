@@ -20,7 +20,7 @@ for key, s in config.SERIES.items():
         ml = seen[name]
         if ml is None or ml.empty:
             continue
-        sel = ml[ml['MeasurementName'] == s['measurement']]
+        sel = ml[ml['MeasurementName'] == a._name_of(key, sid)]  # toolkit 0.13.0: the site's recorded name
         if sel.empty:
             continue
         to_utc = pd.Timestamp(sel['To'].max()) - pd.Timedelta(hours=12)

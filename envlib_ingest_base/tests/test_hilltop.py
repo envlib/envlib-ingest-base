@@ -61,6 +61,8 @@ class FakeHilltop:
         self.errors = {}  # (site, measurement) -> server error text for every GetData
         self.sitelist = _fixture('sitelist_water_level.xml')
         self.measurement_list = _fixture('measurementlist_kanakanaia.xml')
+        self.sitelists = {}  # measurement -> SiteList XML, where it differs from `sitelist` (0.13.0)
+        self.measurement_lists = {}  # site -> MeasurementList XML, where it differs from `measurement_list`
         self.requests = []
 
     def __call__(self, url, timeout=60, **kwargs):  # noqa: ARG002 - hilltop-py's signature
@@ -68,9 +70,9 @@ class FakeHilltop:
         self.requests.append(q)
         req = q['Request']
         if req == 'SiteList':
-            return ET.fromstring(self.sitelist.encode('utf-8'))
+            return ET.fromstring(self.sitelists.get(q.get('Measurement'), self.sitelist).encode('utf-8'))
         if req == 'MeasurementList':
-            return ET.fromstring(self.measurement_list.encode('utf-8'))
+            return ET.fromstring(self.measurement_lists.get(q.get('Site'), self.measurement_list).encode('utf-8'))
         key = (q['Site'], q['Measurement'])
         if key in self.errors:
             return ET.fromstring(f'<HilltopServer><Error>{self.errors[key]}</Error></HilltopServer>')
