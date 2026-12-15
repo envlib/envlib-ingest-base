@@ -817,6 +817,65 @@ No plan, by Mike's agreement: the feed needed no code change. The evidence and t
   the window missing or different, and no station or row lost against the baselines (logs in
   `planning/feed-tdc-trc/README.md`). `gdc` and `gwrc` ran on 0.3 with exit 0.
 
+## ES and WCRC (2026-12-15)
+
+Environment Southland (ES) and West Coast Regional Council (WCRC) were surveyed together. ES is config-only and goes
+first. WCRC serves flow and stage under sensor names (`Flow (bubbler 1)`, `Stage (radar)`), so it waits for the
+toolkit item "Per-site measurement names" (Mike, 2026-12-15). The survey's scripts and their results are in
+`planning/es-wcrc/README.md`; ES's survey, site decisions, and assessment are in `envlib-ingest-es/assessment/README.md`.
+
+- **Rulings for ES (Mike, 2026-12-15).** Owner `es`. CC BY 4.0: most of ES's sites carry it as their Hilltop
+  `DataLicense`, and LAWA states it for all the data it republishes. Sites approved on the map. Few are left out: NIWA's
+  and AgResearch's rain gauges, Milford Sound, and an estuary and a lagoon from stage. Four rain gauges whose
+  SiteInfo cites a NIWA site number are ES's: none is near an envlib ESNZ station. 10-min flow and stage; rain hourly
+  as events with `max_gap` 3 h. Stage's encoding top 1000 m. ES's levels at 13 sites are elevations (each within 13 m
+  of its SiteInfo `Altitude`; Mataura River at Gore names "MSL Bluff 1955"), so the stage dataset mixes those with
+  local gauge datums, as ES serves them.
+- **10-min rain waits for the toolkit.** Mike chose it, and ES's 5-min heartbeat supports it (the 10-min event sums add
+  up to the hourly ones in all 58,994 complete hours of the cache). But toolkit 0.12.2 refuses an event-logged series
+  feeding a subhourly dataset, so it is the tracker item "Subhourly sums of event-logged rain".
+- **A `--local` run needs a member toml.** The runner reads `ENVLIB_MEMBER_TOML` for the Sentry DSN, and a local run then
+  ignores the DSN. ES's gate used a stub with an empty `[member]` section (`~/data/es-gate-2026-12-15/stub-member.toml`),
+  before Mike created `~/.envlib/es.toml`.
+- **The gate** (`~/data/es-gate-2026-12-15/`; local build on 0.12.2 with a cache refreshed just before it, `create`
+  first stamp 2026-12-07T21:00; logs in `logs/`, the first build's in `run1/`). Tethys holds ES's hourly flow and
+  rain (bucket `es-hilltop`) but no stage, so the gate ran on a copy of the dump without stage (`dump-no-stage/`), and
+  stage was checked against ES's raw readings instead.
+  - **envlib against its own raw readings: passes.** Rain equals the sum of its raw readings in every hour (criterion
+    2), and no hour wet in the raw record and alive is absent (criterion 3). Flow and stage equal an independent
+    trapezoid mean of the raw readings (`planning/es-wcrc/raw_mean_check.py`) in all judged hours but one (8,013 of
+    8,014 flow, 8,514 of 8,515 stage). The one is Oreti River at Three Kings at 2026-12-10T21:00, where a burst of
+    readings seconds apart makes the toolkit's documented gap rule treat a stretch as a hole: `resample` gives
+    envlib's value with its default rule and the check's with a fixed 1 h `max_gap`. Shifting every label by an hour
+    makes the check fail at 8,006 flow hours.
+  - **Flow against tethys: fails criterion 5.** 233 of 8,015 recent hours differ by more than one stored step, at a
+    median relative difference of 0.05 %, during the 9-11 December flood (the Waiau at Clifden near 1,500 m³/s). Five
+    stations are over their allowance. Tethys's own hourly mean (`planning/es-wcrc/tethys_mean_check.py`, restating
+    `discrete_resample`) reproduces tethys better than envlib does, but not at every hour.
+  - **Rain against tethys: fails criterion 4.** 63 "other" hours against a limit of 52, each with rain in envlib and
+    0 mm in tethys; 29 are at Upper Waikaia at Hyde Rock. Tethys's own rain rule, run on today's raw readings, gives
+    rain in all 63 (`planning/es-wcrc/rain_other_check.py`), so the readings were not on ES's server in that form when
+    tethys last fetched those hours. Their quality codes are ES's usual ones (all 0). The mechanism is not named.
+  - **Ruled (Mike, 2026-12-15):** go-live rests on envlib against ES's own raw readings. The differences against
+    tethys are tethys's, and tethys's ES extraction is not repaired: the feed replaces it.
+  - **Planted defects:** 11 of 11 caught on ES's data. `checks/gate_plants.py` then stopped at its flow-and-stage
+    shift plant: that plant assumes a stage dataset.
+- **Go-live (2026-12-15).** `create` by Mike (2026-12-14 21:36-21:38 UTC): five datasets, first stamp
+  2026-12-07T21:00, and `check` then found all five stored ids matching config. The member toml's `db_url` ends in
+  its `bucket`/`db_key` (`es-env`, `envlib/es-env`), checked before `create`. History backfills by Claude at Mike's
+  request (`--stations all` from 2026-10-16, `--end` the first stamp plus one interval): 48, 51, and 41 hourly
+  stations and 48 and 51 10-min stations, `kept_existing_differs` 0 and `qc_rejected` 0 in every one
+  (`~/data/es-gate-2026-12-15/logs/backfill-live.log`).
+- **The cron minute: :34** (Mike, 2026-12-15). Arrival snapshots every 5 min after 22:00 UTC on 2026-12-14
+  (`planning/tdc-trc/arrival.py`, `~/data/es-gate-2026-12-15/arrival.jsonl`): flow and stage reached 98 % of active
+  series by :17, and rain reached 98 % in a second batch between :22 and :27. No more arrived by :32.
+- **Live (2026-12-14 23:34 UTC).** Stack `es-env-envlib` deployed by Mike (image `envlib-ingest-es:0.1`, secret
+  `es_toml`, `DEEP_UTC_HOUR` 17). The first run (23:34:08-23:39:24 UTC, task `Complete`) merged and published all five
+  datasets with `qc_rejected` 0 and `kept_existing_differs` 0; the hourly datasets then ended at 22:00 UTC, the last
+  complete hour, and the 10-min ones at 23:10. The run took about 5 min on the swarm (60-218 s locally), mostly the rain
+  fetch over 109 usable gauges, most of them inactive. Read-only checks on uswest11 (`docker service ps`, `docker
+  service logs`).
+
 ## The tracker item's detail (moved from OPEN_WORK 2026-12-03, verbatim)
 
 These sub-bullets of the OPEN_WORK item "Move the Hilltop councils from tethys to envlib, and keep tethys fed until its last consumer moves" were moved here unchanged when the item passed the tracker's size limit. The item keeps a short version, its statuses and its close-check.
