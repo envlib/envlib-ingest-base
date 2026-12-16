@@ -1,6 +1,7 @@
 # Toolkit 0.13.0: per-site measurement names, the rain overlap command and subhourly event rain (2026-12-15)
 
-The evidence behind the plan for the OPEN_WORK item "Per-site measurement names" (WCRC waits for it) and its companions.
+The evidence behind the plan for the OPEN_WORK item "Per-site measurement names" and its companions, released in toolkit
+0.13.0 on 2026-12-15 (the items closed 2026-12-16; their entries are in `OPEN_WORK_DONE.md`).
 The plan was reviewed in round `wcrc-names-plan-1`; its reports and synthesis are in
 `~/git/ai-review-harness/results/wcrc-names-plan-1/`, and `review-brief.md` is the brief both arms received. The `.log` files are git-ignored by pattern and are
 added with `git add -f`.

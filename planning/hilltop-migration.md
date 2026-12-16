@@ -876,6 +876,57 @@ toolkit item "Per-site measurement names" (Mike, 2026-12-15). The survey's scrip
   fetch over 109 usable gauges, most of them inactive. Read-only checks on uswest11 (`docker service ps`, `docker
   service logs`).
 
+## Toolkit 0.13.0, ES's 10-min rain and WCRC's draft (2026-12-15/16)
+
+**The toolkit change** WCRC waited for was released as envlib-ingest-base 0.13.0 on 2026-12-15 (the published wheel
+equals the reviewed tree). The plan, its two review rounds (`wcrc-names-plan-1`, `wcrc-names-code-1`: Fable and Sonnet
+on `claude-api`), the rulings and every check are in `planning/wcrc-toolkit/README.md`. In short:
+
+- **Several measurement names per series.** A series lists its names in order of preference; `site_measurements` pins
+  exceptions; `assess` resolves each site, and `stations` records the choice in `stations.py` (`MEASUREMENTS`). A run
+  follows the record and alarms on a change; an empty SiteList for a configured name is a config problem. The runbook
+  for a name alarm: pin, `cache --sites`, `assess`, `stations`, `backfill`.
+- **Event rain at a subhourly interval.** The dataset declares its own `max_gap`, no longer than the interval. An outage
+  clause applies too: a positive reading that ends a silence longer than `max_gap` makes its interval missing, in every event
+  dataset (Mike accepted its cost: the first hour after an outage when a genuine tip closes it).
+- **`hilltop_council overlap`** replaces `planning/*/rain_overlap.py`; `--local` runs read no member toml.
+
+**ES's 10-min rain** (Mike, 2026-12-15). Config and image `envlib-ingest-es:0.2` (toolkit 0.13.0); Mike created
+`precipitation_10min` (first stamp 2026-12-08T08:00) and the history was backfilled from the cache (41 gauges,
+`kept_existing_differs` 0; the live dataset equals a direct resample of the raw cache, 314,858 intervals and 9,387.0
+mm; `~/data/es-10min-gate-2026-12-15/`). Since about 05:00 UTC on 2026-12-15, 9 of the 41 gauges deliver part of their
+heartbeats hours late; the station fit alarm fires at them every run, and 10-min intervals fill when the readings
+arrive (within the 6-h window by the hourly runs, else by the deep sweep). Tracked as "Sentry noise from late-delivered
+heartbeats in a 10-min event rain dataset".
+
+**ES's tethys feed cutover** is not done: row `es` is committed in tethys-extraction-envlib, `es-env-raw` still runs,
+and the feed services are on image 0.3. The steps are in `planning/feed-es/README.md`; ES's first 7-day sweep, which
+the cutover waited for, has run.
+
+### WCRC
+
+The draft repo `envlib-ingest-wcrc` (`config.py`, `ingest.py`, `stations.py`, `assessment/`) holds Mike's rulings of
+2026-12-15, recorded in its `assessment/README.md`: the sites on WCRC's own "DO NOT USE" list left out; the order
+bubbler 1, radar, encoder, bubbler 2, plain, with pins at Karamea Rv @ Gorge WCRC (encoder), Arnold Rv @ Moana (stage,
+radar) and Inangahua Rv @ Landing (bubbler 2); rain's `max_gap` 7 h with `LEAD_HOURS` 7; flow and stage at 15 min;
+rain hourly only; CC BY 4.0; the deep sweep at 18 UTC. Built from a 60-day cache (2026-12-15 02:48 UTC): 20 flow, 37
+stage, and 34 rain stations hourly, 18 and 31 at 15 min; `check --local` raises no refusal and no name alarm. The
+proposed sites are in `assessment/sites-proposed.geojson` and `.md`.
+
+The go-live steps, in order:
+
+1. Mike reviews `assessment/sites-proposed.geojson`.
+2. The clock: three radar sites stamped ahead of NZST (Little Wanganui Rv @ SH67, Kokatahi Rv @ Kaniere Kowhitirangi Br,
+   Arnold Rv @ Moana; review `wcrc-names-plan-1`, finding 3). Two snapshots of `To − now` with zero allowance at every
+   kept site; a site stamping ahead is left out or offset.
+3. Reefton @ Township against ESNZ's Reefton (0.14 km; `hilltop_council overlap`): compare their values.
+4. The local gate against tethys's `west-coast-env` (flow and rain; no stage there: ES's route).
+5. A member toml and bucket; `create` (Mike); the history backfills (`--end` the first stamp plus one interval).
+6. The Dockerfile, compose, and swarm files (as ES's); the cron minute from arrival snapshots; the image; the deploy.
+7. Later, WCRC's tethys feed row.
+
+A question for WCRC: Kokatahi Rv @ Middle Branch Rd's bubbler 1 runs up to 0.92 m below its radar in rises.
+
 ## The tracker item's detail (moved from OPEN_WORK 2026-12-03, verbatim)
 
 These sub-bullets of the OPEN_WORK item "Move the Hilltop councils from tethys to envlib, and keep tethys fed until its last consumer moves" were moved here unchanged when the item passed the tracker's size limit. The item keeps a short version, its statuses and its close-check.

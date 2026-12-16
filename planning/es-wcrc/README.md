@@ -50,7 +50,8 @@ WCRC datasets say CC BY 4.0.
 ## Rulings (Mike, 2026-12-15)
 
 - ES goes first, config-only. WCRC waits for the toolkit item "Per-site measurement names", which needs a plan, so it
-  goes live once, whole.
+  goes live once, whole. (Released in toolkit 0.13.0 on 2026-12-15, with `rain_overlap.py` as `hilltop_council
+  overlap`; the record is `../wcrc-toolkit/README.md`.)
 - `rain_overlap.py` moves into the toolkit with that plan. This is its second use, and the survey item says a second
   use moves it.
 - WCRC's joint authorities (`NIWA/WCRC`, `WCRC/NIWA`) are used unless something clearly says otherwise.

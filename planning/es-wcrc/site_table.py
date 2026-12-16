@@ -53,8 +53,9 @@ def main(config_path, survey_dir, out):
     offset = dt.timedelta(hours=hh, minutes=mm) * (1 if sign == '+' else -1)
     active = (as_of + offset - dt.timedelta(days=30)).isoformat(sep=' ')
     src = hilltop.HilltopSource(config.BASE_URL, config.HTS)
-    feats, lines = [], ['| series | SiteID | site | decision | reason | authority | last reading (server time) |',
-                        '|---|---|---|---|---|---|---|']  # fmt: skip
+    feats, lines = [], ['| series | SiteID | site | decision | reason | authority | last reading (server time) '
+                        '| measurement |', '|---|---|---|---|---|---|---|---|']  # fmt: skip
+    record = getattr(config, 'MEASUREMENTS', {})  # the recorded name of each site, for a series naming several
     counts = {}
     for key, s in config.SERIES.items():
         # every name of the series (toolkit 0.13.0: a series may name several measurements)
@@ -92,10 +93,13 @@ def main(config_path, survey_dir, out):
                 reason = f'no authority: {unattributed[sid]}' if not auth else ''
             assert (decision == 'kept') == (config.usable(sid, row) and sid not in excluded), (sid, name)
             counts[(key, decision)] = counts.get((key, decision), 0) + 1
-            lines.append(f'| {key} | {sid} | {name} | {decision} | {reason} | {auth} | {last[:16]} |')
+            meas = names[0] if len(names) == 1 else record.get(key, {}).get(sid, {}).get('name', '')
+            meas = meas if decision == 'kept' else ''
+            lines.append(f'| {key} | {sid} | {name} | {decision} | {reason} | {auth} | {last[:16]} | {meas} |')
             feats.append({'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': [row['lon'], row['lat']]},
                           'properties': {'series': key, 'site_id': sid, 'name': name, 'decision': decision,
-                                         'reason': reason, 'authority': auth, 'last': last[:16]}})  # fmt: skip
+                                         'reason': reason, 'authority': auth, 'last': last[:16],
+                                         'measurement': meas}})  # fmt: skip
     (out / 'sites-proposed.md').write_text('\n'.join(lines) + '\n')
     (out / 'sites-proposed.geojson').write_text(json.dumps({'type': 'FeatureCollection', 'features': feats}, indent=1))
     for k, n in sorted(counts.items()):
