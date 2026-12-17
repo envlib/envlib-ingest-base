@@ -100,11 +100,17 @@ def _event_evidence(t, v) -> dict:
 
 
 def _measure_site(cache_dir, server, measurement, site_id, statistic, candidates, *, threshold, floor, factor=1.0,
-                  event=None):  # fmt: skip
+                  event=None, clock=None):  # fmt: skip
     """One site's record under one measurement. ``event`` (``{'freq', 'max_gap', 'live_gap'}``, 0.13.0): the
     measurement logs events and feeds a subhourly dataset at ``freq``, so that candidate is judged by the event fit
-    (``intervals.event_fit``) at the dataset's ``max_gap``; the other candidates keep the slot fit."""
+    (``intervals.event_fit``) at the dataset's ``max_gap``; the other candidates keep the slot fit. ``clock``
+    (``(entries, utc_offset)``, 0.14.0): the site's ``hilltop.site_clocks`` entries, applied as the adapter applies
+    them."""
     t, v, _q = hilltop.read_record(cache_dir, server, measurement, site_id)
+    if clock is not None and clock[0]:
+        tt = hilltop.site_times(clock[0], clock[1], t)
+        keep = ~np.isnat(tt)
+        t, v, _q = hilltop._dedupe(tt[keep], v[keep], _q[keep])[:3]  # the adapter's own rule (_true_times)
     if t.size == 0:
         return None
     v = v * factor  # a configured unit correction (hilltop.site_factors), as the adapter applies it
@@ -158,8 +164,12 @@ def _measure_site(cache_dir, server, measurement, site_id, statistic, candidates
 
 def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATES, active_days=30, as_of=None,
            threshold=0.9, floor=0.5, licences=LICENCES, usable=None, factors=None, excluded=None, events=None,
-           chosen=None) -> dict:  # fmt: skip
+           chosen=None, clocks=None, utc_offset='+12:00') -> dict:  # fmt: skip
     """The assessment as a dict (see the module docstring); ``write`` saves its three files.
+
+    ``clocks`` (0.14.0): the council's ``hilltop.site_clocks`` table, each site's readings put on its true UTC as the
+    adapter puts them (``utc_offset`` is the server's). The standalone command has no config, so it reads every site
+    on the server's offset.
 
     A site may be published when its ``DataLicense`` is one of ``licences``, or, when ``usable`` is
     given, when ``usable(site_id, site_list_row)`` is true (a council's own rule, for example one that
@@ -204,7 +214,8 @@ def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATE
                     site['excluded'][m] = gname
                     continue
                 res = _measure_site(cache_dir, server, m, sid, statistic, candidates, threshold=threshold, floor=floor,
-                                    factor=float(factors.get(m, {}).get(sid, 1.0)), event=events.get(m))  # fmt: skip
+                                    factor=float(factors.get(m, {}).get(sid, 1.0)), event=events.get(m),
+                                    clock=((clocks or {}).get(str(sid)), utc_offset))  # fmt: skip
                 if res is None:
                     # served by the SiteList but nothing cached: a reason, never a silent omission
                     site['uncached'][m] = gname

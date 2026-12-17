@@ -882,6 +882,51 @@ rule. `hilltop.server_key(base_url, hts)` is the cache key.
   - **Units by factor** (0.13.0). The daily check and the `cache` command compare a served unit by its factor
     in `UNITS` (`hilltop.unit_matches`), so `m3/s` matches `m3/sec`; until 0.12.2 the strings had to be equal. Fetch
     converts with the factor of the name's own unit. A series with one name works as before.
+- **Per-site logger clocks** (0.14.0, plan `wcrc-clocks-plan-1`). A server's stamps are its loggers' own clocks, and
+  a logger need not keep the server's offset: at WCRC five loggers keep NZ local time (NZDT in summer) on an NZST
+  server, so their stamps ran an hour ahead and their values would have been stored an hour late.
+  `config.SITE_CLOCKS = {SiteID: [(server_stamp, clock), ...]}` says which clock a site's stamps are on from each
+  server stamp. A clock is a fixed offset (`'+13:00'`, within 3 h of the server's), the zone `'Pacific/Auckland'`
+  (local time; a stamp in the repeated April hour or the skipped September hour is dropped, as ambiguous or
+  impossible), or None (readings dropped). Before its first entry a site keeps the server's offset, and an unlisted
+  site is read as before. The table is per site, so it covers every series the site serves.
+  - **One conversion, on read.** The fetch and the cache hold nominal UTC (the server stamp minus the server's
+    offset), as before, so the cache stays valid. `hilltop.site_times` puts a site's readings on true UTC; `fetch` and
+    `record` convert first and trim after, so a fetch and a backfill of the same readings agree. The daily check's
+    MeasurementList `To` and the assessment (`hilltop_assess.assess(clocks=)`, which `hilltop_council assess` passes)
+    use it too. `resolution` and `history_start` read nominal stamps: both work at day scale, where an hour does
+    not change their answer. The standalone `hilltop_assess` command has no config and reads every site on the
+    server's offset.
+  - **Requests reach past now.** Every request covers the site's clock and reaches `REQUEST_AHEAD` (2 h) past its
+    end, and the cache's window ends there too (a cache piece's recorded end is its request's end), so a site an
+    hour ahead delivers its newest hour and a reading stamped in the future is seen.
+  - **A reading in the future: detected, best effort.** A reading whose true UTC is more than `FUTURE_TOLERANCE` (10
+    min) after the clock at fetch time means the site's logger runs ahead of the table: that run's fetch of the series
+    is empty and the adapter raises `clock:<series>` (one Sentry issue per series and site; the runner drains the
+    adapter's alarms after the datasets too). The rule keeps no state between runs, so it sees a logger ahead only
+    while its newest delivered reading is less than about 50 min old: a run just after a batch withholds the site, and
+    the runs between publish it an hour late (review `wcrc-clocks-code-1`, finding 1). It is an alarm, not a guard;
+    the guard is the snapshot check below. `record` refuses a site whose cached readings were stamped more than
+    `FUTURE_TOLERANCE` after their piece was fetched, so a `backfill` skips it and names it (finding 3). The daily
+    check raises the same alarm when a site's last reading (`To`, through the table) is in the future by up to
+    `MAX_CLOCK_LEAD` (a day). A `To` further ahead is a stray stamp, not a clock (ES's Waikaka Stream at Gore serves
+    one reading at 2050-01-01): it is logged, no fetch requests it, and while it stands the check cannot see a real
+    lead at that site.
+  - **Early heartbeats.** `config.EARLY_HEARTBEATS` names sites whose event series send zero heartbeats stamped ahead
+    (WCRC's Ahaura Rv @ Gorge WCRC, up to 40 min): their future zeros are dropped without an alarm, in the fetch,
+    `record` and the check. Every other site keeps the rule, because a rain gauge an hour ahead mostly shows only
+    zeros in the future (finding 4).
+  - **Limits.** A logger whose telemetry arrives more than about 50 min late never shows a future reading: the
+    alarm cannot see it running ahead, and a logger set back to NZST while the table says `Pacific/Auckland` reads
+    an hour early unseen. So a council with listed loggers is checked by snapshots of every site's newest stamp at
+    each daylight-saving change (envlib-ingest-base `planning/tdc-trc/arrival.py` and `planning/wcrc/clock_check.py`).
+    Readings dropped by the table (a None entry, the repeated April hour) leave a hole that an event rain series
+    shorter than its `max_gap` reads as dry (no rain gauge is in a table so far).
+  - **The runbook for a clock alarm:** measure the site with those snapshots, add or change its entry, then
+    `cache --sites <SiteID>`, `assess`, `stations` and a `backfill`. For a logger set back (its stamps repeat an
+    hour), put a None entry over the repeated hour and the new clock after it. A backfill only fills empty slots and
+    the deep sweep rewrites 7 days, so values stored an hour off for longer than that are repaired by retracting the
+    dataset and recreating it.
 
 **A council repo as config** (0.12.0, `hilltop_council`). `hilltop_council.datasets(owner=, abbrev=, council=,
 region=, attribution=, interval=, subhourly=, stations=, encodings=, subhourly_max_gap=)` builds a council's `DATASETS`: flow,

@@ -32,7 +32,7 @@ from envlib_ingest_base.tsortho import (
     update_and_publish,
 )
 
-__version__ = '0.13.0'
+__version__ = '0.14.0'
 __all__ = [
     'build_and_publish',
     'build_and_push',

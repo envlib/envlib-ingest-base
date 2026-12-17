@@ -16,7 +16,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from envlib_ingest_base import hilltop_council
+from envlib_ingest_base import hilltop, hilltop_council
 
 
 def snap(config_path, out):
@@ -45,7 +45,12 @@ def snap(config_path, out):
             # the site's recorded name when the series names several (toolkit 0.13.0), else the series' one name
             sel = ml[ml['MeasurementName'] == a._name_of(key, sid)]
             if not sel.empty:
-                newest[f'{key}:{sid}'] = str(pd.Timestamp(sel['To'].max()) - offset)
+                # through the site's clock (toolkit 0.14.0, config.SITE_CLOCKS): a site the table corrects is judged
+                # on its true time, so a lead left over is one the table does not know
+                nominal = np.array([(pd.Timestamp(sel['To'].max()) - offset).to_datetime64()], 'datetime64[us]')
+                true = hilltop.site_times(a.clocks.get(sid), config.UTC_OFFSET, nominal)[0]
+                if not np.isnat(true):
+                    newest[f'{key}:{sid}'] = str(pd.Timestamp(true))
     end = pd.Timestamp.now(tz='UTC').tz_localize(None)
     with open(out, 'a') as f:
         f.write(json.dumps({'start': str(start), 'end': str(end), 'failed': failed, 'newest': newest}) + '\n')

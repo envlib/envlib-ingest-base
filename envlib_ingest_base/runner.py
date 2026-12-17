@@ -579,6 +579,7 @@ def update(config, adapter, publisher, *, now=None) -> list:
                 failed += names[i + 1 :]
                 break
     fetcher.report_refusals()
+    _raise_adapter_alarms(adapter)  # 0.14.0: alarms raised while fetching (a Hilltop site stamping ahead)
     return failed
 
 

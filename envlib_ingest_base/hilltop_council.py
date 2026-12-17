@@ -206,8 +206,9 @@ def source(config, **requests_kwargs) -> hilltop.HilltopSource:
 def make_adapter(config, **requests_kwargs) -> hilltop.HilltopAdapter:
     """The council's ``HilltopAdapter`` (what its ``ingest.py`` passes to ``runner.main``)."""
     return hilltop.HilltopAdapter(source(config, **requests_kwargs), config.SERIES, usable=config.usable,
-                                  cache_dir=config.CACHE_DIR,
-                                  measurements=getattr(config, 'MEASUREMENTS', None))  # fmt: skip
+                                  cache_dir=config.CACHE_DIR, measurements=getattr(config, 'MEASUREMENTS', None),
+                                  clocks=getattr(config, 'SITE_CLOCKS', None),
+                                  early_heartbeats=getattr(config, 'EARLY_HEARTBEATS', ()))  # fmt: skip
 
 
 # --- cache ---------------------------------------------------------------------------------------------------
@@ -301,7 +302,8 @@ def cache_jobs(config, adapter, wanted=None, *, save=False):
 
 
 def _window(m, offset, now, days):
-    end = min(_utc(m['To'], offset), now)
+    # a site whose logger runs ahead of the server's offset stamps past now (0.14.0); a piece's key is its request
+    end = min(_utc(m['To'], offset), now + hilltop.REQUEST_AHEAD)
     start = max(_utc(m['From'], offset), hilltop.reachable_start(now))
     if days is not None:
         start = max(start, now - np.timedelta64(int(days * 86400), 's'))
@@ -478,7 +480,9 @@ def assess(config, *, important=(), as_of=None, candidates=hilltop_assess.CANDID
             chosen[n] = {sid for sid, r in sites.items() if r['name'] == n}
     a = hilltop_assess.assess(config.CACHE_DIR, server, assessment_groups(config), important=important, as_of=as_of,
                               candidates=candidates, usable=config.usable, factors=factors, excluded=excluded,
-                              events=_events(config), chosen=chosen)  # fmt: skip
+                              events=_events(config), chosen=chosen, utc_offset=config.UTC_OFFSET,
+                              clocks=hilltop.site_clocks(getattr(config, 'SITE_CLOCKS', None),
+                                                         config.UTC_OFFSET))  # fmt: skip
     if resolved:
         a['resolved'] = resolved
     return a

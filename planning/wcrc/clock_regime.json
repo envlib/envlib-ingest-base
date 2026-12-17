@@ -1,0 +1,722 @@
+[
+ {
+  "series": "flow",
+  "site_id": "129",
+  "site": "Hokitika Rv @ Colliers Ck",
+  "name": "Flow",
+  "verdict": "undetermined",
+  "detail": "n=0"
+ },
+ {
+  "series": "flow",
+  "site_id": "130",
+  "site": "Butchers Ck @ L Kaniere Rd",
+  "name": "Flow (bubbler 1)",
+  "verdict": "fixed NZST",
+  "detail": "n=61 step=5 min, 11 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "flow",
+  "site_id": "137",
+  "site": "Inangahua Rv @ Landing",
+  "name": "Flow (bubbler 2)",
+  "verdict": "fixed NZST",
+  "detail": "n=61 step=5 min, 11 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "flow",
+  "site_id": "138",
+  "site": "Inangahua Rv @ Blacks Pt",
+  "name": "Flow",
+  "verdict": "undetermined",
+  "detail": "n=0"
+ },
+ {
+  "series": "flow",
+  "site_id": "139",
+  "site": "Buller Rv @ Woolfs",
+  "name": "Flow (bubbler 1)",
+  "verdict": "fixed NZST",
+  "detail": "n=61 step=5 min, 11 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "flow",
+  "site_id": "142",
+  "site": "Mokihinui Rv @ Welcome Bay",
+  "name": "Flow (bubbler 1)",
+  "verdict": "fixed NZST",
+  "detail": "n=61 step=5 min, 11 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "flow",
+  "site_id": "1642",
+  "site": "Buller Rv @ Te Kuha WCRC",
+  "name": "Flow (bubbler 1)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "flow",
+  "site_id": "1643",
+  "site": "Hokitika Rv @ Gorge WCRC",
+  "name": "Flow (bubbler 1)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "flow",
+  "site_id": "1651",
+  "site": "Haast Rv @ Roaring Billy WCRC",
+  "name": "Flow (bubbler 1)",
+  "verdict": "fixed NZST",
+  "detail": "n=61 step=5 min, 11 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "flow",
+  "site_id": "1652",
+  "site": "Ahaura Rv @ Gorge WCRC",
+  "name": "Flow (bubbler 1)",
+  "verdict": "fixed NZST",
+  "detail": "n=61 step=5 min, 11 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "flow",
+  "site_id": "1700",
+  "site": "Arawhata Rv @ County Br",
+  "name": "Flow (bubbler 1)",
+  "verdict": "undetermined",
+  "detail": "n=0"
+ },
+ {
+  "series": "flow",
+  "site_id": "1716",
+  "site": "Grey Rv @ Waipuna WCRC",
+  "name": "Flow (bubbler 1)",
+  "verdict": "fixed NZST",
+  "detail": "n=61 step=5 min, 11 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "flow",
+  "site_id": "1717",
+  "site": "Grey Rv @ Dobson WCRC",
+  "name": "Flow (bubbler 1)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "flow",
+  "site_id": "1744",
+  "site": "Karamea Rv @ Gorge WCRC",
+  "name": "Flow (encoder)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "flow",
+  "site_id": "1755",
+  "site": "Mawheraiti Rv @ Atarau Br",
+  "name": "Flow (bubbler 1)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "flow",
+  "site_id": "1858",
+  "site": "Orikaka Rv @ Gorge",
+  "name": "Flow (bubbler 1)",
+  "verdict": "fixed NZST",
+  "detail": "n=61 step=5 min, 11 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "flow",
+  "site_id": "1994",
+  "site": "Maruia Rv @ Lower Maruia Br",
+  "name": "Flow (radar)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "flow",
+  "site_id": "2051",
+  "site": "Kokatahi Rv @ Middle Branch Rd",
+  "name": "Flow (bubbler 1)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "flow",
+  "site_id": "549",
+  "site": "Hokitika Rv @ Kaniere Br",
+  "name": "Flow (radar)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "flow",
+  "site_id": "703",
+  "site": "Arnold Rv @ Moana",
+  "name": "Flow (radar)",
+  "verdict": "local",
+  "detail": "n=16 step=15 min, gap 01:55+75"
+ },
+ {
+  "series": "stage",
+  "site_id": "1124",
+  "site": "Callery Rv @ Swingbridge",
+  "name": "Stage (radar)",
+  "verdict": "fixed NZST",
+  "detail": "n=5 step=60 min, 1 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "stage",
+  "site_id": "117",
+  "site": "Orowaiti Rv @ Stephens Rd",
+  "name": "Stage (radar)",
+  "verdict": "undetermined",
+  "detail": "n=0"
+ },
+ {
+  "series": "stage",
+  "site_id": "129",
+  "site": "Hokitika Rv @ Colliers Ck",
+  "name": "Stage",
+  "verdict": "undetermined",
+  "detail": "n=0"
+ },
+ {
+  "series": "stage",
+  "site_id": "130",
+  "site": "Butchers Ck @ L Kaniere Rd",
+  "name": "Stage (bubbler 1)",
+  "verdict": "fixed NZST",
+  "detail": "n=61 step=5 min, 11 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "stage",
+  "site_id": "137",
+  "site": "Inangahua Rv @ Landing",
+  "name": "Stage (bubbler 2)",
+  "verdict": "fixed NZST",
+  "detail": "n=61 step=5 min, 11 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "stage",
+  "site_id": "138",
+  "site": "Inangahua Rv @ Blacks Pt",
+  "name": "Stage (bubbler 1)",
+  "verdict": "undetermined",
+  "detail": "n=0"
+ },
+ {
+  "series": "stage",
+  "site_id": "139",
+  "site": "Buller Rv @ Woolfs",
+  "name": "Stage (bubbler 1)",
+  "verdict": "fixed NZST",
+  "detail": "n=61 step=5 min, 11 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "stage",
+  "site_id": "142",
+  "site": "Mokihinui Rv @ Welcome Bay",
+  "name": "Stage (bubbler 1)",
+  "verdict": "fixed NZST",
+  "detail": "n=61 step=5 min, 11 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "stage",
+  "site_id": "1502",
+  "site": "Grey Rv @ Cobden Cut",
+  "name": "Stage (radar)",
+  "verdict": "local",
+  "detail": "n=16 step=15 min, gap 01:56+75"
+ },
+ {
+  "series": "stage",
+  "site_id": "1642",
+  "site": "Buller Rv @ Te Kuha WCRC",
+  "name": "Stage (bubbler 1)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "stage",
+  "site_id": "1643",
+  "site": "Hokitika Rv @ Gorge WCRC",
+  "name": "Stage (bubbler 1)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "stage",
+  "site_id": "1651",
+  "site": "Haast Rv @ Roaring Billy WCRC",
+  "name": "Stage (bubbler 1)",
+  "verdict": "fixed NZST",
+  "detail": "n=61 step=5 min, 11 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "stage",
+  "site_id": "1652",
+  "site": "Ahaura Rv @ Gorge WCRC",
+  "name": "Stage (bubbler 1)",
+  "verdict": "fixed NZST",
+  "detail": "n=61 step=5 min, 11 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "stage",
+  "site_id": "1700",
+  "site": "Arawhata Rv @ County Br",
+  "name": "Stage (bubbler 1)",
+  "verdict": "undetermined",
+  "detail": "n=0"
+ },
+ {
+  "series": "stage",
+  "site_id": "1716",
+  "site": "Grey Rv @ Waipuna WCRC",
+  "name": "Stage (bubbler 1)",
+  "verdict": "fixed NZST",
+  "detail": "n=61 step=5 min, 11 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "stage",
+  "site_id": "1717",
+  "site": "Grey Rv @ Dobson WCRC",
+  "name": "Stage (bubbler 1)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "stage",
+  "site_id": "1744",
+  "site": "Karamea Rv @ Gorge WCRC",
+  "name": "Stage (encoder)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "stage",
+  "site_id": "1755",
+  "site": "Mawheraiti Rv @ Atarau Br",
+  "name": "Stage (bubbler 1)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "stage",
+  "site_id": "1858",
+  "site": "Orikaka Rv @ Gorge",
+  "name": "Stage (bubbler 1)",
+  "verdict": "fixed NZST",
+  "detail": "n=61 step=5 min, 11 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "stage",
+  "site_id": "197",
+  "site": "Buller Rv @ SH67 Br",
+  "name": "Stage (bubbler 1)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "stage",
+  "site_id": "1992",
+  "site": "Crooked Rv at Cashmere Bay Rd",
+  "name": "Stage (radar)",
+  "verdict": "local",
+  "detail": "n=48 step=5 min, gap 01:58+65"
+ },
+ {
+  "series": "stage",
+  "site_id": "1994",
+  "site": "Maruia Rv @ Lower Maruia Br",
+  "name": "Stage (radar)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "stage",
+  "site_id": "1998",
+  "site": "Orowaiti Rv @ SH67 Br",
+  "name": "Stage (radar)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "stage",
+  "site_id": "2015",
+  "site": "Tatare Stm @ SH6",
+  "name": "Stage (radar)",
+  "verdict": "local",
+  "detail": "n=14 step=15 min, gap 01:45+75"
+ },
+ {
+  "series": "stage",
+  "site_id": "2036",
+  "site": "Taramakau Rv @ William Stewart Br",
+  "name": "Stage (radar)",
+  "verdict": "fixed NZST",
+  "detail": "n=5 step=60 min, 1 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "stage",
+  "site_id": "2049",
+  "site": "Okuru Rv @ Jackson Bay Rd",
+  "name": "Stage (radar)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "stage",
+  "site_id": "2051",
+  "site": "Kokatahi Rv @ Middle Branch Rd",
+  "name": "Stage (bubbler 1)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "stage",
+  "site_id": "2060",
+  "site": "Waimangaroa Rv @ Railway Br",
+  "name": "Stage (radar)",
+  "verdict": "local",
+  "detail": "n=14 step=15 min, gap 01:45+75"
+ },
+ {
+  "series": "stage",
+  "site_id": "2062",
+  "site": "Pororari Rv @ SH6 Br",
+  "name": "Stage (radar)",
+  "verdict": "local",
+  "detail": "n=14 step=15 min, gap 01:45+75"
+ },
+ {
+  "series": "stage",
+  "site_id": "2083",
+  "site": "Karamea Rv @ SH67 Br",
+  "name": "Stage (radar)",
+  "verdict": "local",
+  "detail": "n=14 step=15 min, gap 01:45+75"
+ },
+ {
+  "series": "stage",
+  "site_id": "2084",
+  "site": "Mokihinui Rv @ SH67 Br",
+  "name": "Stage (radar)",
+  "verdict": "local",
+  "detail": "n=14 step=15 min, gap 01:45+75"
+ },
+ {
+  "series": "stage",
+  "site_id": "534",
+  "site": "Waiho Rv @ SH6",
+  "name": "Stage (radar)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "stage",
+  "site_id": "549",
+  "site": "Hokitika Rv @ Kaniere Br",
+  "name": "Stage (radar)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "stage",
+  "site_id": "703",
+  "site": "Arnold Rv @ Moana",
+  "name": "Stage (radar)",
+  "verdict": "local",
+  "detail": "n=16 step=15 min, gap 01:55+75"
+ },
+ {
+  "series": "stage",
+  "site_id": "853",
+  "site": "Saltwater Ck @ SH6",
+  "name": "Stage (radar)",
+  "verdict": "local",
+  "detail": "n=17 step=15 min, gap 01:45+75"
+ },
+ {
+  "series": "stage",
+  "site_id": "898",
+  "site": "Sirdar Ck @ Paparoa",
+  "name": "Stage",
+  "verdict": "undetermined",
+  "detail": "n=0"
+ },
+ {
+  "series": "rain",
+  "site_id": "1003",
+  "site": "Maruia Rv @ Springs Junction",
+  "name": "Rainfall (raw)",
+  "verdict": "undetermined",
+  "detail": "n=10 step=17.5667 min, spanning gap 02:00+65"
+ },
+ {
+  "series": "rain",
+  "site_id": "101",
+  "site": "Grey Rv @ Ngahere",
+  "name": "Rainfall (raw)",
+  "verdict": "local",
+  "detail": "n=19 step=6.6 min, gap 02:00+65"
+ },
+ {
+  "series": "rain",
+  "site_id": "129",
+  "site": "Hokitika Rv @ Colliers Ck",
+  "name": "Rainfall (raw)",
+  "verdict": "undetermined",
+  "detail": "n=1"
+ },
+ {
+  "series": "rain",
+  "site_id": "137",
+  "site": "Inangahua Rv @ Landing",
+  "name": "Rainfall (raw)",
+  "verdict": "local",
+  "detail": "n=52 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "rain",
+  "site_id": "1439",
+  "site": "Grey Rv @ WCRC Office2",
+  "name": "Rainfall (raw)",
+  "verdict": "undetermined",
+  "detail": "n=29 step=2.3 min, spanning gap 01:46+77.3333"
+ },
+ {
+  "series": "rain",
+  "site_id": "1641",
+  "site": "Karamea Rv @ Garibaldi",
+  "name": "Rainfall (raw)",
+  "verdict": "fixed NZST",
+  "detail": "n=58 step=4.55 min, 12 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "rain",
+  "site_id": "1643",
+  "site": "Hokitika Rv @ Gorge WCRC",
+  "name": "Rainfall (raw)",
+  "verdict": "undetermined",
+  "detail": "n=34 step=3.25 min, spanning gap 01:50+74.3833"
+ },
+ {
+  "series": "rain",
+  "site_id": "1644",
+  "site": "Grey Rv @ Conical Hill new",
+  "name": "Rainfall (raw)",
+  "verdict": "undetermined",
+  "detail": "n=10 step=34.5 min, spanning gap 02:00+60"
+ },
+ {
+  "series": "rain",
+  "site_id": "1645",
+  "site": "Styx Rv @ Mt Browning new",
+  "name": "Rainfall (raw)",
+  "verdict": "undetermined",
+  "detail": "n=40 step=2.68333 min, spanning gap 01:56+82.4833"
+ },
+ {
+  "series": "rain",
+  "site_id": "1651",
+  "site": "Haast Rv @ Roaring Billy WCRC",
+  "name": "Rainfall (raw)",
+  "verdict": "fixed NZST",
+  "detail": "n=29 step=8.63333 min, 9 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "rain",
+  "site_id": "1652",
+  "site": "Ahaura Rv @ Gorge WCRC",
+  "name": "Rainfall (raw)",
+  "verdict": "undetermined",
+  "detail": "n=13 step=15.6417 min, spanning gap 02:00+60"
+ },
+ {
+  "series": "rain",
+  "site_id": "1661",
+  "site": "Karamea Rv @ Township",
+  "name": "Rainfall (raw)",
+  "verdict": "fixed NZST",
+  "detail": "n=17 step=6.41667 min, 1 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "rain",
+  "site_id": "1662",
+  "site": "Haast Rv @ Deelaw",
+  "name": "Rainfall (raw)",
+  "verdict": "undetermined",
+  "detail": "n=0"
+ },
+ {
+  "series": "rain",
+  "site_id": "1694",
+  "site": "Ross @ Township",
+  "name": "Rainfall (raw)",
+  "verdict": "local",
+  "detail": "n=35 step=3.41667 min, gap 02:00+65"
+ },
+ {
+  "series": "rain",
+  "site_id": "1696",
+  "site": "Buller Rv @ Bald Hill",
+  "name": "Rainfall (raw)",
+  "verdict": "local",
+  "detail": "n=17 step=8.03333 min, gap 02:00+65"
+ },
+ {
+  "series": "rain",
+  "site_id": "1698",
+  "site": "Cropp Rv @ Base OTA",
+  "name": "Rainfall (raw)",
+  "verdict": "local",
+  "detail": "n=33 step=4.04167 min, gap 02:00+60"
+ },
+ {
+  "series": "rain",
+  "site_id": "1716",
+  "site": "Grey Rv @ Waipuna WCRC",
+  "name": "Rainfall (raw)",
+  "verdict": "fixed NZST",
+  "detail": "n=5 step=33.275 min, 1 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "rain",
+  "site_id": "1755",
+  "site": "Mawheraiti Rv @ Atarau Br",
+  "name": "Rainfall (raw)",
+  "verdict": "local",
+  "detail": "n=48 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "rain",
+  "site_id": "1774",
+  "site": "Mokihinui Rv @ Stoney Ck",
+  "name": "Rainfall (raw)",
+  "verdict": "fixed NZST",
+  "detail": "n=25 step=4.41667 min, 2 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "rain",
+  "site_id": "1842",
+  "site": "Reefton @ Township",
+  "name": "Rainfall (raw)",
+  "verdict": "undetermined",
+  "detail": "n=13 step=14.9167 min, spanning gap 02:00+65"
+ },
+ {
+  "series": "rain",
+  "site_id": "1844",
+  "site": "Inangahua Rv @ Brunner Range",
+  "name": "Rainfall (raw)",
+  "verdict": "fixed NZST",
+  "detail": "n=13 step=13.25 min, 1 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "rain",
+  "site_id": "1859",
+  "site": "Orikaka Rv @ Plateau Stm",
+  "name": "Rainfall (raw)",
+  "verdict": "fixed NZST",
+  "detail": "n=30 step=3.26667 min, 4 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "rain",
+  "site_id": "1861",
+  "site": "Grey Rv @ Haupiri",
+  "name": "Rainfall (raw)",
+  "verdict": "local",
+  "detail": "n=21 step=5.46667 min, gap 02:00+65"
+ },
+ {
+  "series": "rain",
+  "site_id": "1862",
+  "site": "Buller Rv @ Three Channel Flat",
+  "name": "Rainfall (raw)",
+  "verdict": "undetermined",
+  "detail": "n=13 step=13.7083 min, spanning gap 02:00+65"
+ },
+ {
+  "series": "rain",
+  "site_id": "1905",
+  "site": "Ohikanui Rv @ Buckland Peaks",
+  "name": "Rainfall (raw)",
+  "verdict": "undetermined",
+  "detail": "n=0"
+ },
+ {
+  "series": "rain",
+  "site_id": "1990",
+  "site": "Harihari @ School",
+  "name": "Rainfall (raw)",
+  "verdict": "local",
+  "detail": "n=17 step=6.825 min, gap 02:00+65"
+ },
+ {
+  "series": "rain",
+  "site_id": "2017",
+  "site": "Kumara @ School",
+  "name": "Rainfall (raw)",
+  "verdict": "fixed NZST",
+  "detail": "n=32 step=3.61667 min, 1 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "rain",
+  "site_id": "2034",
+  "site": "Arnold Rv @ Moana WWTP",
+  "name": "Rainfall (raw)",
+  "verdict": "local",
+  "detail": "n=32 step=2.68333 min, gap 02:00+65"
+ },
+ {
+  "series": "rain",
+  "site_id": "2104",
+  "site": "Kokatahi Rv @ Above Crawford Junction",
+  "name": "Rainfall (raw)",
+  "verdict": "undetermined",
+  "detail": "n=0"
+ },
+ {
+  "series": "rain",
+  "site_id": "2105",
+  "site": "Wanganui Rv @ Above Smyth Hut",
+  "name": "Rainfall (raw)",
+  "verdict": "undetermined",
+  "detail": "n=0"
+ },
+ {
+  "series": "rain",
+  "site_id": "534",
+  "site": "Waiho Rv @ SH6",
+  "name": "Rainfall (raw)",
+  "verdict": "local",
+  "detail": "n=49 step=5 min, gap 02:00+65"
+ },
+ {
+  "series": "rain",
+  "site_id": "703",
+  "site": "Arnold Rv @ Moana",
+  "name": "Rainfall (raw)",
+  "verdict": "undetermined",
+  "detail": "n=0"
+ },
+ {
+  "series": "rain",
+  "site_id": "898",
+  "site": "Sirdar Ck @ Paparoa",
+  "name": "Rainfall (raw)",
+  "verdict": "fixed NZST",
+  "detail": "n=31 step=5.41667 min, 5 stamps inside 02:00-03:00"
+ },
+ {
+  "series": "rain",
+  "site_id": "965",
+  "site": "Maruia Rv @ Shenandoah Cableway",
+  "name": "Rainfall (raw)",
+  "verdict": "undetermined",
+  "detail": "n=8 step=46.5333 min, spanning gap 02:00+65"
+ }
+]

@@ -18,9 +18,11 @@ What the adapter decides, and why:
   point) and whose ``Units`` are in the unit table. Anything else refuses the site rather than
   storing values of the wrong kind or scale. At GDC, ``Flow`` resolves to the rated flow
   (``cumecs``), not ``Flow [Gauging Results]``.
-- **Time.** Hilltop serves local stamps at a fixed offset (NZST, ``+12:00``, at the councils
-  checked so far). Request windows are converted to that local time and the stamps back to UTC.
-  ``TimeInterval`` includes both ends.
+- **Time.** Hilltop serves its loggers' stamps; the server's offset (NZST, ``+12:00``, at the
+  councils so far) converts request windows to local time and the stamps back to UTC.
+  ``TimeInterval`` includes both ends. A logger on another clock (WCRC: NZ local time) is named in
+  ``SITE_CLOCKS`` and its readings put on true UTC by ``site_times`` (0.14.0); a reading in the
+  future withholds its site for the run.
 - **Errors.** With ``raise_errors=True`` hilltop-py raises the server's own text, for any
   ``<Error>`` and for a reply that is not a Hilltop document. Only GDC's whole wording ``No data
   from <date time> to <date time>`` means an empty window (an empty ``<Hilltop>`` reply too);
@@ -93,6 +95,23 @@ _US = 'datetime64[us]'
 # from the cache heal the hole)
 STALE_CHOICE_DAYS = 1
 
+# Per-site logger clocks (0.14.0; review wcrc-clocks-plan-1). A zone's stamps are local time: its repeated hour (April)
+# and skipped hour (September) are dropped, being ambiguous or impossible. CLOCK_ZONE_OFFSETS lists each zone's offsets
+# in minutes, for the request window.
+CLOCK_ZONES = ('Pacific/Auckland',)
+CLOCK_ZONE_OFFSETS = {'Pacific/Auckland': (720, 780)}
+CLOCK_OFFSET = re.compile(r'[+-]\d\d:\d\d')
+# every request reaches this far past its end, so a reading stamped ahead of real time is seen (and a site an hour
+# ahead delivers its newest hour)
+REQUEST_AHEAD = np.timedelta64(2, 'h')
+# a reading whose true UTC is later than this after the clock at fetch time is in the future: its site is withheld for
+# the run (a gap heals; a value an hour late does not), and the adapter raises `clock:<series>`
+FUTURE_TOLERANCE = np.timedelta64(10, 'm')
+# the daily check's alarm on a MeasurementList `To` in the future covers clock-sized leads only: a `To` further ahead is
+# a stray stamp, not a clock (ES's Waikaka Stream at Gore serves one reading at 2050-01-01), and is only logged; a fetch
+# never requests that far, so it cannot withhold the site
+MAX_CLOCK_LEAD = np.timedelta64(1, 'D')
+
 # the commands that re-record a site's measurement name: `stations` writes the choice the last `assess` resolved, so
 # `assess` comes between (review wcrc-names-code-1, finding 2)
 RUNBOOK = '`hilltop_council cache --sites <SiteID>`, `assess` and `stations`'
@@ -110,6 +129,90 @@ def _offset(utc_offset: str) -> np.timedelta64:
     sign = -1 if utc_offset.startswith('-') else 1
     hh, mm = utc_offset.lstrip('+-').split(':')
     return np.timedelta64(sign * (int(hh) * 60 + int(mm)), 'm')
+
+
+def site_clocks(table, utc_offset='+12:00') -> dict:
+    """``config.SITE_CLOCKS`` checked (0.14.0): ``{SiteID: [(server_stamp, clock), ...]}`` -> ``{SiteID:
+    [(datetime64[us] server stamp, clock), ...]}``.
+
+    A site's logger keeps its own clock, which is not always the server's (WCRC: five loggers on NZ local time while
+    the server is NZST). Each entry says which clock the site's stamps are on from that server stamp: a fixed offset
+    (``'+13:00'``, within 3 h of the source's), a zone in ``CLOCK_ZONES`` (local time, daylight saving included), or
+    None (readings dropped: an unknown clock). Before its first entry a site keeps the source's offset, and an unlisted
+    site is read as before 0.14.0. The table is per site: it covers every series the site serves."""
+    if not table:
+        return {}
+    if not isinstance(table, dict):
+        msg = f'SITE_CLOCKS must be a dict of SiteID -> [(server stamp, clock), ...], not {type(table).__name__}'
+        raise TypeError(msg)
+    src = _offset(utc_offset)
+    out = {}
+    for sid, entries in table.items():
+        if isinstance(entries, (str, tuple)) or not entries:
+            msg = f'SITE_CLOCKS[{sid!r}] must be a non-empty list of (server stamp, clock) pairs'
+            raise ValueError(msg)
+        clean = []
+        for e in entries:
+            stamp, clock = e
+            ts = None if _missing(stamp) else pd.Timestamp(stamp)
+            if ts is None or pd.isna(ts) or ts.tz is not None:  # each would apply never, or 12 h off, silently
+                msg = f'SITE_CLOCKS[{sid!r}]: stamp {stamp!r} must be a server stamp without a zone (server time)'
+                raise ValueError(msg)
+            t = np.datetime64(ts.to_datetime64(), 'us')
+            if clean and t <= clean[-1][0]:
+                msg = f'SITE_CLOCKS[{sid!r}]: the stamps must increase ({stamp!r} after {clean[-1][0]!s})'
+                raise ValueError(msg)
+            if clock is not None and clock not in CLOCK_ZONES:
+                if not (isinstance(clock, str) and CLOCK_OFFSET.fullmatch(clock)):
+                    msg = (f'SITE_CLOCKS[{sid!r}]: clock {clock!r} is neither a ±HH:MM offset, a zone in {CLOCK_ZONES} '
+                           'nor None')  # fmt: skip
+                    raise ValueError(msg)
+                if abs(_offset(clock) - src) > np.timedelta64(3, 'h'):
+                    msg = f"SITE_CLOCKS[{sid!r}]: clock {clock!r} is more than 3 h from the server's {utc_offset!r}"
+                    raise ValueError(msg)
+            clean.append((t, clock))
+        out[str(sid)] = clean
+    return out
+
+
+def _clock_offsets(clock) -> list:
+    """The UTC offsets a clock can take (a zone: each it uses in a year)."""
+    if clock in CLOCK_ZONES:
+        return [np.timedelta64(int(o), 'm') for o in CLOCK_ZONE_OFFSETS[clock]]
+    return [_offset(clock)]
+
+
+def clock_span(entries, utc_offset) -> tuple:
+    """``(lo, hi)``: how far a site's nominal UTC (server stamp minus the source offset) can sit from its true UTC,
+    over all its entries (0 for the source's own clock). A request for true UTC ``[a, b]`` asks for nominal
+    ``[a + lo, b + hi]``."""
+    src = _offset(utc_offset)
+    ds = [np.timedelta64(0, 'm')] + [o - src for _t, c in entries if c is not None for o in _clock_offsets(c)]
+    return min(ds), max(ds)
+
+
+def site_times(entries, utc_offset, t) -> np.ndarray:
+    """The true UTC of a site's readings from their nominal UTC ``t`` (server stamp minus the source offset, as the
+    fetch and the cache hold them), by the site's ``site_clocks`` entries: NaT where a reading is dropped (a None
+    entry; a zone's repeated or skipped hour). The one conversion every reader uses (0.14.0)."""
+    t = np.asarray(t).astype(_US)
+    if not entries or t.size == 0:
+        return t.copy()
+    server = t + _offset(utc_offset)
+    out = t.copy()
+    starts = [s for s, _c in entries] + [np.datetime64('9999-01-01', 'us')]
+    for (s, clock), nxt in zip(entries, starts[1:], strict=True):
+        m = (server >= s) & (server < nxt)
+        if not m.any():
+            continue
+        if clock is None:
+            out[m] = np.datetime64('NaT', 'us')
+        elif clock in CLOCK_ZONES:
+            local = pd.DatetimeIndex(server[m]).tz_localize(clock, ambiguous='NaT', nonexistent='NaT')
+            out[m] = local.tz_convert('UTC').tz_localize(None).to_numpy().astype(_US)
+        else:
+            out[m] = server[m] - _offset(clock)
+    return out
 
 
 def _missing(v) -> bool:
@@ -459,8 +562,9 @@ def cache_record(source: HilltopSource, site_id, site_row: dict, measurement_row
     # the MeasurementList's From/To are the server's local time
     if start is None:
         start = pd.Timestamp(measurement_row['From']).to_datetime64().astype(_US) - source._offset
-    if end is None:
-        end = min(pd.Timestamp(measurement_row['To']).to_datetime64().astype(_US) - source._offset, now)
+    if end is None:  # a site whose logger runs ahead of the server's offset stamps past now (0.14.0)
+        end = min(pd.Timestamp(measurement_row['To']).to_datetime64().astype(_US) - source._offset,
+                  now + REQUEST_AHEAD)  # fmt: skip
     start = max(np.datetime64(start, 'us'), reachable_start(now))
     end = np.datetime64(end, 'us')
     old = _read_manifest(d) or {}
@@ -550,6 +654,26 @@ def read_record(cache_dir, server, measurement, site_id) -> tuple:
     return t, v, q
 
 
+def cached_ahead(cache_dir, server, measurement, site_id, entries, utc_offset, *, ignore_zeros=False):
+    """``(true stamp, fetched_at)`` of a cached reading whose true UTC (through ``entries``) was more than
+    ``FUTURE_TOLERANCE`` after the moment its piece was fetched, or None (0.14.0; review wcrc-clocks-code-1, finding 3).
+    Such a reading came from a logger running ahead of its table, so a backfill from this record would store its
+    values late. ``ignore_zeros`` skips zeros (a site named in ``early_heartbeats``)."""
+    d = site_dir(cache_dir, server, measurement, site_id)
+    manifest = _read_manifest(d)
+    for p in (manifest or {}).get('pieces', []):
+        with np.load(d / p['file']) as z:
+            t, v = z['t'].astype(_US), z['v']
+        tt = site_times(entries, utc_offset, t)
+        fetched = np.datetime64(p['fetched_at'], 'us')
+        bad = ~np.isnat(tt) & (tt > fetched + FUTURE_TOLERANCE)
+        if ignore_zeros:
+            bad &= v != 0
+        if bad.any():
+            return tt[bad].max(), fetched
+    return None
+
+
 # --- the runner's adapter ---------------------------------------------------------------------------------
 
 
@@ -577,9 +701,17 @@ class HilltopAdapter:
     stopped while another listed name runs (``STALE_CHOICE_DAYS``). A series with one name works as before 0.13.0.
     """
 
-    def __init__(self, source: HilltopSource, series: dict, *, usable=None, cache_dir=None, measurements=None):
+    def __init__(self, source: HilltopSource, series: dict, *, usable=None, cache_dir=None, measurements=None,
+                 clocks=None, early_heartbeats=()):  # fmt: skip
         self.source = source
         self.series = series
+        self.clocks = site_clocks(clocks, source.utc_offset)  # refuses a malformed table at construction
+        # sites whose event series send zero heartbeats stamped ahead (WCRC's Ahaura): their future zeros are only
+        # dropped, and the check does not alarm on them (review wcrc-clocks-code-1, finding 4: named, not every gauge)
+        if isinstance(early_heartbeats, str):
+            msg = 'early_heartbeats must be a list of SiteIDs, not a string'
+            raise TypeError(msg)
+        self.early_heartbeats = {str(s) for s in early_heartbeats or ()}
         self.usable = usable or (lambda _sid, row: row.get('DataLicense') == 'CC BY 4.0')
         self.cache_dir = cache_dir
         self.recorded = measurements or {}
@@ -715,6 +847,14 @@ class HilltopAdapter:
         out += [f'series {key!r}: the {n!r} SiteList has no sites (a failed request, a withdrawn sensor or a name the '
                 'server does not know); the sites recorded under it are left out'
                 for n in self._empty_lists.get(key, [])]  # fmt: skip
+        if self.clocks and key == next(iter(self.series)):  # the table is per site: reported once, under one series
+            listed = set()
+            for k in self.series:
+                if k not in self._listed:
+                    self.discover(k)
+                listed |= {sid for sids in self._listed[k].values() for sid in sids}
+            out += [f'SITE_CLOCKS names SiteID {sid!r}, which no SiteList of any series lists'
+                    for sid in sorted(set(self.clocks) - listed)]  # fmt: skip
         return out + [f'series {key!r}: {p}' for p in self._pin_problems.get(key, [])]
 
     def _name_of(self, key, ref) -> str:
@@ -733,19 +873,68 @@ class HilltopAdapter:
             self.stations(key)
         return self._rows[key][ref]['SiteName']
 
-    def fetch(self, key, ref, start, end) -> tuple:
-        t, v, q, _nc = self.source.fetch(self._site_name(key, ref), self._row(key, ref), start, end)
-        return t, v * site_factor(self.series[key], key, ref), q
+    def _true_times(self, ref, t, v, q) -> tuple:
+        """Readings on the site's true UTC (``site_times``), the dropped ones removed, sorted, duplicates resolved as
+        ``_dedupe`` does (an entry boundary can bring two readings to one stamp). Unchanged for an unlisted site."""
+        entries = self.clocks.get(str(ref))
+        if not entries:
+            return t, v, q
+        tt = site_times(entries, self.source.utc_offset, t)
+        keep = ~np.isnat(tt)
+        return _dedupe(tt[keep], v[keep], q[keep])[:3]
 
-    def _stale_choice(self, ml, name, units, now):
-        """A message when ``name``'s last reading (MeasurementList ``To``, server time) is more than
-        ``STALE_CHOICE_DAYS`` old while another of the series' names on the list is within it, else None."""
+    def fetch(self, key, ref, start, end, *, now=None) -> tuple:
+        """A site's readings over true UTC ``[start, end]``. The request covers the site's clock (``clock_span``) and
+        reaches ``REQUEST_AHEAD`` past ``end``; the readings are put on true UTC, then trimmed (one order for fetch
+        and ``record``). A reading more than ``FUTURE_TOLERANCE`` after ``now`` (the clock at fetch time) means the
+        site's logger runs ahead of what the table says: the site is withheld for this run (an empty fetch) and
+        ``clock:<key>`` raised. A future zero on an event series is an early heartbeat (WCRC's Ahaura): it is only
+        dropped."""
+        now = np.datetime64('now', 'us') if now is None else np.datetime64(now, 'us')
+        lo, hi = clock_span(self.clocks.get(str(ref), []), self.source.utc_offset)
+        start, end = np.datetime64(start, 'us'), np.datetime64(end, 'us')
+        t, v, q, _nc = self.source.fetch(self._site_name(key, ref), self._row(key, ref), start + lo,
+                                         end + hi + REQUEST_AHEAD)  # fmt: skip
+        t, v, q = self._true_times(ref, t, v, q)
+        future = t > now + FUTURE_TOLERANCE
+        if future.any():
+            heartbeat = future & (v == 0) if self._early_heartbeats(key, ref) else np.zeros(t.size, bool)
+            if (future & ~heartbeat).any():
+                self._clock_alarm(key, ref, f'{int(future.sum())} reading(s) stamped after now (the newest '
+                                  f'{str(t[future][-1])[:16]} UTC at {str(now)[:16]} UTC): its logger runs ahead of '
+                                  'config.SITE_CLOCKS; withheld from this run')  # fmt: skip
+                return _empty_piece()[:3]
+            logger.info('%s %s: %d early heartbeat(s) dropped', key, ref, int(heartbeat.sum()))
+        keep = (t >= start) & (t <= end)
+        return t[keep], v[keep] * site_factor(self.series[key], key, ref), q[keep]
+
+    def _early_heartbeats(self, key, ref) -> bool:
+        """A named site's event series: its future zeros are early heartbeats, dropped without an alarm."""
+        return self.series[key].get('logging') == 'events' and str(ref) in self.early_heartbeats
+
+    def _clock_alarm(self, key, ref, msg):
+        """Queue a clock alarm (``drain_alarms``) and log it, as ``_name_alarm``."""
+        logger.warning('clock:%s %s: %s', key, ref, msg)
+        self._alarms.append((f'clock:{key}', ref, msg))
+
+    def _last_readings(self, ref, ml, units) -> dict:
+        """``{name: true UTC of its last reading}`` from a MeasurementList's ``To`` (server time), for the series'
+        names, through the site's clock (``site_times``). An empty or dropped ``To`` is no evidence either way."""
         last = {}
         for row in ml.to_dict('records'):
             n = next((u for u in units if u.lower() == str(row.get('MeasurementName', '')).lower()), None)
             to = pd.Timestamp(row['To']) if n is not None and not _missing(row.get('To')) else pd.NaT
-            if not pd.isna(to):  # an empty `To` is no evidence either way (review wcrc-names-code-1, finding 12)
-                last[n] = to.to_datetime64().astype(_US) - self.source._offset
+            if not pd.isna(to):  # (review wcrc-names-code-1, finding 12)
+                nominal = np.array([to.to_datetime64().astype(_US) - self.source._offset])
+                true = site_times(self.clocks.get(str(ref)), self.source.utc_offset, nominal)[0]
+                if not np.isnat(true):
+                    last[n] = true
+        return last
+
+    def _stale_choice(self, ref, ml, name, units, now):
+        """A message when ``name``'s last reading (MeasurementList ``To``, server time) is more than
+        ``STALE_CHOICE_DAYS`` old while another of the series' names on the list is within it, else None."""
+        last = self._last_readings(ref, ml, units)
         cutoff = now - np.timedelta64(STALE_CHOICE_DAYS, 'D')
         if name not in last or last[name] >= cutoff:
             return None
@@ -793,10 +982,19 @@ class HilltopAdapter:
                     raise
                 continue
             streak = 0
+            to = self._last_readings(ref, ml, units).get(name)
+            if self._early_heartbeats(key, ref):  # `To` may be an early heartbeat, which the check cannot tell apart
+                pass
+            elif to is not None and now + FUTURE_TOLERANCE < to <= now + MAX_CLOCK_LEAD:  # a logger running ahead
+                self._clock_alarm(key, ref, f'its last reading is stamped {str(to)[:16]} UTC at {str(now)[:16]} UTC: '
+                                  'its logger runs ahead of config.SITE_CLOCKS')  # fmt: skip
+            elif to is not None and to > now + MAX_CLOCK_LEAD:
+                logger.info('%s %s: a stray reading stamped %s UTC (not a clock; never fetched)', key, ref,
+                            str(to)[:16])  # fmt: skip
             if not unit_matches(m, s['variable'], units[name]):
                 refused[ref] = f'units {m.get("Units")!r}, config expects {units[name]!r}'
             elif multi:
-                stale = self._stale_choice(ml, name, units, now)
+                stale = self._stale_choice(ref, ml, name, units, now)
                 if stale:
                     self._name_alarm(key, ref, stale)
         self.unchecked[key] = unchecked
@@ -809,7 +1007,16 @@ class HilltopAdapter:
         if self.cache_dir is None:
             msg = 'HilltopAdapter has no cache_dir: record (backfill) reads the raw cache'
             raise ValueError(msg)
-        t, v, q = read_record(self.cache_dir, self.source.server, self._name_of(key, ref), ref)
+        name = self._name_of(key, ref)
+        ahead = cached_ahead(self.cache_dir, self.source.server, name, ref, self.clocks.get(str(ref)),
+                             self.source.utc_offset, ignore_zeros=self._early_heartbeats(key, ref))  # fmt: skip
+        if ahead is not None:  # the fetch withholds such a site; a backfill must not store it late either
+            msg = (f'a cached reading is stamped {str(ahead[0])[:16]} UTC, after its fetch at '
+                   f'{str(ahead[1])[:16]} UTC: its logger runs ahead of config.SITE_CLOCKS')  # fmt: skip
+            self._clock_alarm(key, ref, msg)
+            raise SiteRefused(msg)
+        t, v, q = read_record(self.cache_dir, self.source.server, name, ref)
+        t, v, q = self._true_times(ref, t, v, q)  # on true UTC first, then trimmed, as `fetch`
         keep = np.ones(t.size, bool)
         if start is not None:
             keep &= t >= np.datetime64(start, 'us')
