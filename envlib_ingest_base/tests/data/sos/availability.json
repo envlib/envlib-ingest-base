@@ -1,0 +1,64 @@
+{
+ "dataAvailability": [
+  {
+   "featureOfInterest": "EM525",
+   "observedProperty": "Discharge",
+   "offering": "Discharge.Master@EM525",
+   "phenomenonTime": [
+    "1996-07-04T01:15:00.000Z",
+    "2026-11-30T05:40:00.000Z"
+   ],
+   "procedure": "Environmental_Monitoring"
+  },
+  {
+   "featureOfInterest": "EM462",
+   "observedProperty": "Discharge",
+   "offering": "Discharge.Master@EM462",
+   "phenomenonTime": [
+    "1991-11-13T01:50:00.000Z",
+    "2026-11-30T07:10:00.000Z"
+   ],
+   "procedure": "Environmental_Monitoring"
+  },
+  {
+   "featureOfInterest": "EM287",
+   "observedProperty": "Discharge",
+   "offering": "Discharge.Hydrotel.NIWA@EM287",
+   "phenomenonTime": [
+    "1954-07-07T12:00:00.000Z",
+    "2026-11-30T02:30:00.000Z"
+   ],
+   "procedure": "Environmental_Monitoring"
+  },
+  {
+   "featureOfInterest": "GT187",
+   "observedProperty": "Rainfall",
+   "offering": "Rainfall.Master@GT187",
+   "phenomenonTime": [
+    "2022-05-20T00:00:09.000Z",
+    "2026-11-30T16:00:01.000Z"
+   ],
+   "procedure": "Environmental_Monitoring"
+  },
+  {
+   "featureOfInterest": "EM759",
+   "observedProperty": "Rainfall",
+   "offering": "Rainfall.Master@EM759",
+   "phenomenonTime": [
+    "1997-08-21T04:00:00.000Z",
+    "2026-11-29T23:59:00.000Z"
+   ],
+   "procedure": "Environmental_Monitoring"
+  },
+  {
+   "featureOfInterest": "WM0419",
+   "observedProperty": "Rainfall",
+   "offering": "Rainfall.Master@WM0419",
+   "phenomenonTime": [
+    "2026-11-28T00:00:00.000Z",
+    "2026-12-02T00:00:00.000Z"
+   ],
+   "procedure": "Environmental_Monitoring"
+  }
+ ]
+}

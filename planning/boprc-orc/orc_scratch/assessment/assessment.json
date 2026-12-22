@@ -1,0 +1,9702 @@
+{
+ "server": "orc52north.orc.govt.nz_service",
+ "as_of": "2026-12-20T22:36:27.000000",
+ "threshold": 0.9,
+ "floor": 0.5,
+ "candidates": [
+  "1min",
+  "5min",
+  "10min",
+  "15min",
+  "30min"
+ ],
+ "groups": {
+  "flow": {
+   "measurements": [
+    "Discharge.Master",
+    "Discharge.Hydrotel.NIWA"
+   ],
+   "statistic": "mean"
+  },
+  "rain": {
+   "measurements": [
+    "Rainfall.Master"
+   ],
+   "statistic": "sum"
+  }
+ },
+ "licences": [
+  "CC BY 4.0"
+ ],
+ "rule": "site rule",
+ "factors": {},
+ "excluded": {},
+ "chosen": {
+  "Discharge.Master": [
+   "EM131",
+   "EM136",
+   "EM140",
+   "EM141",
+   "EM142",
+   "EM144",
+   "EM145",
+   "EM156",
+   "EM161",
+   "EM182",
+   "EM196",
+   "EM200",
+   "EM212",
+   "EM289",
+   "EM294",
+   "EM295",
+   "EM375",
+   "EM376",
+   "EM462",
+   "EM469",
+   "EM481",
+   "EM495",
+   "EM525",
+   "EM564",
+   "EM567",
+   "EM759",
+   "EM837",
+   "EM869",
+   "EX375",
+   "EX666",
+   "EY199",
+   "FA780",
+   "FJ930",
+   "FK317",
+   "GT232"
+  ],
+  "Discharge.Hydrotel.NIWA": [
+   "EM287"
+  ]
+ },
+ "sites": {
+  "EM131": {
+   "site_id": "EM131",
+   "name": "Kakanui at Clifton Falls Bridge (EM131)",
+   "lat": -45.0317916896325,
+   "lon": 170.752200506484,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2001,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T21:15:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 0.678,
+     "min": 0.637,
+     "max": 0.848,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2001,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    },
+    "Rainfall.Master": {
+     "n": 169,
+     "first": "2026-12-13T23:00:01.000000",
+     "last": "2026-12-20T22:00:01.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 10021
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 2005
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1003
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 669
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 335
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       1
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 169,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM136": {
+   "site_id": "EM136",
+   "name": "Lindsays Creek at North Road Bridge (EM136)",
+   "lat": -45.8517427745274,
+   "lon": 170.523834080555,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 0.0703,
+     "min": 0.0578,
+     "max": 0.417,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM140": {
+   "site_id": "EM140",
+   "name": "Taieri at Outram (EM140)",
+   "lat": -45.8498115238134,
+   "lon": 170.242773299825,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 1997,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T21:30:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 9.83,
+     "min": 7.31,
+     "max": 15.3,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 1997,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM141": {
+   "site_id": "EM141",
+   "name": "Taieri at Hindon (EM141)",
+   "lat": -45.7121038882714,
+   "lon": 170.341359610118,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 8.81,
+     "min": 6.28,
+     "max": 14.2,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM142": {
+   "site_id": "EM142",
+   "name": "Taieri at Sutton (EM142)",
+   "lat": -45.5685204070885,
+   "lon": 170.140368316175,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2005,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T21:35:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 5.48,
+     "min": 3.82,
+     "max": 10.2,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2005,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM144": {
+   "site_id": "EM144",
+   "name": "Taieri at Tiroiti (EM144)",
+   "lat": -45.2572012531439,
+   "lon": 170.271801158828,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 1998,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T21:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 3.87,
+     "min": 2.88,
+     "max": 8.7,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 1998,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM145": {
+   "site_id": "EM145",
+   "name": "Taieri at Waipiata (EM145)",
+   "lat": -45.1967304205289,
+   "lon": 170.153222017157,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 2.725,
+     "min": 2.14,
+     "max": 8.02,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM156": {
+   "site_id": "EM156",
+   "name": "Silverstream at Gordon Road (EM156)",
+   "lat": -45.8684883940833,
+   "lon": 170.343391541158,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 0.291,
+     "min": 0.256,
+     "max": 0.583,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM161": {
+   "site_id": "EM161",
+   "name": "Nenthorn at Mt Stoker Road (EM161)",
+   "lat": -45.5826134217905,
+   "lon": 170.252765081983,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 0.0671,
+     "min": 0.0659,
+     "max": 0.0869,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    },
+    "Rainfall.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": 300,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 10045
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      }
+     },
+     "event_share": 0.0,
+     "events": false,
+     "heartbeat_s": 300.0,
+     "tip_sizes": [
+      [
+       0.5,
+       4
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM182": {
+   "site_id": "EM182",
+   "name": "Tokomairiro at West Branch Bridge (EM182)",
+   "lat": -46.080048,
+   "lon": 169.848161,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 0.363,
+     "min": 0.297,
+     "max": 0.49,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM196": {
+   "site_id": "EM196",
+   "name": "Lovells Creek at SH1 (EM196)",
+   "lat": -46.1620534043943,
+   "lon": 169.829960223937,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 0.215,
+     "min": 0.173,
+     "max": 0.414,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM200": {
+   "site_id": "EM200",
+   "name": "Manuherikia downstream of Fork (EM200)",
+   "lat": -44.7611479296301,
+   "lon": 169.905098978612,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2011,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:05:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 3.04,
+     "min": 2.61,
+     "max": 4.64,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2011,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM212": {
+   "site_id": "EM212",
+   "name": "Mill Creek at Fish Trap (EM212)",
+   "lat": -44.967471220182,
+   "lon": 168.814368329715,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 1998,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T21:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 0.61,
+     "min": 0.571,
+     "max": 0.667,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 1998,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM289": {
+   "site_id": "EM289",
+   "name": "Pomahaka at Burkes Ford (EM289)",
+   "lat": -46.058879,
+   "lon": 169.402227,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2004,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T21:30:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 17.7,
+     "min": 15.4,
+     "max": 35.2,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2004,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM294": {
+   "site_id": "EM294",
+   "name": "Waitahuna at Tweeds Bridge (EM294)",
+   "lat": -46.0248462925974,
+   "lon": 169.697226305214,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 1.47,
+     "min": 1.25,
+     "max": 2.02,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM295": {
+   "site_id": "EM295",
+   "name": "Pomahaka at Glenken (EM295)",
+   "lat": -45.8659304288406,
+   "lon": 169.140336859215,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 1998,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T21:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 7.24,
+     "min": 6.26,
+     "max": 12.6,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 1998,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM375": {
+   "site_id": "EM375",
+   "name": "Shag at The Grange (EM375)",
+   "lat": -45.3620745285104,
+   "lon": 170.615270805229,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 0.368,
+     "min": 0.343,
+     "max": 0.487,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM376": {
+   "site_id": "EM376",
+   "name": "Kakanui at Mill Dam (EM376)",
+   "lat": -45.1541314219799,
+   "lon": 170.842516873649,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 0.57,
+     "min": 0.531,
+     "max": 0.891,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM462": {
+   "site_id": "EM462",
+   "name": "Kauru at Kauru Hill Rd 700m Upstream (EM462)",
+   "lat": -45.1110276280412,
+   "lon": 170.736352970148,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2012,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:10:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 0.189,
+     "min": 0.172,
+     "max": 0.265,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2012,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM469": {
+   "site_id": "EM469",
+   "name": "Deep Stream at SH87 (EM469)",
+   "lat": -45.6959614305426,
+   "lon": 170.050614862628,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2017,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 1.27,
+     "min": 1.01,
+     "max": 3.99,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2017,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 0.9965294992563213
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    },
+    "Rainfall.Master": {
+     "n": 2017,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": 300,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 10045
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 300.0,
+     "tip_sizes": [
+      [
+       0.5,
+       7
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2017,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 0.9965294992563213
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM481": {
+   "site_id": "EM481",
+   "name": "Catlins at Houipapa (EM481)",
+   "lat": -46.4611524114153,
+   "lon": 169.550501213524,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 2.91,
+     "min": 2.38,
+     "max": 5.18,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM495": {
+   "site_id": "EM495",
+   "name": "Shag at Craig Road (EM495)",
+   "lat": -45.426258,
+   "lon": 170.664163,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 0.487,
+     "min": 0.432,
+     "max": 0.627,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM525": {
+   "site_id": "EM525",
+   "name": "Waipahi at Waipahi (EM525)",
+   "lat": -46.1089,
+   "lon": 169.24463,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2006,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T21:40:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 5.62,
+     "min": 4.63,
+     "max": 14.7,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2006,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM564": {
+   "site_id": "EM564",
+   "name": "Shotover at Peats (EM564)",
+   "lat": -44.8323251579463,
+   "lon": 168.713851654901,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2057,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 43.4,
+     "min": 31.3,
+     "max": 88.7,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2057,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 0.9771511910549344
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {
+    "Rainfall.Master": "rain"
+   },
+   "excluded": {}
+  },
+  "EM567": {
+   "site_id": "EM567",
+   "name": "Dunstan Creek at Beattie Road (EM567)",
+   "lat": -44.9394327452757,
+   "lon": 169.764865793127,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {},
+   "uncached": {
+    "Discharge.Master": "flow"
+   },
+   "excluded": {}
+  },
+  "EM759": {
+   "site_id": "EM759",
+   "name": "Dart at The Hillocks (EM759)",
+   "lat": -44.773976079084,
+   "lon": 168.324428714782,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2045,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 100.0,
+     "min": 77.5,
+     "max": 293.0,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2045,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 0.9828850855745721
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    },
+    "Rainfall.Master": {
+     "n": 2048,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:15:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": 300,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0004911591355599214,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0004911591355599214,
+         "straddled": 10039
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      }
+     },
+     "event_share": 0.9444444444444444,
+     "events": true,
+     "heartbeat_s": 300.0,
+     "tip_sizes": [
+      [
+       0.5,
+       36
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2048,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 0.98291015625
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM837": {
+   "site_id": "EM837",
+   "name": "Manuherikia at Campground (EM837)",
+   "lat": -45.2460098742414,
+   "lon": 169.406726385601,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 6.52,
+     "min": 4.13,
+     "max": 28.3,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM869": {
+   "site_id": "EM869",
+   "name": "Luggate Creek at SH6 Bridge (EM869)",
+   "lat": -44.748462398916,
+   "lon": 169.268718356353,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 1.44,
+     "min": 1.2,
+     "max": 2.22,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EX375": {
+   "site_id": "EX375",
+   "name": "Manuherikia at Chatto Creek u/s (EX375)",
+   "lat": -45.1710470840197,
+   "lon": 169.504170514504,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 6.83,
+     "min": 2.82,
+     "max": 14.9,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EX666": {
+   "site_id": "EX666",
+   "name": "Kye Burn at Water Take d/s 300m (EX666)",
+   "lat": -45.1048244350059,
+   "lon": 170.244982932635,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:34:58.000000",
+     "last": "2026-12-20T21:59:59.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 0.749,
+     "min": 0.553,
+     "max": 1.19,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 0.11343283582089553
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EY199": {
+   "site_id": "EY199",
+   "name": "Leith at Leith Street (EY199)",
+   "lat": -45.8668743820496,
+   "lon": 170.514362134067,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 0.33,
+     "min": 0.274,
+     "max": 1.2,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "FA780": {
+   "site_id": "FA780",
+   "name": "Cardrona at Mt Barker (FA780)",
+   "lat": -44.75039,
+   "lon": 169.11883,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2009,
+     "first": "2026-12-13T22:40:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 4.3,
+     "min": 3.83,
+     "max": 5.99,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2009,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "FJ930": {
+   "site_id": "FJ930",
+   "name": "Manuherikia at Falls Dam 1000m Downstream (FJ930)",
+   "lat": -44.8922331527979,
+   "lon": 169.887432047207,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 4.91,
+     "min": 3.43,
+     "max": 7.55,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "FK317": {
+   "site_id": "FK317",
+   "name": "Dunstan Creek at Beattie Road 100m Downstream (FK317)",
+   "lat": -44.940129,
+   "lon": 169.764699,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 2.02,
+     "min": 1.65,
+     "max": 3.54,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "GT232": {
+   "site_id": "GT232",
+   "name": "Manuherikia at Blackstone Hill Runs Road (GT232)",
+   "lat": -45.00953,
+   "lon": 169.75579,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 5.21,
+     "min": 3.47,
+     "max": 10.6,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM287": {
+   "site_id": "EM287",
+   "name": "Clutha at Balclutha (EM287)",
+   "lat": -46.2373534225562,
+   "lon": 169.750572527114,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Discharge.Hydrotel.NIWA": {
+     "n": 2013,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:15:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": null,
+     "factor": 1.0,
+     "median": 1320.0,
+     "min": 1080.0,
+     "max": 1550.0,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": null
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": null
+        }
+       ]
+      }
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2013,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "flow",
+     "active": true
+    },
+    "Rainfall.Master": {
+     "n": 2023,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": 300,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 10045
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      }
+     },
+     "event_share": 0.8125,
+     "events": true,
+     "heartbeat_s": 300.0,
+     "tip_sizes": [
+      [
+       0.5,
+       16
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2023,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 0.9935739001482946
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM316": {
+   "site_id": "EM316",
+   "name": "Leith at Pinehill (EM316)",
+   "lat": -45.837985044468,
+   "lon": 170.530278182473,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 198,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.005076142131979695,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.005076142131979695,
+         "straddled": 9826
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1972
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.010810810810810811,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.010810810810810811,
+         "straddled": 987
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 659
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.023809523809523808,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.023809523809523808,
+         "straddled": 326
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       30
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 198,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.8484848484848485
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM317": {
+   "site_id": "EM317",
+   "name": "Silverstream at Taieri Depot (EM317)",
+   "lat": -45.872437,
+   "lon": 170.322834,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 173,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 10020
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 2004
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1002
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 668
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 334
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       5
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 173,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.9710982658959537
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM324": {
+   "site_id": "EM324",
+   "name": "Tokomairiro at Tablehill Road (EM324)",
+   "lat": -46.052678,
+   "lon": 169.919139,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 194,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 9829
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1971
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 988
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 660
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.011904761904761904,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.011904761904761904,
+         "straddled": 328
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       26
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 194,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.865979381443299
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM358": {
+   "site_id": "EM358",
+   "name": "Ida Burn at Hills Creek (EM358)",
+   "lat": -44.9669528400639,
+   "lon": 169.889197604672,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 2017,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": 300,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.2,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 10037
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 300.0,
+     "tip_sizes": [
+      [
+       0.2,
+       8
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2017,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 0.9965294992563213
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM359": {
+   "site_id": "EM359",
+   "name": "Shag at Stoneburn (EM359)",
+   "lat": -45.4302380889571,
+   "lon": 170.56518874971,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 178,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 9972
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1996
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 998
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 666
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 334
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       10
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 178,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.9438202247191011
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM360": {
+   "site_id": "EM360",
+   "name": "Pomahaka at Moa Flat (EM360)",
+   "lat": -45.7193601902573,
+   "lon": 169.230694241154,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 203,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 9820
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1973
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.00510204081632653,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.00510204081632653,
+         "straddled": 989
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 661
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.017964071856287425,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.017964071856287425,
+         "straddled": 324
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       35
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 203,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.8275862068965517
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM362": {
+   "site_id": "EM362",
+   "name": "Waitahuna at Clarks Flat (EM362)",
+   "lat": -45.9929388815416,
+   "lon": 169.669980933445,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 190,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 9909
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1983
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.005555555555555556,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.005555555555555556,
+         "straddled": 993
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 662
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 334
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       22
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 190,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.8842105263157894
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM399": {
+   "site_id": "EM399",
+   "name": "Puerua at Lochindorb (EM399)",
+   "lat": -46.3187031874423,
+   "lon": 169.517346597088,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 217,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 9566
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.004807692307692308,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.004807692307692308,
+         "straddled": 1931
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 974
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 649
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.052941176470588235,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.052941176470588235,
+         "straddled": 314
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       49
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 217,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.7741935483870968
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM402": {
+   "site_id": "EM402",
+   "name": "Poolburn at Merino Ridges (EM402)",
+   "lat": -45.1586075578801,
+   "lon": 169.744839879834,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 182,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.2,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 9937
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1991
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 997
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 664
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.005952380952380952,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.005952380952380952,
+         "straddled": 332
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.2,
+       14
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 182,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.9230769230769231
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM502": {
+   "site_id": "EM502",
+   "name": "Kauru at The Dasher (EM502)",
+   "lat": -45.1760284937445,
+   "lon": 170.674966486473,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 181,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 9965
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1996
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 999
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 667
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.017857142857142856,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.017857142857142856,
+         "straddled": 330
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       13
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 181,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.9281767955801105
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM570": {
+   "site_id": "EM570",
+   "name": "Makarora at Makarora Telemetry (EM570)",
+   "lat": -44.2461676475308,
+   "lon": 169.223360313775,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 203,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 2.0,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 9867
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1979
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.005235602094240838,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.005235602094240838,
+         "straddled": 990
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.005681818181818182,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.005681818181818182,
+         "straddled": 658
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.017857142857142856,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.017857142857142856,
+         "straddled": 324
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       34
+      ],
+      [
+       2.0,
+       1
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 203,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.8275862068965517
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM587": {
+   "site_id": "EM587",
+   "name": "Leith at Sullivans Dam (EM587)",
+   "lat": -45.809271020356,
+   "lon": 170.519835988679,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 301,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.2,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 9052
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.038834951456310676,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.038834951456310676,
+         "straddled": 1817
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.02857142857142857,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.02857142857142857,
+         "straddled": 910
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.03614457831325301,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.03614457831325301,
+         "straddled": 603
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.019736842105263157,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.019736842105263157,
+         "straddled": 304
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.2,
+       94
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 301,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.5581395348837209
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM619": {
+   "site_id": "EM619",
+   "name": "Dart at Paradise (EM619)",
+   "lat": -44.6913119873879,
+   "lon": 168.345145151163,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 213,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 9649
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.014925373134328358,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.014925373134328358,
+         "straddled": 1937
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 975
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.017142857142857144,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.017142857142857144,
+         "straddled": 643
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 322
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       45
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 213,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.7887323943661971
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM622": {
+   "site_id": "EM622",
+   "name": "Matukituki at Cascade Hut (EM622)",
+   "lat": -44.4975043836145,
+   "lon": 168.673005823838,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {},
+   "uncached": {
+    "Rainfall.Master": "rain"
+   },
+   "excluded": {}
+  },
+  "EM758": {
+   "site_id": "EM758",
+   "name": "Albert Burn at Dragon Fly (EM758)",
+   "lat": -44.3794652346992,
+   "lon": 168.926396339424,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 1003,
+     "first": "2026-12-13T22:40:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 600.0,
+     "slot_s": 600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 1.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 10020
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 2004
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 668
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      }
+     },
+     "event_share": 0.0,
+     "events": false,
+     "heartbeat_s": 600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       57
+      ],
+      [
+       1.0,
+       9
+      ],
+      [
+       1.5,
+       2
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 1003,
+       "modal_interval_s": 600.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM780": {
+   "site_id": "EM780",
+   "name": "Silverstream at Swampy Spur (EM780)",
+   "lat": -45.7837324653546,
+   "lon": 170.471272668038,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 201,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 9695
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1947
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.005405405405405406,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.005405405405405406,
+         "straddled": 976
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.016666666666666666,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.016666666666666666,
+         "straddled": 651
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.018072289156626505,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.018072289156626505,
+         "straddled": 324
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       33
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 201,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.835820895522388
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM781": {
+   "site_id": "EM781",
+   "name": "Waikouaiti at Mt Misery (EM781)",
+   "lat": -45.6416165513913,
+   "lon": 170.451885220488,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 193,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 9925
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1987
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.016483516483516484,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.016483516483516484,
+         "straddled": 992
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 662
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.005917159763313609,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.005917159763313609,
+         "straddled": 330
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       25
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 193,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.8704663212435233
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM805": {
+   "site_id": "EM805",
+   "name": "Pomahaka at Kelso (EM805)",
+   "lat": -45.929357992613,
+   "lon": 169.174178873716,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 187,
+     "first": "2026-12-13T23:00:01.000000",
+     "last": "2026-12-20T21:00:01.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 9943
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1992
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 997
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 665
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 333
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       20
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 187,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM806": {
+   "site_id": "EM806",
+   "name": "Young North Branch at the Dam (EM806)",
+   "lat": -44.1381452184549,
+   "lon": 169.124853622794,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 2143,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": 300,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0019157088122605363,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0019157088122605363,
+         "straddled": 9984
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 300.0,
+     "tip_sizes": [
+      [
+       0.5,
+       133
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2143,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 0.9379374708352777
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM849": {
+   "site_id": "EM849",
+   "name": "Manuherikia at Tunnel Hill (EM849)",
+   "lat": -44.8169301898742,
+   "lon": 169.875882691258,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 2019,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": 300,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.2,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 10039
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 300.0,
+     "tip_sizes": [
+      [
+       0.2,
+       9
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2019,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 0.9955423476968797
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EM931": {
+   "site_id": "EM931",
+   "name": "Inchclutha Soils (EM931)",
+   "lat": -46.3005420962768,
+   "lon": 169.817878252623,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 2051,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": 300,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.2,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 10030
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      }
+     },
+     "event_share": 0.9767441860465116,
+     "events": true,
+     "heartbeat_s": 300.0,
+     "tip_sizes": [
+      [
+       0.2,
+       43
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2051,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 0.9800097513408094
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EW387": {
+   "site_id": "EW387",
+   "name": "3 OClock Stream at Lambhill (EW387)",
+   "lat": -45.688854432809,
+   "lon": 170.330569437931,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 2023,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": 300,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 10045
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 300.0,
+     "tip_sizes": [
+      [
+       0.5,
+       13
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2023,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 0.9935739001482946
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EX929": {
+   "site_id": "EX929",
+   "name": "Heriot Burn at Blue Mountains (EX929)",
+   "lat": -45.8641866434201,
+   "lon": 169.4083769529,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 200,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 9662
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.005128205128205128,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.005128205128205128,
+         "straddled": 1941
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.005208333333333333,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.005208333333333333,
+         "straddled": 974
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 654
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.005917159763313609,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.005917159763313609,
+         "straddled": 330
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       32
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 200,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.84
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "EY113": {
+   "site_id": "EY113",
+   "name": "Cluden Stream at Stock Yards (EY113)",
+   "lat": -44.8051756165928,
+   "lon": 169.544145238231,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 2010,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": 300,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 10045
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      }
+     },
+     "event_share": null,
+     "events": null,
+     "heartbeat_s": 300.0,
+     "tip_sizes": [],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2010,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "FA959": {
+   "site_id": "FA959",
+   "name": "Leith at Sullivans Dam No.2 (FA959)",
+   "lat": -45.809271020356,
+   "lon": 170.519835988679,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": false,
+   "measurements": {},
+   "uncached": {
+    "Rainfall.Master": "rain"
+   },
+   "excluded": {}
+  },
+  "FD137": {
+   "site_id": "FD137",
+   "name": "Waipahi at Slopedown (FD137)",
+   "lat": -46.3031348422671,
+   "lon": 169.221600329592,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 2006,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T21:50:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": 300,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 2.0,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 10025
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      }
+     },
+     "event_share": 0.0,
+     "events": false,
+     "heartbeat_s": 300.0,
+     "tip_sizes": [
+      [
+       0.5,
+       105
+      ],
+      [
+       1.0,
+       2
+      ],
+      [
+       2.0,
+       1
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2006,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "FD235": {
+   "site_id": "FD235",
+   "name": "Kakanui at Mole Hill (FD235)",
+   "lat": -45.0538717836135,
+   "lon": 170.601312471754,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 173,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 10018
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 2004
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1002
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 668
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 334
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       5
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 173,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.9710982658959537
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "FG755": {
+   "site_id": "FG755",
+   "name": "Wanaka at Stoney Creek (FG755)",
+   "lat": -44.7114576209865,
+   "lon": 169.084877776489,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 173,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 2.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 10020
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 2004
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1002
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 668
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 334
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       2.5,
+       1
+      ],
+      [
+       0.5,
+       1
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 173,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.9710982658959537
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "FJ969": {
+   "site_id": "FJ969",
+   "name": "Clutha at Teviot Valley (FJ969)",
+   "lat": -45.5423830707071,
+   "lon": 169.289951982159,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 205,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 2.0,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 9708
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1951
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.005319148936170213,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.005319148936170213,
+         "straddled": 978
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 656
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.01744186046511628,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.01744186046511628,
+         "straddled": 324
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       35
+      ],
+      [
+       2.0,
+       1
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 205,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.8195121951219512
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "GT139": {
+   "site_id": "GT139",
+   "name": "Shotover at Peats Paddock (GT139)",
+   "lat": -44.828878,
+   "lon": 168.720217,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 2007,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": 300,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 10010
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 300.0,
+     "tip_sizes": [
+      [
+       0.5,
+       4
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2007,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 0.9980069755854509
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "GT152": {
+   "site_id": "GT152",
+   "name": "Lauder Creek at Lauder Basin (GT152)",
+   "lat": -44.84087,
+   "lon": 169.67736,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 10096,
+     "first": "2026-12-13T22:32:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 60.0,
+     "slot_s": 60,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.0,
+     "candidates": {
+      "1min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      }
+     },
+     "event_share": null,
+     "events": null,
+     "heartbeat_s": 60.0,
+     "tip_sizes": [],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 10096,
+       "modal_interval_s": 60.0,
+       "on_grid_frac": 0.9952456418383518
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 60.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "GT187": {
+   "site_id": "GT187",
+   "name": "Minzion Burn at Avenel Station (GT187)",
+   "lat": -45.65863,
+   "lon": 169.50882,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 206,
+     "first": "2026-12-13T23:00:01.000000",
+     "last": "2026-12-20T22:00:01.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.2,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 9794
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1977
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 994
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 666
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 335
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.2,
+       38
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 206,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "GT289": {
+   "site_id": "GT289",
+   "name": "Karitane Soils (GT289)",
+   "lat": -45.62518,
+   "lon": 170.603575,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 184,
+     "first": "2026-12-13T23:00:01.000000",
+     "last": "2026-12-20T21:00:01.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 9806
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 1974
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 995
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 664
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 333
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       17
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 184,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "GT290": {
+   "site_id": "GT290",
+   "name": "Taieri at Rock and Pillar (GT290)",
+   "lat": -45.462659,
+   "lon": 170.080419,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 286,
+     "first": "2026-12-13T23:00:00.000000",
+     "last": "2026-12-20T22:00:00.000000",
+     "current_interval_s": 3600.0,
+     "slot_s": 3600,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.003875968992248062,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.003875968992248062,
+         "straddled": 9575
+        }
+       ]
+      },
+      "5min": {
+       "start": null,
+       "latest_stored_frac": 0.014705882352941176,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.014705882352941176,
+         "straddled": 1927
+        }
+       ]
+      },
+      "10min": {
+       "start": null,
+       "latest_stored_frac": 0.005494505494505495,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.005494505494505495,
+         "straddled": 965
+        }
+       ]
+      },
+      "15min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 648
+        }
+       ]
+      },
+      "30min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 318
+        }
+       ]
+      }
+     },
+     "event_share": 1.0,
+     "events": true,
+     "heartbeat_s": 3600.0,
+     "tip_sizes": [
+      [
+       0.5,
+       55
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 286,
+       "modal_interval_s": 3600.0,
+       "on_grid_frac": 0.5874125874125874
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 3600.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  },
+  "GT398": {
+   "site_id": "GT398",
+   "name": "Matukituki at Cascade Flat (GT398)",
+   "lat": -44.496675,
+   "lon": 168.67180278,
+   "owner": null,
+   "licence": null,
+   "comment": null,
+   "important": false,
+   "usable": true,
+   "measurements": {
+    "Rainfall.Master": {
+     "n": 2005,
+     "first": "2026-12-13T22:35:00.000000",
+     "last": "2026-12-20T22:15:00.000000",
+     "current_interval_s": 300.0,
+     "slot_s": 300,
+     "factor": 1.0,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 1.5,
+     "candidates": {
+      "1min": {
+       "start": null,
+       "latest_stored_frac": 0.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 0.0,
+         "straddled": 10020
+        }
+       ]
+      },
+      "5min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "10min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "15min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      },
+      "30min": {
+       "start": "2026-12-01",
+       "latest_stored_frac": 1.0,
+       "monthly": [
+        {
+         "month": "2026-12",
+         "stored_frac": 1.0,
+         "straddled": 0
+        }
+       ]
+      }
+     },
+     "event_share": 0.0,
+     "events": false,
+     "heartbeat_s": 300.0,
+     "tip_sizes": [
+      [
+       0.5,
+       56
+      ],
+      [
+       1.0,
+       8
+      ],
+      [
+       1.5,
+       1
+      ]
+     ],
+     "silences_over_h": {
+      "1": 0,
+      "2": 0,
+      "3": 0
+     },
+     "monthly": [
+      {
+       "month": "2026-12",
+       "n": 2005,
+       "modal_interval_s": 300.0,
+       "on_grid_frac": 1.0
+      }
+     ],
+     "eras": [
+      {
+       "first": "2026",
+       "last": "2026",
+       "interval_s": 300.0
+      }
+     ],
+     "group": "rain",
+     "active": true
+    }
+   },
+   "uncached": {},
+   "excluded": {}
+  }
+ },
+ "summary": {
+  "flow": {
+   "1min": {
+    "kept": [],
+    "left_out": [
+     {
+      "site_id": "EM131",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM136",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM140",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM141",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM142",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM144",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM145",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM156",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM161",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM182",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM196",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM200",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM212",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM289",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM294",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM295",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM375",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM376",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM462",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM469",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM481",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM495",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM525",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM564",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM567",
+      "reasons": [
+       "no cached record: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM759",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM837",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM869",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EX375",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EX666",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EY199",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FA780",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FJ930",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FK317",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT232",
+      "reasons": [
+       "does not fit: Discharge.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM287",
+      "reasons": [
+       "does not fit: Discharge.Hydrotel.NIWA"
+      ],
+      "important": false
+     }
+    ]
+   },
+   "5min": {
+    "kept": [
+     "EM131",
+     "EM136",
+     "EM140",
+     "EM141",
+     "EM142",
+     "EM144",
+     "EM145",
+     "EM156",
+     "EM161",
+     "EM182",
+     "EM196",
+     "EM200",
+     "EM212",
+     "EM289",
+     "EM294",
+     "EM295",
+     "EM375",
+     "EM376",
+     "EM462",
+     "EM469",
+     "EM481",
+     "EM495",
+     "EM525",
+     "EM564",
+     "EM759",
+     "EM837",
+     "EM869",
+     "EX375",
+     "EX666",
+     "EY199",
+     "FA780",
+     "FJ930",
+     "FK317",
+     "GT232",
+     "EM287"
+    ],
+    "left_out": [
+     {
+      "site_id": "EM567",
+      "reasons": [
+       "no cached record: Discharge.Master"
+      ],
+      "important": false
+     }
+    ]
+   },
+   "10min": {
+    "kept": [
+     "EM131",
+     "EM136",
+     "EM140",
+     "EM141",
+     "EM142",
+     "EM144",
+     "EM145",
+     "EM156",
+     "EM161",
+     "EM182",
+     "EM196",
+     "EM200",
+     "EM212",
+     "EM289",
+     "EM294",
+     "EM295",
+     "EM375",
+     "EM376",
+     "EM462",
+     "EM469",
+     "EM481",
+     "EM495",
+     "EM525",
+     "EM564",
+     "EM759",
+     "EM837",
+     "EM869",
+     "EX375",
+     "EX666",
+     "EY199",
+     "FA780",
+     "FJ930",
+     "FK317",
+     "GT232",
+     "EM287"
+    ],
+    "left_out": [
+     {
+      "site_id": "EM567",
+      "reasons": [
+       "no cached record: Discharge.Master"
+      ],
+      "important": false
+     }
+    ]
+   },
+   "15min": {
+    "kept": [
+     "EM131",
+     "EM136",
+     "EM140",
+     "EM141",
+     "EM142",
+     "EM144",
+     "EM145",
+     "EM156",
+     "EM161",
+     "EM182",
+     "EM196",
+     "EM200",
+     "EM212",
+     "EM289",
+     "EM294",
+     "EM295",
+     "EM375",
+     "EM376",
+     "EM462",
+     "EM469",
+     "EM481",
+     "EM495",
+     "EM525",
+     "EM564",
+     "EM759",
+     "EM837",
+     "EM869",
+     "EX375",
+     "EX666",
+     "EY199",
+     "FA780",
+     "FJ930",
+     "FK317",
+     "GT232",
+     "EM287"
+    ],
+    "left_out": [
+     {
+      "site_id": "EM567",
+      "reasons": [
+       "no cached record: Discharge.Master"
+      ],
+      "important": false
+     }
+    ]
+   },
+   "30min": {
+    "kept": [
+     "EM131",
+     "EM136",
+     "EM140",
+     "EM141",
+     "EM142",
+     "EM144",
+     "EM145",
+     "EM156",
+     "EM161",
+     "EM182",
+     "EM196",
+     "EM200",
+     "EM212",
+     "EM289",
+     "EM294",
+     "EM295",
+     "EM375",
+     "EM376",
+     "EM462",
+     "EM469",
+     "EM481",
+     "EM495",
+     "EM525",
+     "EM564",
+     "EM759",
+     "EM837",
+     "EM869",
+     "EX375",
+     "EX666",
+     "EY199",
+     "FA780",
+     "FJ930",
+     "FK317",
+     "GT232",
+     "EM287"
+    ],
+    "left_out": [
+     {
+      "site_id": "EM567",
+      "reasons": [
+       "no cached record: Discharge.Master"
+      ],
+      "important": false
+     }
+    ]
+   }
+  },
+  "rain": {
+   "1min": {
+    "kept": [
+     "GT152"
+    ],
+    "left_out": [
+     {
+      "site_id": "EM131",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM161",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM469",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM564",
+      "reasons": [
+       "no cached record: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM759",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM287",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM316",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM317",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM324",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM358",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM359",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM360",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM362",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM399",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM402",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM502",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM570",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM587",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM619",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM622",
+      "reasons": [
+       "no cached record: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM758",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM780",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM781",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM805",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM806",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM849",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM931",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EW387",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EX929",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EY113",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FA959",
+      "reasons": [
+       "no cached record: Rainfall.Master",
+       "not usable (site rule)"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FD137",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FD235",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FG755",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FJ969",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT139",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT187",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT289",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT290",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT398",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     }
+    ]
+   },
+   "5min": {
+    "kept": [
+     "EM161",
+     "EM469",
+     "EM759",
+     "EM287",
+     "EM358",
+     "EM806",
+     "EM849",
+     "EM931",
+     "EW387",
+     "EY113",
+     "FD137",
+     "GT139",
+     "GT152",
+     "GT398"
+    ],
+    "left_out": [
+     {
+      "site_id": "EM131",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM564",
+      "reasons": [
+       "no cached record: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM316",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM317",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM324",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM359",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM360",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM362",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM399",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM402",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM502",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM570",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM587",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM619",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM622",
+      "reasons": [
+       "no cached record: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM758",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM780",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM781",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM805",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EX929",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FA959",
+      "reasons": [
+       "no cached record: Rainfall.Master",
+       "not usable (site rule)"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FD235",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FG755",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FJ969",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT187",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT289",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT290",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     }
+    ]
+   },
+   "10min": {
+    "kept": [
+     "EM161",
+     "EM469",
+     "EM759",
+     "EM287",
+     "EM358",
+     "EM758",
+     "EM806",
+     "EM849",
+     "EM931",
+     "EW387",
+     "EY113",
+     "FD137",
+     "GT139",
+     "GT152",
+     "GT398"
+    ],
+    "left_out": [
+     {
+      "site_id": "EM131",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM564",
+      "reasons": [
+       "no cached record: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM316",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM317",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM324",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM359",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM360",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM362",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM399",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM402",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM502",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM570",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM587",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM619",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM622",
+      "reasons": [
+       "no cached record: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM780",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM781",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM805",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EX929",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FA959",
+      "reasons": [
+       "no cached record: Rainfall.Master",
+       "not usable (site rule)"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FD235",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FG755",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FJ969",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT187",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT289",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT290",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     }
+    ]
+   },
+   "15min": {
+    "kept": [
+     "EM161",
+     "EM469",
+     "EM759",
+     "EM287",
+     "EM358",
+     "EM806",
+     "EM849",
+     "EM931",
+     "EW387",
+     "EY113",
+     "FD137",
+     "GT139",
+     "GT152",
+     "GT398"
+    ],
+    "left_out": [
+     {
+      "site_id": "EM131",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM564",
+      "reasons": [
+       "no cached record: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM316",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM317",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM324",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM359",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM360",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM362",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM399",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM402",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM502",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM570",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM587",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM619",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM622",
+      "reasons": [
+       "no cached record: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM758",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM780",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM781",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM805",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EX929",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FA959",
+      "reasons": [
+       "no cached record: Rainfall.Master",
+       "not usable (site rule)"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FD235",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FG755",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FJ969",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT187",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT289",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT290",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     }
+    ]
+   },
+   "30min": {
+    "kept": [
+     "EM161",
+     "EM469",
+     "EM759",
+     "EM287",
+     "EM358",
+     "EM758",
+     "EM806",
+     "EM849",
+     "EM931",
+     "EW387",
+     "EY113",
+     "FD137",
+     "GT139",
+     "GT152",
+     "GT398"
+    ],
+    "left_out": [
+     {
+      "site_id": "EM131",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM564",
+      "reasons": [
+       "no cached record: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM316",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM317",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM324",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM359",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM360",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM362",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM399",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM402",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM502",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM570",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM587",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM619",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM622",
+      "reasons": [
+       "no cached record: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM780",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM781",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EM805",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "EX929",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FA959",
+      "reasons": [
+       "no cached record: Rainfall.Master",
+       "not usable (site rule)"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FD235",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FG755",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "FJ969",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT187",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT289",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     },
+     {
+      "site_id": "GT290",
+      "reasons": [
+       "does not fit: Rainfall.Master"
+      ],
+      "important": false
+     }
+    ]
+   }
+  }
+ },
+ "resolved": {
+  "flow": {
+   "EM131": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM136": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM140": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM141": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM142": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM144": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM145": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM156": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM161": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM182": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM196": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM200": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM212": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM287": {
+    "name": "Discharge.Hydrotel.NIWA",
+    "listed": [
+     "Discharge.Hydrotel.NIWA"
+    ]
+   },
+   "EM289": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM294": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM295": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM375": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM376": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM462": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM469": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM481": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM495": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM525": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM564": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM567": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM759": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM837": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EM869": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EX375": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EX666": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "EY199": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "FA780": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "FJ930": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "FK317": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   },
+   "GT232": {
+    "name": "Discharge.Master",
+    "listed": [
+     "Discharge.Master"
+    ]
+   }
+  }
+ }
+}

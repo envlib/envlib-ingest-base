@@ -1,0 +1,70 @@
+{
+ "featureOfInterest": [
+  {
+   "identifier": "EM287",
+   "name": "Clutha at Balclutha (EM287)",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -46.2373534225562,
+     169.750572527114
+    ]
+   }
+  },
+  {
+   "identifier": "EM462",
+   "name": "Kauru at Kauru Hill Rd 700m Upstream (EM462)",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.1110276280412,
+     170.736352970148
+    ]
+   }
+  },
+  {
+   "identifier": "EM525",
+   "name": "Waipahi at Waipahi (EM525)",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -46.1089,
+     169.24463
+    ]
+   }
+  },
+  {
+   "identifier": "EM759",
+   "name": "Dart at The Hillocks (EM759)",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -44.773976079084,
+     168.324428714782
+    ]
+   }
+  },
+  {
+   "identifier": "GT187",
+   "name": "Minzion Burn at Avenel Station (GT187)",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -45.65863,
+     169.50882
+    ]
+   }
+  },
+  {
+   "identifier": "WM0419",
+   "name": "WM0419 (WM0419)",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     0.0,
+     0.0
+    ]
+   }
+  }
+ ]
+}

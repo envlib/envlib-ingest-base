@@ -14,6 +14,8 @@ Modules:
 - **`hilltop`**, **`hilltop_assess`**, **`hilltop_survey`** — a Hilltop source adapter, its site assessment
   and a survey of everything a server logs, behind the optional `[hilltop]` extra (0.9.0; the survey and
   `HilltopAdapter` 0.10.0; see "Hilltop sources" below).
+- **`sos`** — a source for councils that publish through a 52North SOS server, read with ThinSOS behind the
+  Hilltop council machinery, behind the optional `[sos]` extra (0.15.0; see "SOS sources" below).
 - **`runner`** — a system-agnostic runner that keeps one source's station datasets up to date: the cron
   update, `create` and a supervised `backfill` (0.10.0; see "The runner" below).
 - **`quality`** — NEMS quality codes: the ancillary declaration, the ranking and the worst code per
@@ -735,7 +737,9 @@ the recent (non-final) pieces outside its window, which the next full call fetch
 processes on one site can overwrite each other's manifest. `read_record` returns
 the whole record; `save_sites` keeps each SiteList result beside it. **The cache is not
 disposable**: the 100-year limit moves forward daily, so a cached old year can become the only
-copy.
+copy. The `cache` command records each site's pieces as fetched when that site was requested (0.15.0). Before, every
+piece of a pull carried the pull's start time. In a pull longer than about 10 min, a site's newest readings then
+looked stamped after their fetch. So `record` refused the site, a backfill skipped it, and a clock alarm was raised.
 
 **The site assessment** runs on a filled cache and makes no requests:
 
@@ -929,8 +933,9 @@ rule. `hilltop.server_key(base_url, hts)` is the cache key.
     dataset and recreating it.
 
 **A council repo as config** (0.12.0, `hilltop_council`). `hilltop_council.datasets(owner=, abbrev=, council=,
-region=, attribution=, interval=, subhourly=, stations=, encodings=, subhourly_max_gap=)` builds a council's `DATASETS`: flow,
-stage, and rain hourly, and the subhourly ones it chose. Their metadata is GDC's pattern. The identity fields
+region=, attribution=, interval=, subhourly=, stations=, encodings=, subhourly_max_gap=, variables=, quality_codes=)` builds
+a council's `DATASETS`: flow, stage, and rain hourly, and the subhourly ones it chose. `variables` and `quality_codes`
+(0.15.0) serve the SOS councils (see "SOS sources"); their defaults leave every Hilltop council's definitions unchanged. Their metadata is GDC's pattern. The identity fields
 are hashed into the dataset ids, so fixtures of GDC's six and MDC's five definitions pin its output. It
 refuses an `encodings` key that is not a variable, and a `stations.py` whose tables carry other names (an
 older council file: delete it and regenerate). The commands below replace each council's copied scripts. Each
@@ -967,6 +972,64 @@ cached as an empty, final piece, because hilltop-py does not check the status (n
 seen doing this). Hilltop marks some gaps with `<Gap/>`, and hilltop-py drops the marker. A `'mean'`
 product then interpolates across a marked gap shorter than the gap rule's threshold, and a `'sum'`
 can credit coverage across one.
+
+---
+
+## SOS sources (`sos`)
+
+Some councils publish their Aquarius data through a 52North SOS 2.0 server instead of Hilltop (BOPRC and ORC, 0.15.0).
+`envlib_ingest_base.sos` reads such a server with ThinSOS's `SOSish` and sits behind the Hilltop council machinery.
+Everything in "A council repo as config" above works unchanged: the `cache`, `assess`, `stations`, and `overlap`
+commands, the name lists and pins, and the runner. Install the `[sos]` extra. It brings ThinSOS >= 0.2.0 and
+hilltop-py. The adapter needs hilltop-py because it builds on `HilltopAdapter`.
+
+**The config.** A council's `config.py` sets `SOURCE = 'sos'`, `BASE_URL` (the service endpoint; there is no `HTS`),
+and `UTC_OFFSET = '+00:00'`. A measurement name is Aquarius's `<Parameter>.<Label>` (`Discharge.Primary`), and a
+site's offering is `<name>@<SiteID>`. Take raw labels only: a server-derived total (`HourTotal`, `Master-Hourly`)
+reads 0 mm through an outage, as Hilltop's aggregation does. ORC's council serves no stage, so its config passes
+`variables=('streamflow', 'precipitation')` to `hilltop_council.datasets`. SOS serves no quality codes, so the config
+also passes `quality_codes=False`.
+
+**The source protocol.** `hilltop.HilltopSource`'s docstring lists what the adapter and the council commands use of a
+source. `sos.SosSource` implements the same members, and `tests/test_source_contract.py` runs one contract over both.
+
+**Sites.** One GetDataAvailability (the listing) and one GetFeatureOfInterest are made per run. A feature's point is
+served latitude first. A point of `[0, 0]` or out of range counts as "no coordinates", and so does a feature served
+without a geometry. A listing entry without a time range is kept without one. So one malformed entry leaves its site
+out, and the other sites run. `SiteName` is the full served name. It ends in ` (<SiteID>)` and is unique. The station
+name drops exactly that bracket.
+
+**The listing is a snapshot.** The server refreshes it now and then. On 2026-12-20 ORC's listing was three weeks
+behind the data. Its end is never used: a measurement row's `To` is None, so the cache's window ends at now +
+`REQUEST_AHEAD`. A new offering is not discovered until the listing shows it.
+
+**Units.** The listing carries no unit. So every GetObservation answer's `uom` is compared with the series'
+configured unit by the unit table's factor, row by row. A mismatch refuses that series for the run
+(`runner.SeriesRefused`). The cache does the same: `cache_jobs` puts the configured unit in the row, so a backfill
+never stores what an update refuses. A refusal while caching is reported. The server answered, so the refusal does
+not count toward the pull's stop after three failures in a row.
+
+**Readings.** Each reading's time is ThinSOS's `time` column. ThinSOS refuses an answer with a stamp that does not end
+in `Z`. A gap is served as the value `'EMPTY'`. The source drops it and counts it in `SosSource.empty_dropped`.
+Any other non-numeric value is a failed request. A request costs about 4 s whatever its length, so requests cover up
+to 31 days each. ThinSOS gets a 60 s timeout and one retry, so a server that never answers costs about two minutes
+per request. Every failed request is a `hilltop.FetchError`, a hung server's included. A 503's `Retry-After` is not
+honoured. The daily `check` makes no request and refuses nothing: units are checked on every answer, and the listing
+on every run. The server stamps UTC, so a config's `SITE_CLOCKS` is refused.
+
+**Rain** at both councils is tip records with zero heartbeats, so the rain series is `'logging': 'events'`. Its
+`max_gap` must be short enough that a gap the council marks `'EMPTY'` stays missing (ORC: at most 90 min, by ruling).
+
+**Known limits.**
+
+- A mean bridges a marked gap shorter than three local medians, as with Hilltop's `<Gap/>`.
+- The listing's snapshot cannot show that a recorded name stopped at a site while another name runs, so no daily
+  alarm fires for that.
+- Revisions the council makes more than 7 days after a reading are not followed.
+- BOPRC writes a zero one minute before each tip. So the event sum's outage rule never sees a positive reading end a
+  silence, and a catch-up total written after an outage would be summed where its stamp falls. None was seen in 30
+  days. Count large readings near silences in a council's cache before its `max_gap` is chosen.
+- `SOSish.get_foi(foi=...)` does not work, and nothing here uses it.
 
 ---
 
@@ -1189,8 +1252,9 @@ docker compose push
 The image installs the **released package from PyPI** (`TOOLKIT_VERSION` build arg) — the
 package's own pyproject is the single source of truth for dependencies, so there are no
 separately-maintained requirements files to drift out of sync (the cfdb floor in `pyproject.toml`
-rides in via `requires_dist`). From 0.10.0 the image installs the `[hilltop]` extra, so it carries
-hilltop-py and pandas for the Hilltop councils, although the toolkit's core stays pandas-free. Downstream
+rides in via `requires_dist`). The image installs the `[hilltop,fenz,sos]` extras (`[hilltop]` from 0.10.0, `[fenz]`
+from 0.11.0, and `[sos]` from 0.15.0), so it carries hilltop-py, pandas, and ThinSOS for the councils. The toolkit's
+core stays pandas-free. Downstream
 repos build `FROM` this image and install any other runtime deps they need.
 
 ## Scheduling on the swarm (swarm-cronjob)

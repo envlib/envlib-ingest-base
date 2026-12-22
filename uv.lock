@@ -383,6 +383,10 @@ fenz = [
 hilltop = [
     { name = "hilltop-py" },
 ]
+sos = [
+    { name = "hilltop-py" },
+    { name = "thinsos" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -392,6 +396,7 @@ dev = [
     { name = "pandas", version = "3.0.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "pytest" },
     { name = "ruff" },
+    { name = "thinsos" },
     { name = "tomli", marker = "python_full_version < '3.11'" },
 ]
 
@@ -402,16 +407,18 @@ requires-dist = [
     { name = "ebooklet", specifier = ">=0.12.0" },
     { name = "envlib", specifier = ">=0.2.0" },
     { name = "hilltop-py", marker = "extra == 'hilltop'", specifier = ">=2.4.1" },
+    { name = "hilltop-py", marker = "extra == 'sos'", specifier = ">=2.4.1" },
     { name = "numpy" },
     { name = "rechunkit", specifier = ">=0.6.0" },
     { name = "scipy", marker = "extra == 'fenz'" },
     { name = "sentry-sdk" },
     { name = "shapely", specifier = ">=2.0" },
+    { name = "thinsos", marker = "extra == 'sos'", specifier = ">=0.2.0" },
     { name = "tomli", marker = "python_full_version < '3.11'" },
     { name = "urllib3", marker = "extra == 'fenz'", specifier = ">=2" },
     { name = "zstandard", marker = "extra == 'fenz'" },
 ]
-provides-extras = ["fenz", "hilltop"]
+provides-extras = ["fenz", "hilltop", "sos"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -420,6 +427,7 @@ dev = [
     { name = "pandas" },
     { name = "pytest" },
     { name = "ruff" },
+    { name = "thinsos", specifier = ">=0.2.0" },
     { name = "tomli", marker = "python_full_version < '3.11'" },
 ]
 
@@ -1830,6 +1838,20 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/94/e7/b2c673351809dca68a0e064b6af791aa332cf192da575fd474ed7d6f16a2/six-1.17.0.tar.gz", hash = "sha256:ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81", size = 34031, upload-time = "2024-12-04T17:35:28.174Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl", hash = "sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274", size = 11050, upload-time = "2024-12-04T17:35:26.475Z" },
+]
+
+[[package]]
+name = "thinsos"
+version = "0.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "pandas", version = "3.0.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "urllib3" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d1/88/5f5ec084c5c65f722c24329d7154210fb00a728284d7fe30a71d7339094e/thinsos-0.2.0.tar.gz", hash = "sha256:9b55dfc89c19f2a50075bbf656d0a474dae0a725364559e02daec45f4e753646", size = 21273, upload-time = "2026-12-21T00:41:52.555Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/78/df/a10f3bfbeef7cd2a76a878cdc1a943be31aa6a472b09ce1637a758977a07/thinsos-0.2.0-py3-none-any.whl", hash = "sha256:0ff908b78188dfcb67c9baaf86a612a5066a41095e1f4836672635e8e0a97004", size = 24653, upload-time = "2026-12-21T00:41:51.329Z" },
 ]
 
 [[package]]

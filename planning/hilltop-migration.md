@@ -899,9 +899,18 @@ heartbeats hours late; the station fit alarm fires at them every run, and 10-min
 arrive (within the 6-h window by the hourly runs, else by the deep sweep). Tracked as "Sentry noise from late-delivered
 heartbeats in a 10-min event rain dataset".
 
-**ES's tethys feed cutover** is not done: row `es` is committed in tethys-extraction-envlib, `es-env-raw` still runs,
-and the feed services are on image 0.3. The steps are in `planning/feed-es/README.md`; ES's first 7-day sweep, which
-the cutover waited for, has run.
+**ES joins the feed (2026-12-17).** No plan: the feed needed no code change, as for TDC and TRC. The evidence, the
+rehearsal, the recheck before the cutover and the logs are in `planning/feed-es/README.md`.
+
+- **The row.** `es` (bucket `es-hilltop`), one group at version date 2022-04-01: hourly flow and rain, and
+  `last_value` from the 10-min flow (`step: PT1H`). ES has no stage in tethys. No product has `known_unequal`.
+- **What stops updating:** two tethys rain stations ES's site rule leaves out (NIWA's Waipounamu at Waipounamu Road
+  and AgResearch's Wallacetown at Price Road), and the two 24H products. Older tethys values outside each run's
+  window stay as the old extraction wrote them, including its 0 mm hours.
+- **Cutover (Mike, about 19:09 UTC).** `es-env-raw` removed, and all five feed services on image
+  `tethys-extraction-envlib:0.4`, cron `es` at :43. The first run (19:43 UTC) exited 0 with the guard passing, and
+  `checks/compare.py --transfer es` passes on live tethys at 20:00 UTC: no envlib value in the window missing or
+  different, and no station or row lost against the baseline.
 
 ### WCRC
 
@@ -926,6 +935,50 @@ The go-live steps, in order:
 7. Later, WCRC's tethys feed row.
 
 A question for WCRC: Kokatahi Rv @ Middle Branch Rd's bubbler 1 runs up to 0.92 m below its radar in rises.
+
+**Go-live (2026-12-16/17).** Steps 1-6 are done; step 7, WCRC's tethys feed row, waits for ES's cutover (Mike,
+2026-12-17). The checks before go-live are in `planning/wcrc/README.md`: Reefton @ Township is its own gauge beside
+ESNZ's (kept); tidal river levels are kept (Buller Rv @ SH67 Br joins stage); the gate passed with the two pinned flow
+sites named and the five outage-clause rain hours accepted.
+
+- **The clock (step 2) found five loggers on NZ local time**: Arnold Rv @ Moana, Grey Rv @ Cobden Cut, Saltwater Ck @
+  SH6, Little Wanganui Rv @ SH67 and Styx Rv @ Bridge 1 stamp an hour ahead of the server's NZST in summer. The first
+  datasets (created 2026-12-16) stored them an hour late and were retracted. WCRC will not change its loggers, so
+  toolkit 0.14.0 reads each site on its own clock (`SITE_CLOCKS`), withholds a site with a reading in the future, and
+  refuses to backfill one cached ahead. The plan, both reviews, the rulings and every check are in
+  `planning/wcrc-clocks/README.md`; the evidence (snapshots, WCRC's dashboard, Cobden Cut's tide) in
+  `planning/wcrc/README.md`, "The clock". The hour-long hole most WCRC loggers show at 02:00 on 2026-09-27 is lost
+  readings, not a clock change; the snapshot test sees a lead only when it exceeds the telemetry delay.
+- **Live (2026-12-17 04:32 UTC).** `create` by Mike, backfills by Claude (history from 2026-10-16; equal to the gated
+  local build), stack `wcrc-env-envlib` by Mike (image `envlib-ingest-wcrc:0.1` on base 0.14.0, cron :32,
+  `DEEP_UTC_HOUR` 18). The first five runs merged every station with no gap, QC rejection or alarm, and the live
+  15-min stage at Little Wanganui and Styx matches WCRC's readings read as local time (32 of 32 intervals each).
+- **Tracked:** "Check WCRC's loggers' clocks at each daylight-saving change" (next 2027-04-04) and "The clock alarm on a
+  live server".
+
+**WCRC joins the feed (2026-12-17/18).** No plan, as for ES; Mike ruled that WCRC's tethys data gets no special
+handling. The evidence, the rehearsal and the logs are in `planning/feed-wcrc/README.md`.
+
+- **The row.** `wcrc` (bucket `west-coast-env`), one group at version date 2024-01-30: hourly flow and rain, and
+  `last_value` from the 15-min flow (`step: PT1H`). WCRC has no stage in tethys, and none of the five clock sites is
+  in these tethys products. No product has `known_unequal`.
+- **What changes in tethys (accepted by Mike):** three flow stations are new (Arnold Rv @ Moana, Maruia Rv @ Lower
+  Maruia Br, Hokitika Rv @ Kaniere Br); three rain gauges the site rule leaves out stop updating (Butchers Ck @
+  Butchers Gully, Pigeon Creek CWS, Young North Branch at the Dam); the two 24H products go stale; the pinned flow
+  sites' older values stay bubbler 1's.
+- **Cutover (Mike, about 00:02 UTC on 2026-12-18).** `wcrc-env-raw` removed, and all six feed services on image
+  `tethys-extraction-envlib:0.5`, cron `wcrc` at :41. The first run (00:41 UTC) exited 0 with the guard passing, and
+  `checks/compare.py --transfer wcrc` passes on live tethys at 01:01 UTC (its first try, at 01:00, failed a chunk
+  download inside tethysts).
+
+## BOPRC and ORC: not Hilltop (2026-12-21)
+
+BOPRC and ORC publish Aquarius through 52North SOS servers, so they move through their own OPEN_WORK item, "BOPRC and
+ORC through an SOS adapter". Its record is `planning/boprc-orc/README.md`: the probe, ThinSOS 0.2.0 and toolkit 0.15.0
+(both released 2026-12-21; the SOS source behind this migration's council machinery), the plan and code reviews
+(`sos-adapter-plan-1`, `sos-adapter-code-1`), and ORC's repo and gate (`envlib-ingest-orc`, gate PASS 2026-12-21). The
+code review's fix to the cache's fetch times (`hilltop_council.cache_pull`) also reaches the Hilltop councils at their
+next image rebuild.
 
 ## The tracker item's detail (moved from OPEN_WORK 2026-12-03, verbatim)
 

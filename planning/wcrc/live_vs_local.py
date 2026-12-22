@@ -2,10 +2,11 @@
 the backfilled history (before create's first stamp, 2026-12-09T02:00). Read-only. Joins points by station_id; reports
 stations on one side only and values that differ (NaN against NaN counts as equal; NaN against a value does not).
 
-    uv run python planning/wcrc/live_vs_local.py LOCAL_DIR   (from envlib-ingest-wcrc, PYTHONPATH=.)
+    uv run python planning/wcrc/live_vs_local.py LOCAL_DIR [FIRST_STAMP]   (from envlib-ingest-wcrc, PYTHONPATH=.)
 """
 import pathlib
 import sys
+import tempfile
 
 import envlib
 import numpy as np
@@ -14,15 +15,20 @@ from cfdb import open_dataset
 import config
 
 local = pathlib.Path(sys.argv[1]).expanduser()
-end = np.datetime64('2026-12-09T02:00', 'us')
+# create's first stamp: the history the backfills wrote ends there (2026-12-16's run: 2026-12-09T02:00)
+end = np.datetime64(sys.argv[2] if len(sys.argv) > 2 else '2026-12-09T02:00', 'us')
 cat = envlib.Catalogue()
+tmp = tempfile.mkdtemp(prefix='live_vs_local-')
 bad = 0
 for name, cfg in config.DATASETS.items():
     meta = cfg['metadata']
     entry = next(e for e in cat.query(owner='wcrc', variable=meta['variable'])
                  if e.metadata.get('frequency_interval') == meta['frequency_interval'])
     var = meta['variable']
-    with entry.open() as live, open_dataset(local / f"{cfg['member_key']}.cfdb") as loc:
+    # a fresh read cache each run: envlib's default caches by dataset id, and a dataset retracted and recreated under
+    # the same id (WCRC, 2026-12-17) leaves a cache of the old remote that the new one refuses
+    with entry.open(file_path=pathlib.Path(tmp) / f"{cfg['member_key']}.cfdb") as live, \
+            open_dataset(local / f"{cfg['member_key']}.cfdb") as loc:
         def table(ds):
             ids = [str(s) for s in ds['station_id'].data]
             t = np.asarray(ds['time'].data).astype('datetime64[us]')

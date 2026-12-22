@@ -1,0 +1,338 @@
+[
+ {
+  "kind": "flow",
+  "offering": "Discharge.Master@EM131",
+  "n_obs_objects": 1,
+  "n_values": 852,
+  "secs": 3.98,
+  "bytes": 71951,
+  "obs_keys": [
+   "featureOfInterest",
+   "observableProperty",
+   "phenomenonTime",
+   "procedure",
+   "result",
+   "resultTime",
+   "type"
+  ],
+  "result_keys": [
+   "fields",
+   "values"
+  ],
+  "uoms": [
+   "[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Discharge', 'definition': 'Discharge', 'type': 'quantity', 'uom': 'm^3/s'}]"
+  ],
+  "stamp_suffixes": [
+   ".000Z"
+  ],
+  "first_stamps": [
+   "2026-12-17T20:20:00.000Z",
+   "2026-12-17T20:25:00.000Z",
+   "2026-12-17T20:30:00.000Z"
+  ],
+  "last_stamps": [
+   "2026-12-20T19:05:00.000Z",
+   "2026-12-20T19:10:00.000Z",
+   "2026-12-20T19:15:00.000Z"
+  ],
+  "median_interval_min": 5.0,
+  "max_gap_min": 5.0,
+  "zero_share": 0.0,
+  "newest_age_min": 63.8,
+  "first_obs_object": "{\"type\": \"http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement\", \"procedure\": \"Environmental_Monitoring\", \"observableProperty\": \"Discharge\", \"featureOfInterest\": {\"identifier\": \"EM131\", \"name\": \"Kakanui at Clifton Falls Bridge (EM131)\", \"geometry\": {\"type\": \"Point\", \"coordinates\": [-45.0317916896325, 170.752200506484]}}, \"phenomenonTime\": [\"2026-12-17T20:20:00.000Z\", \"2026-12-20T19:15:00.000Z\"], \"resultTime\": \"2026-12-20T20:18:54.549Z\", \"result\": {\"fields\": [{\"name\": \"phenomenonTime\", \"definition\": \"http://www.opengis.net/def/property/OGC/0/PhenomenonTime\", \"type\": \"time\", \"uom\": \"http://www.opengis.net/def/uom/ISO-8601/0/Gregorian\"}, {\"name\": \"Discharge\", \"definition\": \"Discharge\", \"type\": \"quantity\", \"uom\": \"m^3/s\"}], \"values\": [[\"2026-12-17T20:20:00.000Z\", 0.657], [\"2026-12-17T20:25:00.000Z\", 0.657], [\"2026-12-17T20:30:00.000Z\", 0.657], [\"2026-12-17T20:35:00.000Z\", 0.664], [\"2026-12-17T20:40:00.000Z\", 0.657], [\"2026-12-17T20:45:00.000Z\", 0.657], [\"2026-12-17T20:50:00.000Z\", 0.657], [\"2026-12-17T20:55:00.000Z\", 0.657], [\"2026-12-17T21:00:00.000Z\", 0.664], [\"2026-12-17T21:05:00.000Z\", 0.657], [\"2026-12-17T21:10:00.000Z\", 0.657], [\"2026-12-17T21:15:00.000Z\", 0.657], [\"2026-12-17T21:20:00.000Z\", 0.657], [\"2026-12-17T21:25:00.000Z\", 0.657], [\"2026-12-17T21:30:00.000Z\", 0.657], [\"2026-12-17T21:35:00.000Z\", 0.664], [\"2026-12-17T21:40:00.000Z\", 0.657], [\"2026-12-17T21:45:00.000Z\", 0.664], [\"2026-12-17T21:50:00.000Z\", 0.664], [\"2026-12-17T21:55:00.000Z\", 0.664], [\"2"
+ },
+ {
+  "kind": "flow",
+  "offering": "Discharge.Hydrotel.NIWA@EM287",
+  "n_obs_objects": 1,
+  "n_values": 861,
+  "secs": 3.75,
+  "bytes": 74323,
+  "obs_keys": [
+   "featureOfInterest",
+   "observableProperty",
+   "phenomenonTime",
+   "procedure",
+   "result",
+   "resultTime",
+   "type"
+  ],
+  "result_keys": [
+   "fields",
+   "values"
+  ],
+  "uoms": [
+   "[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Discharge', 'definition': 'Discharge', 'type': 'quantity', 'uom': 'm^3/s'}]"
+  ],
+  "stamp_suffixes": [
+   ".000Z"
+  ],
+  "first_stamps": [
+   "2026-12-17T20:20:00.000Z",
+   "2026-12-17T20:25:00.000Z",
+   "2026-12-17T20:30:00.000Z"
+  ],
+  "last_stamps": [
+   "2026-12-20T19:50:00.000Z",
+   "2026-12-20T19:55:00.000Z",
+   "2026-12-20T20:00:00.000Z"
+  ],
+  "median_interval_min": 5.0,
+  "max_gap_min": 5.0,
+  "zero_share": 0.0,
+  "newest_age_min": 18.8,
+  "first_obs_object": "{\"type\": \"http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement\", \"procedure\": \"Environmental_Monitoring\", \"observableProperty\": \"Discharge\", \"featureOfInterest\": {\"identifier\": \"EM287\", \"name\": \"Clutha at Balclutha (EM287)\", \"geometry\": {\"type\": \"Point\", \"coordinates\": [-46.2373534225562, 169.750572527114]}}, \"phenomenonTime\": [\"2026-12-17T20:20:00.000Z\", \"2026-12-20T20:00:00.000Z\"], \"resultTime\": \"2026-12-20T20:18:58.802Z\", \"result\": {\"fields\": [{\"name\": \"phenomenonTime\", \"definition\": \"http://www.opengis.net/def/property/OGC/0/PhenomenonTime\", \"type\": \"time\", \"uom\": \"http://www.opengis.net/def/uom/ISO-8601/0/Gregorian\"}, {\"name\": \"Discharge\", \"definition\": \"Discharge\", \"type\": \"quantity\", \"uom\": \"m^3/s\"}], \"values\": [[\"2026-12-17T20:20:00.000Z\", 1310.0], [\"2026-12-17T20:25:00.000Z\", 1310.0], [\"2026-12-17T20:30:00.000Z\", 1310.0], [\"2026-12-17T20:35:00.000Z\", 1310.0], [\"2026-12-17T20:40:00.000Z\", 1310.0], [\"2026-12-17T20:45:00.000Z\", 1310.0], [\"2026-12-17T20:50:00.000Z\", 1310.0], [\"2026-12-17T20:55:00.000Z\", 1310.0], [\"2026-12-17T21:00:00.000Z\", 1310.0], [\"2026-12-17T21:05:00.000Z\", 1310.0], [\"2026-12-17T21:10:00.000Z\", 1310.0], [\"2026-12-17T21:15:00.000Z\", 1310.0], [\"2026-12-17T21:20:00.000Z\", 1310.0], [\"2026-12-17T21:25:00.000Z\", 1310.0], [\"2026-12-17T21:30:00.000Z\", 1310.0], [\"2026-12-17T21:35:00.000Z\", 1310.0], [\"2026-12-17T21:40:00.000Z\", 1310.0], [\"2026-12-17T21:45:00.000Z\", 1310.0], [\"2026-12-17T21:50:00.000Z\", 1310.0], [\"2026-12-17T21:55:00.000Z\", 1310"
+ },
+ {
+  "kind": "flow",
+  "offering": "Discharge.Master@EM136",
+  "n_obs_objects": 1,
+  "n_values": 861,
+  "secs": 3.69,
+  "bytes": 73332,
+  "obs_keys": [
+   "featureOfInterest",
+   "observableProperty",
+   "phenomenonTime",
+   "procedure",
+   "result",
+   "resultTime",
+   "type"
+  ],
+  "result_keys": [
+   "fields",
+   "values"
+  ],
+  "uoms": [
+   "[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Discharge', 'definition': 'Discharge', 'type': 'quantity', 'uom': 'm^3/s'}]"
+  ],
+  "stamp_suffixes": [
+   ".000Z"
+  ],
+  "first_stamps": [
+   "2026-12-17T20:20:00.000Z",
+   "2026-12-17T20:25:00.000Z",
+   "2026-12-17T20:30:00.000Z"
+  ],
+  "last_stamps": [
+   "2026-12-20T19:50:00.000Z",
+   "2026-12-20T19:55:00.000Z",
+   "2026-12-20T20:00:00.000Z"
+  ],
+  "median_interval_min": 5.0,
+  "max_gap_min": 5.0,
+  "zero_share": 0.0,
+  "newest_age_min": 18.8,
+  "first_obs_object": "{\"type\": \"http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement\", \"procedure\": \"Environmental_Monitoring\", \"observableProperty\": \"Discharge\", \"featureOfInterest\": {\"identifier\": \"EM136\", \"name\": \"Lindsays Creek at North Road Bridge (EM136)\", \"geometry\": {\"type\": \"Point\", \"coordinates\": [-45.8517427745274, 170.523834080555]}}, \"phenomenonTime\": [\"2026-12-17T20:20:00.000Z\", \"2026-12-20T20:00:00.000Z\"], \"resultTime\": \"2026-12-20T20:19:02.994Z\", \"result\": {\"fields\": [{\"name\": \"phenomenonTime\", \"definition\": \"http://www.opengis.net/def/property/OGC/0/PhenomenonTime\", \"type\": \"time\", \"uom\": \"http://www.opengis.net/def/uom/ISO-8601/0/Gregorian\"}, {\"name\": \"Discharge\", \"definition\": \"Discharge\", \"type\": \"quantity\", \"uom\": \"m^3/s\"}], \"values\": [[\"2026-12-17T20:20:00.000Z\", 0.0647], [\"2026-12-17T20:25:00.000Z\", 0.0647], [\"2026-12-17T20:30:00.000Z\", 0.0647], [\"2026-12-17T20:35:00.000Z\", 0.0647], [\"2026-12-17T20:40:00.000Z\", 0.0647], [\"2026-12-17T20:45:00.000Z\", 0.0647], [\"2026-12-17T20:50:00.000Z\", 0.0647], [\"2026-12-17T20:55:00.000Z\", 0.0665], [\"2026-12-17T21:00:00.000Z\", 0.0665], [\"2026-12-17T21:05:00.000Z\", 0.0665], [\"2026-12-17T21:10:00.000Z\", 0.0647], [\"2026-12-17T21:15:00.000Z\", 0.0665], [\"2026-12-17T21:20:00.000Z\", 0.0665], [\"2026-12-17T21:25:00.000Z\", 0.0665], [\"2026-12-17T21:30:00.000Z\", 0.0665], [\"2026-12-17T21:35:00.000Z\", 0.0647], [\"2026-12-17T21:40:00.000Z\", 0.0647], [\"2026-12-17T21:45:00.000Z\", 0.0647], [\"2026-12-17T21:50:00.000Z\", 0.0647], [\"2026-12-17T21:5"
+ },
+ {
+  "kind": "flow",
+  "offering": "Discharge.Master@EM140",
+  "n_obs_objects": 1,
+  "n_values": 850,
+  "secs": 3.84,
+  "bytes": 70846,
+  "obs_keys": [
+   "featureOfInterest",
+   "observableProperty",
+   "phenomenonTime",
+   "procedure",
+   "result",
+   "resultTime",
+   "type"
+  ],
+  "result_keys": [
+   "fields",
+   "values"
+  ],
+  "uoms": [
+   "[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Discharge', 'definition': 'Discharge', 'type': 'quantity', 'uom': 'm^3/s'}]"
+  ],
+  "stamp_suffixes": [
+   ".000Z"
+  ],
+  "first_stamps": [
+   "2026-12-17T20:20:00.000Z",
+   "2026-12-17T20:25:00.000Z",
+   "2026-12-17T20:30:00.000Z"
+  ],
+  "last_stamps": [
+   "2026-12-20T19:25:00.000Z",
+   "2026-12-20T19:30:00.000Z",
+   "2026-12-20T19:35:00.000Z"
+  ],
+  "median_interval_min": 5.0,
+  "max_gap_min": 20.0,
+  "zero_share": 0.0,
+  "newest_age_min": 43.8,
+  "first_obs_object": "{\"type\": \"http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement\", \"procedure\": \"Environmental_Monitoring\", \"observableProperty\": \"Discharge\", \"featureOfInterest\": {\"identifier\": \"EM140\", \"name\": \"Taieri at Outram (EM140)\", \"geometry\": {\"type\": \"Point\", \"coordinates\": [-45.8498115238134, 170.242773299825]}}, \"phenomenonTime\": [\"2026-12-17T20:20:00.000Z\", \"2026-12-20T19:35:00.000Z\"], \"resultTime\": \"2026-12-20T20:19:07.332Z\", \"result\": {\"fields\": [{\"name\": \"phenomenonTime\", \"definition\": \"http://www.opengis.net/def/property/OGC/0/PhenomenonTime\", \"type\": \"time\", \"uom\": \"http://www.opengis.net/def/uom/ISO-8601/0/Gregorian\"}, {\"name\": \"Discharge\", \"definition\": \"Discharge\", \"type\": \"quantity\", \"uom\": \"m^3/s\"}], \"values\": [[\"2026-12-17T20:20:00.000Z\", 9.13], [\"2026-12-17T20:25:00.000Z\", 9.1], [\"2026-12-17T20:30:00.000Z\", 9.07], [\"2026-12-17T20:35:00.000Z\", 9.04], [\"2026-12-17T20:40:00.000Z\", 9.07], [\"2026-12-17T20:45:00.000Z\", 9.04], [\"2026-12-17T20:50:00.000Z\", 9.07], [\"2026-12-17T20:55:00.000Z\", 9.07], [\"2026-12-17T21:00:00.000Z\", 9.07], [\"2026-12-17T21:05:00.000Z\", 9.01], [\"2026-12-17T21:10:00.000Z\", 9.04], [\"2026-12-17T21:15:00.000Z\", 9.01], [\"2026-12-17T21:20:00.000Z\", 9.01], [\"2026-12-17T21:25:00.000Z\", 9.01], [\"2026-12-17T21:30:00.000Z\", 9.01], [\"2026-12-17T21:35:00.000Z\", 9.01], [\"2026-12-17T21:40:00.000Z\", 9.01], [\"2026-12-17T21:45:00.000Z\", 8.98], [\"2026-12-17T21:50:00.000Z\", 8.95], [\"2026-12-17T21:55:00.000Z\", 9.01], [\"2026-12-17T22:00:00.000Z\", 8.98], [\"2"
+ },
+ {
+  "kind": "rain",
+  "offering": "Rainfall.Master-Hourly@EM131",
+  "n_obs_objects": 1,
+  "n_values": 72,
+  "secs": 3.82,
+  "bytes": 6927,
+  "obs_keys": [
+   "featureOfInterest",
+   "observableProperty",
+   "phenomenonTime",
+   "procedure",
+   "result",
+   "resultTime",
+   "type"
+  ],
+  "result_keys": [
+   "fields",
+   "values"
+  ],
+  "uoms": [
+   "[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Rainfall', 'definition': 'Rainfall', 'type': 'quantity', 'uom': 'mm'}]"
+  ],
+  "stamp_suffixes": [
+   ".000Z"
+  ],
+  "first_stamps": [
+   "2026-12-17T21:00:00.000Z",
+   "2026-12-17T22:00:00.000Z",
+   "2026-12-17T23:00:00.000Z"
+  ],
+  "last_stamps": [
+   "2026-12-20T18:00:00.000Z",
+   "2026-12-20T19:00:00.000Z",
+   "2026-12-20T20:00:00.000Z"
+  ],
+  "median_interval_min": 60.0,
+  "max_gap_min": 60.0,
+  "zero_share": 0.986,
+  "newest_age_min": 18.8,
+  "first_obs_object": "{\"type\": \"http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement\", \"procedure\": \"Environmental_Monitoring\", \"observableProperty\": \"Rainfall\", \"featureOfInterest\": {\"identifier\": \"EM131\", \"name\": \"Kakanui at Clifton Falls Bridge (EM131)\", \"geometry\": {\"type\": \"Point\", \"coordinates\": [-45.0317916896325, 170.752200506484]}}, \"phenomenonTime\": [\"2026-12-17T21:00:00.000Z\", \"2026-12-20T20:00:00.000Z\"], \"resultTime\": \"2026-12-20T20:19:11.661Z\", \"result\": {\"fields\": [{\"name\": \"phenomenonTime\", \"definition\": \"http://www.opengis.net/def/property/OGC/0/PhenomenonTime\", \"type\": \"time\", \"uom\": \"http://www.opengis.net/def/uom/ISO-8601/0/Gregorian\"}, {\"name\": \"Rainfall\", \"definition\": \"Rainfall\", \"type\": \"quantity\", \"uom\": \"mm\"}], \"values\": [[\"2026-12-17T21:00:00.000Z\", 0], [\"2026-12-17T22:00:00.000Z\", 0], [\"2026-12-17T23:00:00.000Z\", 0], [\"2026-12-18T00:00:00.000Z\", 0], [\"2026-12-18T01:00:00.000Z\", 0], [\"2026-12-18T02:00:00.000Z\", 0], [\"2026-12-18T03:00:00.000Z\", 0], [\"2026-12-18T04:00:00.000Z\", 0], [\"2026-12-18T05:00:00.000Z\", 0], [\"2026-12-18T06:00:00.000Z\", 0], [\"2026-12-18T07:00:00.000Z\", 0], [\"2026-12-18T08:00:00.000Z\", 0], [\"2026-12-18T09:00:00.000Z\", 0], [\"2026-12-18T10:00:00.000Z\", 0], [\"2026-12-18T11:00:00.000Z\", 0], [\"2026-12-18T12:00:00.000Z\", 0], [\"2026-12-18T13:00:00.000Z\", 0], [\"2026-12-18T14:00:00.000Z\", 0], [\"2026-12-18T15:00:00.000Z\", 0], [\"2026-12-18T16:00:00.000Z\", 0], [\"2026-12-18T17:00:00.000Z\", 0], [\"2026-12-18T18:00:00.000Z\", 0], [\"2026-12-18T19:00:00.0"
+ },
+ {
+  "kind": "rain",
+  "offering": "Rainfall.Master@EM131",
+  "n_obs_objects": 1,
+  "n_values": 72,
+  "secs": 3.87,
+  "bytes": 6927,
+  "obs_keys": [
+   "featureOfInterest",
+   "observableProperty",
+   "phenomenonTime",
+   "procedure",
+   "result",
+   "resultTime",
+   "type"
+  ],
+  "result_keys": [
+   "fields",
+   "values"
+  ],
+  "uoms": [
+   "[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Rainfall', 'definition': 'Rainfall', 'type': 'quantity', 'uom': 'mm'}]"
+  ],
+  "stamp_suffixes": [
+   ".000Z"
+  ],
+  "first_stamps": [
+   "2026-12-17T21:00:01.000Z",
+   "2026-12-17T22:00:01.000Z",
+   "2026-12-17T23:00:01.000Z"
+  ],
+  "last_stamps": [
+   "2026-12-20T17:00:01.000Z",
+   "2026-12-20T18:00:01.000Z",
+   "2026-12-20T19:00:01.000Z"
+  ],
+  "median_interval_min": 60.0,
+  "max_gap_min": 60.0,
+  "zero_share": 0.986,
+  "newest_age_min": 78.8,
+  "first_obs_object": "{\"type\": \"http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement\", \"procedure\": \"Environmental_Monitoring\", \"observableProperty\": \"Rainfall\", \"featureOfInterest\": {\"identifier\": \"EM131\", \"name\": \"Kakanui at Clifton Falls Bridge (EM131)\", \"geometry\": {\"type\": \"Point\", \"coordinates\": [-45.0317916896325, 170.752200506484]}}, \"phenomenonTime\": [\"2026-12-17T21:00:01.000Z\", \"2026-12-20T19:00:01.000Z\"], \"resultTime\": \"2026-12-20T20:19:16.036Z\", \"result\": {\"fields\": [{\"name\": \"phenomenonTime\", \"definition\": \"http://www.opengis.net/def/property/OGC/0/PhenomenonTime\", \"type\": \"time\", \"uom\": \"http://www.opengis.net/def/uom/ISO-8601/0/Gregorian\"}, {\"name\": \"Rainfall\", \"definition\": \"Rainfall\", \"type\": \"quantity\", \"uom\": \"mm\"}], \"values\": [[\"2026-12-17T21:00:01.000Z\", 0], [\"2026-12-17T22:00:01.000Z\", 0], [\"2026-12-17T23:00:01.000Z\", 0], [\"2026-12-18T00:00:01.000Z\", 0], [\"2026-12-18T01:00:01.000Z\", 0], [\"2026-12-18T02:00:01.000Z\", 0], [\"2026-12-18T03:00:01.000Z\", 0], [\"2026-12-18T04:00:01.000Z\", 0], [\"2026-12-18T05:00:01.000Z\", 0], [\"2026-12-18T06:00:01.000Z\", 0], [\"2026-12-18T07:00:01.000Z\", 0], [\"2026-12-18T08:00:01.000Z\", 0], [\"2026-12-18T09:00:01.000Z\", 0], [\"2026-12-18T10:00:01.000Z\", 0], [\"2026-12-18T11:00:01.000Z\", 0], [\"2026-12-18T12:00:01.000Z\", 0], [\"2026-12-18T13:00:01.000Z\", 0], [\"2026-12-18T14:00:01.000Z\", 0], [\"2026-12-18T15:00:01.000Z\", 0], [\"2026-12-18T16:00:01.000Z\", 0], [\"2026-12-18T17:00:01.000Z\", 0], [\"2026-12-18T18:00:01.000Z\", 0], [\"2026-12-18T19:00:01.0"
+ },
+ {
+  "kind": "rain",
+  "offering": "Rainfall.Master@EM161",
+  "n_obs_objects": 1,
+  "n_values": 861,
+  "secs": 3.79,
+  "bytes": 69257,
+  "obs_keys": [
+   "featureOfInterest",
+   "observableProperty",
+   "phenomenonTime",
+   "procedure",
+   "result",
+   "resultTime",
+   "type"
+  ],
+  "result_keys": [
+   "fields",
+   "values"
+  ],
+  "uoms": [
+   "[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Rainfall', 'definition': 'Rainfall', 'type': 'quantity', 'uom': 'mm'}]"
+  ],
+  "stamp_suffixes": [
+   ".000Z"
+  ],
+  "first_stamps": [
+   "2026-12-17T20:20:00.000Z",
+   "2026-12-17T20:25:00.000Z",
+   "2026-12-17T20:30:00.000Z"
+  ],
+  "last_stamps": [
+   "2026-12-20T19:50:00.000Z",
+   "2026-12-20T19:55:00.000Z",
+   "2026-12-20T20:00:00.000Z"
+  ],
+  "median_interval_min": 5.0,
+  "max_gap_min": 5.0,
+  "zero_share": 0.997,
+  "newest_age_min": 18.8,
+  "first_obs_object": "{\"type\": \"http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement\", \"procedure\": \"Environmental_Monitoring\", \"observableProperty\": \"Rainfall\", \"featureOfInterest\": {\"identifier\": \"EM161\", \"name\": \"Nenthorn at Mt Stoker Road (EM161)\", \"geometry\": {\"type\": \"Point\", \"coordinates\": [-45.5826134217905, 170.252765081983]}}, \"phenomenonTime\": [\"2026-12-17T20:20:00.000Z\", \"2026-12-20T20:00:00.000Z\"], \"resultTime\": \"2026-12-20T20:19:20.321Z\", \"result\": {\"fields\": [{\"name\": \"phenomenonTime\", \"definition\": \"http://www.opengis.net/def/property/OGC/0/PhenomenonTime\", \"type\": \"time\", \"uom\": \"http://www.opengis.net/def/uom/ISO-8601/0/Gregorian\"}, {\"name\": \"Rainfall\", \"definition\": \"Rainfall\", \"type\": \"quantity\", \"uom\": \"mm\"}], \"values\": [[\"2026-12-17T20:20:00.000Z\", 0], [\"2026-12-17T20:25:00.000Z\", 0], [\"2026-12-17T20:30:00.000Z\", 0], [\"2026-12-17T20:35:00.000Z\", 0], [\"2026-12-17T20:40:00.000Z\", 0], [\"2026-12-17T20:45:00.000Z\", 0], [\"2026-12-17T20:50:00.000Z\", 0], [\"2026-12-17T20:55:00.000Z\", 0], [\"2026-12-17T21:00:00.000Z\", 0], [\"2026-12-17T21:05:00.000Z\", 0], [\"2026-12-17T21:10:00.000Z\", 0], [\"2026-12-17T21:15:00.000Z\", 0], [\"2026-12-17T21:20:00.000Z\", 0], [\"2026-12-17T21:25:00.000Z\", 0], [\"2026-12-17T21:30:00.000Z\", 0], [\"2026-12-17T21:35:00.000Z\", 0], [\"2026-12-17T21:40:00.000Z\", 0], [\"2026-12-17T21:45:00.000Z\", 0], [\"2026-12-17T21:50:00.000Z\", 0], [\"2026-12-17T21:55:00.000Z\", 0], [\"2026-12-17T22:00:00.000Z\", 0], [\"2026-12-17T22:05:00.000Z\", 0], [\"2026-12-17T22:10:00.000Z\","
+ },
+ {
+  "kind": "rain",
+  "offering": "Rainfall.Master@EM287",
+  "n_obs_objects": 1,
+  "n_values": 858,
+  "secs": 3.73,
+  "bytes": 69029,
+  "obs_keys": [
+   "featureOfInterest",
+   "observableProperty",
+   "phenomenonTime",
+   "procedure",
+   "result",
+   "resultTime",
+   "type"
+  ],
+  "result_keys": [
+   "fields",
+   "values"
+  ],
+  "uoms": [
+   "[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Rainfall', 'definition': 'Rainfall', 'type': 'quantity', 'uom': 'mm'}]"
+  ],
+  "stamp_suffixes": [
+   ".000Z"
+  ],
+  "first_stamps": [
+   "2026-12-17T20:20:00.000Z",
+   "2026-12-17T20:25:00.000Z",
+   "2026-12-17T20:30:00.000Z"
+  ],
+  "last_stamps": [
+   "2026-12-20T18:50:00.000Z",
+   "2026-12-20T18:55:00.000Z",
+   "2026-12-20T19:00:00.000Z"
+  ],
+  "median_interval_min": 5.0,
+  "max_gap_min": 5.0,
+  "zero_share": 0.987,
+  "newest_age_min": 78.8,
+  "first_obs_object": "{\"type\": \"http://www.opengis.net/def/observationType/OGC-OM/2.0/OM_Measurement\", \"procedure\": \"Environmental_Monitoring\", \"observableProperty\": \"Rainfall\", \"featureOfInterest\": {\"identifier\": \"EM287\", \"name\": \"Clutha at Balclutha (EM287)\", \"geometry\": {\"type\": \"Point\", \"coordinates\": [-46.2373534225562, 169.750572527114]}}, \"phenomenonTime\": [\"2026-12-17T20:20:00.000Z\", \"2026-12-20T19:00:00.000Z\"], \"resultTime\": \"2026-12-20T20:19:24.551Z\", \"result\": {\"fields\": [{\"name\": \"phenomenonTime\", \"definition\": \"http://www.opengis.net/def/property/OGC/0/PhenomenonTime\", \"type\": \"time\", \"uom\": \"http://www.opengis.net/def/uom/ISO-8601/0/Gregorian\"}, {\"name\": \"Rainfall\", \"definition\": \"Rainfall\", \"type\": \"quantity\", \"uom\": \"mm\"}], \"values\": [[\"2026-12-17T20:20:00.000Z\", 0], [\"2026-12-17T20:25:00.000Z\", 0], [\"2026-12-17T20:30:00.000Z\", 0], [\"2026-12-17T20:35:00.000Z\", 0], [\"2026-12-17T20:40:00.000Z\", 0], [\"2026-12-17T20:45:00.000Z\", 0], [\"2026-12-17T20:50:00.000Z\", 0], [\"2026-12-17T20:55:00.000Z\", 0], [\"2026-12-17T21:00:00.000Z\", 0], [\"2026-12-17T21:05:00.000Z\", 0], [\"2026-12-17T21:10:00.000Z\", 0], [\"2026-12-17T21:15:00.000Z\", 0], [\"2026-12-17T21:20:00.000Z\", 0], [\"2026-12-17T21:25:00.000Z\", 0], [\"2026-12-17T21:30:00.000Z\", 0], [\"2026-12-17T21:35:00.000Z\", 0], [\"2026-12-17T21:40:00.000Z\", 0], [\"2026-12-17T21:45:00.000Z\", 0], [\"2026-12-17T21:50:00.000Z\", 0], [\"2026-12-17T21:55:00.000Z\", 0], [\"2026-12-17T22:00:00.000Z\", 0], [\"2026-12-17T22:05:00.000Z\", 0], [\"2026-12-17T22:10:00.000Z\", 0], [\""
+ }
+]

@@ -256,7 +256,24 @@ def server_key(base_url, hts) -> str:
 
 class HilltopSource:
     """One Hilltop server and hts file. Constructing it makes one SiteList request (hilltop-py
-    checks the server answers)."""
+    checks the server answers).
+
+    **The council source protocol** (0.15.0; ``sos.SosSource`` is the other implementation). What ``HilltopAdapter`` and
+    ``hilltop_council``'s cache, assess, stations and overlap use of a source:
+
+    - ``server`` (the cache key), ``utc_offset`` and ``_offset`` (server stamp minus true UTC),
+      ``max_consecutive_failures``;
+    - ``site_rows(name) -> (rows, no_coordinates, problems)``: rows keyed by SiteID with ``SiteName`` (the request key),
+      ``lat``, ``lon`` and the ``SITE_PARAMETERS`` fields;
+    - ``measurement_list(site_name)`` and ``measurement(site_name, name, *, variable, statistic, ml=None)``: a row with
+      ``MeasurementName``, ``From``, ``To`` (None: the source has no reliable end, so windows end at now +
+      ``REQUEST_AHEAD``) and ``Units`` (None with ``UNITS_PER_RESPONSE``: ``cache_jobs`` adds the configured ``units``,
+      ``variable`` and ``factor``, and every answer is checked against them);
+    - ``fetch(site_name, row, start, end)`` and ``_pieces(site_name, row, start, end, *, now=None)``: readings in true
+      UTC, already multiplied by ``row['factor']``, as ``(t, v, q, n_conflicts)`` / ``(a, b, t, v, q, n_conflicts)``;
+    - a constructor taking ``hooks={'response': fn}`` (requests-style; ``hilltop_council.Traffic`` counts with it).
+
+    ``tests/test_source_contract.py`` runs one contract over both."""
 
     def __init__(
         self, base_url, hts, *, utc_offset='+12:00', timeout=120, max_consecutive_failures=3, **requests_kwargs
@@ -562,7 +579,9 @@ def cache_record(source: HilltopSource, site_id, site_row: dict, measurement_row
     # the MeasurementList's From/To are the server's local time
     if start is None:
         start = pd.Timestamp(measurement_row['From']).to_datetime64().astype(_US) - source._offset
-    if end is None:  # a site whose logger runs ahead of the server's offset stamps past now (0.14.0)
+    if end is None and measurement_row.get('To') is None:  # an SOS listing's end is a snapshot: never used (0.15.0)
+        end = now + REQUEST_AHEAD
+    elif end is None:  # a site whose logger runs ahead of the server's offset stamps past now (0.14.0)
         end = min(pd.Timestamp(measurement_row['To']).to_datetime64().astype(_US) - source._offset,
                   now + REQUEST_AHEAD)  # fmt: skip
     start = max(np.datetime64(start, 'us'), reachable_start(now))
@@ -700,6 +719,9 @@ class HilltopAdapter:
     in ``drain_alarms`` (the runner alarms) and left as recorded. The daily check also reports a recorded name that has
     stopped while another listed name runs (``STALE_CHOICE_DAYS``). A series with one name works as before 0.13.0.
     """
+
+    # what a reading stamped ahead of real time contradicts, named in the clock alarms (sos.SosAdapter: its UTC)
+    CLOCK_REFERENCE = 'config.SITE_CLOCKS'
 
     def __init__(self, source: HilltopSource, series: dict, *, usable=None, cache_dir=None, measurements=None,
                  clocks=None, early_heartbeats=()):  # fmt: skip
@@ -866,7 +888,9 @@ class HilltopAdapter:
         s = self.series[key]
         name = self._name_of(key, ref)
         units = dict(series_names(s, key))[name]
-        return {'MeasurementName': name, 'factor': UNITS[s['variable']][units]}
+        # units and variable (0.15.0): an SOS source checks each answer's unit against them
+        return {'MeasurementName': name, 'factor': UNITS[s['variable']][units], 'units': units,
+                'variable': s['variable']}  # fmt: skip
 
     def _site_name(self, key, ref) -> str:
         if key not in self._rows:
@@ -902,7 +926,7 @@ class HilltopAdapter:
             if (future & ~heartbeat).any():
                 self._clock_alarm(key, ref, f'{int(future.sum())} reading(s) stamped after now (the newest '
                                   f'{str(t[future][-1])[:16]} UTC at {str(now)[:16]} UTC): its logger runs ahead of '
-                                  'config.SITE_CLOCKS; withheld from this run')  # fmt: skip
+                                  f'{self.CLOCK_REFERENCE}; withheld from this run')  # fmt: skip
                 return _empty_piece()[:3]
             logger.info('%s %s: %d early heartbeat(s) dropped', key, ref, int(heartbeat.sum()))
         keep = (t >= start) & (t <= end)
@@ -987,7 +1011,7 @@ class HilltopAdapter:
                 pass
             elif to is not None and now + FUTURE_TOLERANCE < to <= now + MAX_CLOCK_LEAD:  # a logger running ahead
                 self._clock_alarm(key, ref, f'its last reading is stamped {str(to)[:16]} UTC at {str(now)[:16]} UTC: '
-                                  'its logger runs ahead of config.SITE_CLOCKS')  # fmt: skip
+                                  f'its logger runs ahead of {self.CLOCK_REFERENCE}')  # fmt: skip
             elif to is not None and to > now + MAX_CLOCK_LEAD:
                 logger.info('%s %s: a stray reading stamped %s UTC (not a clock; never fetched)', key, ref,
                             str(to)[:16])  # fmt: skip
@@ -1012,7 +1036,7 @@ class HilltopAdapter:
                              self.source.utc_offset, ignore_zeros=self._early_heartbeats(key, ref))  # fmt: skip
         if ahead is not None:  # the fetch withholds such a site; a backfill must not store it late either
             msg = (f'a cached reading is stamped {str(ahead[0])[:16]} UTC, after its fetch at '
-                   f'{str(ahead[1])[:16]} UTC: its logger runs ahead of config.SITE_CLOCKS')  # fmt: skip
+                   f'{str(ahead[1])[:16]} UTC: its logger runs ahead of {self.CLOCK_REFERENCE}')  # fmt: skip
             self._clock_alarm(key, ref, msg)
             raise SiteRefused(msg)
         t, v, q = read_record(self.cache_dir, self.source.server, name, ref)

@@ -17,6 +17,8 @@
   core stays pandas-free.
 - ``fenz``: the FENZ fire-weather adapter and a reader of tethys's FENZ history (0.11.0), and a reader of FENZ's own
   2021 archive (0.11.3), behind the ``[fenz]`` extra and never imported here.
+- ``sos`` (0.15.0): a source for councils that publish Aquarius through a 52North SOS server (BOPRC, ORC), read with
+  ThinSOS behind the Hilltop council machinery; behind the ``[sos]`` extra and never imported here.
 """
 
 from envlib_ingest_base.resample import mark_missing_slots, resample
@@ -32,7 +34,7 @@ from envlib_ingest_base.tsortho import (
     update_and_publish,
 )
 
-__version__ = '0.14.0'
+__version__ = '0.15.0'
 __all__ = [
     'build_and_publish',
     'build_and_push',

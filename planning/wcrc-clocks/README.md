@@ -79,3 +79,33 @@ of every site of GDC, MDC, GWRC, TDC, TRC and ES over 2026-12-16T19:00..2026-12-
 MDC on both. Its failing test: WCRC's fetch over the same window with and without `SITE_CLOCKS` differs at exactly the
 six listed series (Arnold's flow, and stage at 703, 840, 853, 1502 and 1941) and nowhere else
 (`wcrc-table-control.log`).
+
+**On the released 0.14.0** (2026-12-17; `gate_released.sh`, `~/data/wcrc-gate-2026-12-17b/`): PyPI's wheel equals the
+tested tree module for module; the base image `envlib-ingest-base:0.14.0` installs it (pushed). WCRC on its own
+environment (no override), from a fresh cache: `check` no alarm; every backfill `kept_existing_differs` 0 and
+`qc_rejected` 0; the raw-reading check 0 of 24,890 flow and 35,292 stage hours (shifted labels fail; raw stamps now stop
+at `record`'s refusal, `clock:flow 703`); the dashboard anchor 14 of 14; the gate as before (flow 2 of 2,027 recent
+hours unequal with the pins named; the same five outage-clause rain hours). The script's first run passed the first
+stamp with a trailing colon to `--since`, which the gate refused; fixed in the script and re-run.
+
+**WCRC live (2026-12-17).** `create` by Mike (03:49-03:51 UTC; first stamp 2026-12-10T03:00); `check` then found the five
+stored ids matching config. The history backfills (Claude, at Mike's request; `--end` the first stamp plus one interval;
+`~/data/wcrc-gate-2026-12-17b/logs/backfill-live-2.log`): 18, 34 and 31 hourly and 18 and 32 15-min stations,
+`kept_existing_differs` 0 and `qc_rejected` 0 in every one; the live datasets equal the gated local build over the whole
+history (`live_vs_local.py`, PASS). The first attempt failed at all five before writing anything (`UUIDMismatchError`,
+`backfill-live.log`): the working files of 2026-12-16's backfills, of the datasets since retracted, were still in the
+temp directory under the same names. The toolkit deleted each after its failed merge, and the retry ran clean. Each
+failure sent Sentry events. `live_vs_local.py` met the same in envlib's read cache (keyed by dataset id) and now reads
+into a fresh directory.
+
+**Deployed (2026-12-17).** Stack `wcrc-env-envlib` by Mike (image `envlib-ingest-wcrc:0.1` on base 0.14.0, secret
+`wcrc_toml`, cron :32, `DEEP_UTC_HOUR` 18). The first run (04:32:32-04:36:24 UTC, task `Complete`) merged and published
+all five datasets with every station, `gap_steps` 0 and `qc_rejected` 0, and no clock, name or other alarm; the
+catalogue then ended the hourly datasets at 03:00 UTC and the 15-min ones at 04:00. Read-only checks on uswest11
+(`docker service ps`, `docker service logs`).
+
+**Five live runs (2026-12-17, 04:32-08:32 UTC)**, all `Complete`: 25 merges, every one with all its stations (rain 30
+of 31 in two runs: a gauge with nothing in the window), `gap_steps` 0 and `qc_rejected` 0, and no warning or alarm. The
+live timing (`live_spot_check.py`, `live_spot_check.log`): every stored 15-min stage interval since 00:00 UTC at Little
+Wanganui and Styx (32 of 32 each) equals the mean of WCRC's readings read as NZ local time; read as NZST, 5 and 3 of 32
+match (where the river was flat across the hour).

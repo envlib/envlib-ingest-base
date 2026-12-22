@@ -56,6 +56,10 @@ hilltop = ["hilltop-py>=2.4.1"]
 # zstd-compressed netCDF3 chunks. All three already arrive through cfdb/ebooklet; declared so the adapter does
 # not depend on that.
 fenz = ["urllib3>=2", "zstandard", "scipy"]
+# SOS sources (envlib_ingest_base.sos, 0.15.0): ThinSOS reads the server. >=0.2.0 is a HARD floor: its `time` column
+# (0.1.2 gave a one-reading answer the server's answer time), strict dates and stamps, typed errors, timeout and
+# retries, and dedupe=False. The adapter subclasses HilltopAdapter, so hilltop-py comes too.
+sos = ["thinsos>=0.2.0", "hilltop-py>=2.4.1"]
 
 [dependency-groups]
 dev = [
@@ -64,9 +68,9 @@ dev = [
   "black",
   "pandas",  # dev-only: fixtures pin the pandas-input duck-typing promise
   "hilltop-py>=2.4.1",  # the hilltop module's tests
+  "thinsos>=0.2.0",  # the sos module's tests
   "tomli; python_version < '3.11'",
 ]
-
 [project.urls]
 Source = "https://github.com/envlib/envlib-ingest-base"
 

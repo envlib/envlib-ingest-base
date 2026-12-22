@@ -1,0 +1,83 @@
+{
+ "wcrc 7f68e540eff6cfc80f5dc7e5": {
+  "collection": "1bd1f1d589a14d39ef829c88",
+  "tethys": "7f68e540eff6cfc80f5dc7e5",
+  "version": "2024-01-30T00:00:00",
+  "both": [
+   "14bb2ebf6342ccfd1225369b",
+   "14daa55501e252f83b0e0fe1",
+   "188775a34f200be5bd93d07d",
+   "5bf32a37e5e85ead16d6ba9c",
+   "66517fe85e91912f1793bba4",
+   "665f0754914662f1c40baa45",
+   "73016ece0396ad5415d78c60",
+   "7aacc05d3b0dafb1a026a354",
+   "85fe01f1787d816f20ce7730",
+   "90345e560ecb84d2c5ce4baa",
+   "95de7a07b7d851d3566920fd",
+   "a49bd9e98303f02561623fc8",
+   "ac3b25dddf3e315817688ae9",
+   "accca5084b65237a70a6ff22",
+   "adece6a7f1853b8afe251b0a",
+   "b3b04a545fa114b00f81785d",
+   "bc08d4c793aabc2c35040575",
+   "c0919cc0558aaa9cfaa887f2",
+   "c1f0e9b5c063850254745db3",
+   "ccece2a7ecf1f770cdd0b899",
+   "d8f69983360415c0c787ad6e",
+   "daa1de42df12cb0bbacdf829",
+   "dc8e3e78cf6067e28f92b7fb",
+   "de9b7f15d810e0c146bad47e",
+   "def34ac895602a17f87e4fc0",
+   "edf55b07f744453a5aed86d4",
+   "ee01dae7df1e92bba32b0a70",
+   "ee8264cc1610ceab8df75fbc",
+   "f3cb931bd7f556448f6e995b",
+   "f63b7132a59337ec7db3bfe5",
+   "fa18d12be4e3626afcbe097c"
+  ],
+  "tethys_only": [
+   "3ebd56d1a1b12a1ccacfefc4",
+   "58c2f477d7a041b50e8c58c4",
+   "680cbfb1cd470f5c3898caca",
+   "6caf7170a710d2d4cbe421df"
+  ],
+  "active_stop": [
+   "58c2f477d7a041b50e8c58c4",
+   "680cbfb1cd470f5c3898caca",
+   "6caf7170a710d2d4cbe421df"
+  ],
+  "envlib_only": [],
+  "renamed": []
+ },
+ "wcrc f3d4b21596f0fd1fdb23ca7a": {
+  "collection": "9f772be5bd3deea5ba5adc7c",
+  "tethys": "f3d4b21596f0fd1fdb23ca7a",
+  "version": "2024-01-30T00:00:00",
+  "both": [
+   "14bb2ebf6342ccfd1225369b",
+   "2a9ae8941352c6eec831162a",
+   "568defcebfebc7c85554b748",
+   "95de7a07b7d851d3566920fd",
+   "a67e835a16f888c08cfdbf3f",
+   "a864b375a58187ed99796c86",
+   "b0fe4692256e2392f7df5824",
+   "bc08d4c793aabc2c35040575",
+   "c0919cc0558aaa9cfaa887f2",
+   "c1f0e9b5c063850254745db3",
+   "c7c5eefb4444427f9b338dcf",
+   "dff657e478c04f46b43a966a",
+   "e2a893ee575e6f821bc63084",
+   "e74a220600a2e02d25aa0081",
+   "ee8264cc1610ceab8df75fbc"
+  ],
+  "tethys_only": [],
+  "active_stop": [],
+  "envlib_only": [
+   "5b7de677e82af88dd24274af",
+   "852e5e86ec965e0f204e42b6",
+   "97f11ce526d7f3d223cf94aa"
+  ],
+  "renamed": []
+ }
+}

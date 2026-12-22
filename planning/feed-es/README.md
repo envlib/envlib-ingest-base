@@ -29,3 +29,21 @@ Findings (2026-12-14/15):
   in the window (none missing or different), and kept every seed row. The self-test caught 11 of 11 plants, the
   guard stopped each of the 6 damaging failure modes, both kills stopped the run before any write, and the 4 wait
   modes behaved. Log: `~/data/tethys-feed-rehearsal/logs/es-2026-12-15.log`.
+
+Recheck before the cutover (2026-12-17 18:36 UTC):
+
+- `profile.py` and `last_value_overlap.py` were run again (`profile-2026-12-17.log`/`.json` and
+  `last_value_overlap-2026-12-17.log`). Every station line is unchanged: flow 48 on each side, rain 41 shared with the
+  same two tethys stations stopping, and `last_value` identical. The one difference is ES's new 10-min rain
+  dataset in envlib, which the row does not feed. Each fed tethys dataset still has one version (2022-04-01).
+- Image `tethys-extraction-envlib:0.4` (pushed 2026-12-15 00:32 UTC) has the same digest locally and on Docker Hub.
+  Its `feed.py` and `transfers.yml` equal the repo's HEAD (`5c98119`), and its `pip freeze` equals 0.3's.
+- The swarm: secret `tethys_feed_es` exists, `es-env-raw` still runs (:31, about 5 min), and the feed's four
+  services are on 0.3. ES's envlib runs (:34) now end at :40 to :42, and the feed's `es` service (:43) waits for
+  them itself.
+
+Cutover (Mike, 2026-12-17 about 19:09 UTC): `es-env-raw` removed, and the stack redeployed on image 0.4 with the `es`
+service. The first run (19:43 UTC) exited 0 with the guard passing: 48, 48, and 41 stations written
+(`first-run-2026-12-17.log`, tethys-utils' diagnostics key removed). `checks/compare.py --transfer es` on live
+tethys at 20:00 UTC: PASS, no envlib value in the window missing or different, and no station or row lost against the
+baseline (`compare-first-run-2026-12-17.log`). The other four services ran on 0.4 at 19:39 to 19:47 with exit 0.

@@ -25,6 +25,10 @@ to copy (GDC's and MDC's ``cache.py``, ``assess.py`` and ``make_stations.py``; p
 The config module provides ``BASE_URL``, ``HTS``, ``UTC_OFFSET``, ``SERIES``, ``usable`` (for example
 ``hilltop.site_rule(...)``), ``CACHE_DIR`` and ``DATASETS``; a council whose series name several measurements
 (0.13.0) also sets ``MEASUREMENTS = stations.MEASUREMENTS``, the recorded choice the adapter follows.
+
+A council on a 52North SOS server (0.15.0; BOPRC, ORC) sets ``SOURCE = 'sos'``, ``BASE_URL`` (the service endpoint;
+no ``HTS``) and ``UTC_OFFSET = '+00:00'``; its measurement names are ``<Parameter>.<Label>`` (module ``sos``). Every
+command here works on it unchanged.
 """
 
 from __future__ import annotations
@@ -46,6 +50,14 @@ import pandas as pd
 from envlib.vocabularies import frequency_entry
 
 from envlib_ingest_base import hilltop, hilltop_assess
+from envlib_ingest_base.runner import SeriesRefused
+
+try:  # the [sos] extra (ThinSOS >= 0.2.0), needed only by a council with SOURCE = 'sos'
+    from envlib_ingest_base import sos
+except ImportError as _e:  # no ThinSOS, or an older one without SOSError (review sos-adapter-code-1, finding A)
+    sos, _SOS_MISSING = None, _e
+else:
+    _SOS_MISSING = None
 
 try:  # the standard library from Python 3.11; the package supports 3.10
     import tomllib
@@ -82,7 +94,7 @@ def table_name(series_key, interval) -> str:
 
 
 def datasets(*, owner, abbrev, council, region, attribution, interval=None, subhourly=(), stations=None,
-             encodings=None, subhourly_max_gap=None) -> dict:  # fmt: skip
+             encodings=None, subhourly_max_gap=None, variables=VARIABLES, quality_codes=True) -> dict:  # fmt: skip
     """A Hilltop council's ``DATASETS``: hourly flow and stage (time-weighted means) and rain (totals) at every usable
     site, plus a dataset at ``interval`` for each variable in ``subhourly``, holding the stations of its table in
     ``stations`` (``table_name``; a table not there yet is empty). Metadata as GDC's: ``owner``, CC-BY-4.0,
@@ -90,6 +102,10 @@ def datasets(*, owner, abbrev, council, region, attribution, interval=None, subh
     ``subhourly_max_gap`` (0.13.0): the subhourly rain dataset's own event-sum ``max_gap``, for a council whose rain
     logs events (``runner._event_gap`` refuses an event series at a subhourly interval without one); no key is added
     when it is None, so the slot-logging councils' definitions are unchanged.
+
+    0.15.0, for SOS councils: ``variables`` limits the datasets to those variables (ORC serves no stage), and
+    ``quality_codes=False`` builds datasets without a quality-code variable, for a source that serves none; their
+    descriptions leave out the NEMS sentence. The defaults leave every Hilltop council's definitions unchanged.
 
     ``council``/``abbrev``/``region`` (``'Gisborne District Council'``, ``'GDC'``, ``'Tairawhiti'``) only fill the
     descriptions and the revision text; the identity fields come from ``owner`` and the dataset's kind."""
@@ -101,11 +117,17 @@ def datasets(*, owner, abbrev, council, region, attribution, interval=None, subh
             msg = f'encodings[{k!r}] needs exactly precision, min_value and max_value, got {sorted(e)}'
             raise ValueError(msg)
     enc = ENCODINGS | (encodings or {})
+    unknown_vars = sorted(set(variables) - set(VARIABLES))
+    if unknown_vars or not variables:
+        msg = f'variables {sorted(variables)} must be a non-empty subset of {VARIABLES}'
+        raise ValueError(msg)
     revisions = (
         f'Values are as served by {abbrev} within 7 days of each reading; later revisions by the council are '
-        f'not followed, and a reading {abbrev} deletes is not removed. Each value carries the worst NEMS '
-        f'quality code of the readings it was computed from (0 means not yet processed by {abbrev}).'
+        f'not followed, and a reading {abbrev} deletes is not removed.'
     )
+    if quality_codes:
+        revisions += (f' Each value carries the worst NEMS quality code of the readings it was computed from (0 means '
+                      f'not yet processed by {abbrev}).')  # fmt: skip
     text = {
         'streamflow': f'River discharge at {council} ({abbrev}) gauging sites, {region}, New Zealand (rated flow).',
         'gage_height': (
@@ -114,9 +136,9 @@ def datasets(*, owner, abbrev, council, region, attribution, interval=None, subh
         ),
         'precipitation': f'Precipitation at {abbrev} rain gauges, {region}, New Zealand (tipping-bucket totals).',
     }
-    unknown = sorted(set(subhourly) - set(VARIABLES))
+    unknown = sorted(set(subhourly) - set(variables))
     if unknown or (subhourly and interval is None):
-        msg = f'subhourly {sorted(subhourly)} needs an interval and variables from {VARIABLES}'
+        msg = f'subhourly {sorted(subhourly)} needs an interval and variables from {tuple(variables)}'
         raise ValueError(msg)
 
     def one(variable, freq, description, table):
@@ -140,7 +162,7 @@ def datasets(*, owner, abbrev, council, region, attribution, interval=None, subh
         key = _KIND[variable][5] + ('' if table is None else f'-{freq}')
         return {'series': SERIES_OF[variable], 'metadata': meta, 'variable': variable, 'units': units,
                 'standard_name': std, 'encoding': enc[variable], 'member_key': f'{owner}-{key}', 'stations': table,
-                'quality_code': True}  # fmt: skip
+                'quality_code': bool(quality_codes)}  # fmt: skip
 
     if stations is not None and subhourly:
         want = {table_name(SERIES_OF[v], interval) for v in subhourly}
@@ -152,6 +174,8 @@ def datasets(*, owner, abbrev, council, region, attribution, interval=None, subh
             raise ValueError(msg)
     out = {}
     for v in VARIABLES:
+        if v not in variables:
+            continue
         lead = 'Hourly totals.' if v == 'precipitation' else 'Hourly time-weighted mean.'
         out[_KIND[v][4]] = one(v, '1h', f'{lead} {text[v]} Outage hours are left missing.', None)
     n = None if interval is None else int(frequency_entry(interval)['seconds'] // 60)
@@ -199,16 +223,44 @@ def load_config(path):
     return mod
 
 
-def source(config, **requests_kwargs) -> hilltop.HilltopSource:
+SOURCES = ('hilltop', 'sos')
+
+
+def source_kind(config) -> str:
+    """``config.SOURCE`` (0.15.0): ``'hilltop'`` (the default) or ``'sos'`` (a 52North SOS server, ``sos``; needs the
+    ``[sos]`` extra)."""
+    kind = getattr(config, 'SOURCE', 'hilltop')
+    if kind not in SOURCES:
+        msg = f'config.SOURCE {kind!r} is not one of {SOURCES}'
+        raise ValueError(msg)
+    if kind == 'sos' and sos is None:
+        msg = f"config.SOURCE is 'sos', but the [sos] extra (ThinSOS >= 0.2.0) is not importable: {_SOS_MISSING}"
+        raise ModuleNotFoundError(msg) from _SOS_MISSING
+    return kind
+
+
+def server_key(config) -> str:
+    """The council's cache key: ``hilltop.server_key(BASE_URL, HTS)``, or ``sos.server_key(BASE_URL)``."""
+    if source_kind(config) == 'sos':
+        return sos.server_key(config.BASE_URL)
+    return hilltop.server_key(config.BASE_URL, config.HTS)
+
+
+def source(config, **requests_kwargs):
+    """The council's source: a ``hilltop.HilltopSource``, or a ``sos.SosSource`` for ``SOURCE = 'sos'`` (which takes
+    only ``hooks`` of the requests keywords)."""
+    if source_kind(config) == 'sos':
+        return sos.SosSource(config.BASE_URL, hooks=requests_kwargs.get('hooks'))
     return hilltop.HilltopSource(config.BASE_URL, config.HTS, utc_offset=config.UTC_OFFSET, **requests_kwargs)
 
 
 def make_adapter(config, **requests_kwargs) -> hilltop.HilltopAdapter:
-    """The council's ``HilltopAdapter`` (what its ``ingest.py`` passes to ``runner.main``)."""
-    return hilltop.HilltopAdapter(source(config, **requests_kwargs), config.SERIES, usable=config.usable,
-                                  cache_dir=config.CACHE_DIR, measurements=getattr(config, 'MEASUREMENTS', None),
-                                  clocks=getattr(config, 'SITE_CLOCKS', None),
-                                  early_heartbeats=getattr(config, 'EARLY_HEARTBEATS', ()))  # fmt: skip
+    """The council's adapter (what its ``ingest.py`` passes to ``runner.main``): ``HilltopAdapter``, or
+    ``sos.SosAdapter`` for ``SOURCE = 'sos'``."""
+    cls = sos.SosAdapter if source_kind(config) == 'sos' else hilltop.HilltopAdapter
+    return cls(source(config, **requests_kwargs), config.SERIES, usable=config.usable, cache_dir=config.CACHE_DIR,
+               measurements=getattr(config, 'MEASUREMENTS', None), clocks=getattr(config, 'SITE_CLOCKS', None),
+               early_heartbeats=getattr(config, 'EARLY_HEARTBEATS', ()))  # fmt: skip
 
 
 # --- cache ---------------------------------------------------------------------------------------------------
@@ -292,7 +344,12 @@ def cache_jobs(config, adapter, wanted=None, *, save=False):
                 except hilltop.SiteRefused as e:
                     logger.warning('%s %s: refused: %s', key, sid, e)
                     continue
-                if not hilltop.unit_matches(m, s['variable'], units[name]):
+                if getattr(src, 'UNITS_PER_RESPONSE', False):
+                    # an SOS listing carries no unit (0.15.0): the cache checks every answer against config's, so a
+                    # backfill from it never stores what an update refuses (review sos-adapter-plan-1, finding B)
+                    m = dict(m, units=units[name], variable=s['variable'],
+                             factor=hilltop.UNITS[s['variable']][units[name]])  # fmt: skip
+                elif not hilltop.unit_matches(m, s['variable'], units[name]):
                     logger.warning('%s %s: units %r, config expects %r; refused', key, sid, m.get('Units'), units[name])
                     continue
                 yield key, s, sid, row, m
@@ -302,8 +359,9 @@ def cache_jobs(config, adapter, wanted=None, *, save=False):
 
 
 def _window(m, offset, now, days):
-    # a site whose logger runs ahead of the server's offset stamps past now (0.14.0); a piece's key is its request
-    end = min(_utc(m['To'], offset), now + hilltop.REQUEST_AHEAD)
+    # a site whose logger runs ahead of the server's offset stamps past now (0.14.0); a piece's key is its request.
+    # A To of None (an SOS listing's end, a snapshot; 0.15.0) is never used. A Hilltop To is a Timestamp or NaT.
+    end = now + hilltop.REQUEST_AHEAD if m['To'] is None else min(_utc(m['To'], offset), now + hilltop.REQUEST_AHEAD)
     start = max(_utc(m['From'], offset), hilltop.reachable_start(now))
     if days is not None:
         start = max(start, now - np.timedelta64(int(days * 86400), 's'))
@@ -321,6 +379,10 @@ def cache_estimate(config, adapter, traffic, wanted, days, now) -> list:
         if span_days > 0:
             try:
                 t, _v, _q, _nc = src.fetch(row['SiteName'], m, end - np.timedelta64(1, 'D'), end)  # the 1-day sample
+            except SeriesRefused as e:  # answered in another unit (0.15.0): skipped, never a streak
+                streak = 0
+                logger.warning('%s %s: refused: %s', key, sid, e)
+                continue
             except Exception as e:  # one failed sample skips that series, unless the server is down
                 streak += 1
                 if streak >= src.max_consecutive_failures:
@@ -332,7 +394,8 @@ def cache_estimate(config, adapter, traffic, wanted, days, now) -> list:
             t = np.empty(0)
         rate = float(t.size)
         n = rate * span_days
-        req = _pieces(rate, span_days) if span_days > 0 else 0
+        pieces = getattr(src, 'requests_for', _pieces)  # an SOS source: one request per 31 days (0.15.0)
+        req = pieces(rate, span_days) if span_days > 0 else 0
         total_n += n
         total_req += req
         rows.append((key, sid, row['SiteName'], round(span_days, 1), int(rate), int(n), req))
@@ -340,27 +403,43 @@ def cache_estimate(config, adapter, traffic, wanted, days, now) -> list:
                     row['SiteName'], span_days, rate, n, req)  # fmt: skip
     lo, hi = (total_n * b / 1e9 for b in BYTES_PER_READING)
     kind = 'an UPPER BOUND (every day at the current logging rate)' if days is None else 'an estimate'
-    # one MeasurementList per series and site, one SiteList per measurement name (0.13.0: several per series)
-    n_ml = len({(r[0], r[1]) for r in rows})
-    n_sl = sum(len(names_of(config, k)) for k in config.SERIES)
-    print(f'\n{len(rows)} series; ~{total_n / 1e6:.1f} M readings; {lo:.2f}-{hi:.2f} GB; ~{total_req} GetData '  # noqa: T201
-          f'requests (+ {n_ml} MeasurementList, + {n_sl} SiteList). This is {kind}.')  # fmt: skip
+    if getattr(src, 'KIND', 'hilltop') == 'sos':  # no MeasurementList or SiteList; GetData's byte rate does not apply
+        print(f'\n{len(rows)} series; ~{total_n / 1e6:.1f} M readings; ~{total_req} GetObservation requests (+ 1 '  # noqa: T201
+              f'GetDataAvailability, + 1 GetFeatureOfInterest). This is {kind}.')  # fmt: skip
+    else:
+        # one MeasurementList per series and site, one SiteList per measurement name (0.13.0: several per series)
+        n_ml = len({(r[0], r[1]) for r in rows})
+        n_sl = sum(len(names_of(config, k)) for k in config.SERIES)
+        print(f'\n{len(rows)} series; ~{total_n / 1e6:.1f} M readings; {lo:.2f}-{hi:.2f} GB; ~{total_req} GetData '  # noqa: T201
+              f'requests (+ {n_ml} MeasurementList, + {n_sl} SiteList). This is {kind}.')  # fmt: skip
     print(f'The estimate itself took {traffic.requests} requests and {traffic.bytes / 1e6:.1f} MB.')  # noqa: T201
     return rows
 
 
 def cache_pull(config, adapter, traffic, wanted, days, now, pause) -> dict:
+    """Cache every job's window. Each site's pieces record the moment they were requested (the pull's ``now`` advanced
+    by the time elapsed since it began): a reading newer than the pull's start is no sign of a logger running ahead
+    (review sos-adapter-code-1, finding C: one ``fetched_at`` for a long pull made ``record`` refuse the sites fetched
+    late). A unit refusal (``SeriesRefused``) is reported but does not count toward ``CACHE_STOP_AFTER_FAILURES``: the
+    server answered (finding E)."""
     src = adapter.source
     run = {'started': str(now), 'days': days, 'sites': [], 'failed': []}
     failures = 0
+    began = time.monotonic()
     for key, _s, sid, row, m in cache_jobs(config, adapter, wanted, save=True):
         start, end = _window(m, src._offset, now, days)
         if start >= end:
             logger.info('%s %s: nothing to fetch (%s .. %s)', key, sid, start, end)
             continue
         r0, b0, t0 = traffic.requests, traffic.bytes, time.monotonic()
+        fetched = np.datetime64(now, 'us') + np.timedelta64(int((t0 - began) * 1e6), 'us')
         try:
-            man = hilltop.cache_record(src, sid, row, m, config.CACHE_DIR, start=start, end=end, now=now)
+            man = hilltop.cache_record(src, sid, row, m, config.CACHE_DIR, start=start, end=end, now=fetched)
+        except SeriesRefused as e:  # the server answered, in another unit: reported, never a streak
+            failures = 0
+            run['failed'].append({'series': key, 'site_id': sid, 'error': str(e)})
+            logger.error('%s %s %s: REFUSED: %s', key, sid, row['SiteName'], e)
+            continue
         except Exception as e:  # reported per site; a run of failures stops the pull
             failures += 1
             run['failed'].append({'series': key, 'site_id': sid, 'error': str(e)})
@@ -464,7 +543,7 @@ def assess(config, *, important=(), as_of=None, candidates=hilltop_assess.CANDID
     """``hilltop_assess.assess`` on the council's raw cache, with config's groups, site rule, unit factors and each
     series' exclusions. A series that names several measurements is resolved first (``resolution``): each site is
     judged on its chosen name only, and the choice is kept in the assessment's ``resolved`` for ``stations``."""
-    server = hilltop.server_key(config.BASE_URL, config.HTS)
+    server = server_key(config)
     as_of = np.datetime64('now', 'us') if as_of is None else np.datetime64(as_of, 'us')
     factors, excluded = {}, {}
     for k, s in config.SERIES.items():
@@ -626,7 +705,7 @@ def stations_text(config, assessment) -> str:
     interval, subhourly = subhourly_plan(config)
     groups = {k: g for g, (ms, _st) in assessment_groups(config).items() for k in config.SERIES
               if set(series[k]) <= set(ms)}  # fmt: skip
-    start = history_start(config.CACHE_DIR, hilltop.server_key(config.BASE_URL, config.HTS),
+    start = history_start(config.CACHE_DIR, server_key(config),
                           [n for ns in series.values() for n in ns])  # fmt: skip
     # the recorded choice: the usable, not excluded sites of each series that names several measurements
     measurements = {}
@@ -864,7 +943,7 @@ def main(argv=None) -> int:
     if args.command == 'overlap':
         result = overlap(config, restricted_toml=args.restricted_toml, near_km=args.near_km)
         print(overlap_text(result))  # noqa: T201 - the command's output
-        server = hilltop._slug(hilltop.server_key(config.BASE_URL, config.HTS))
+        server = hilltop._slug(server_key(config))
         out = pathlib.Path(args.out or f'~/data/hilltop-surveys/{server}/rain-overlap.json').expanduser()
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(result, indent=1, ensure_ascii=False), encoding='utf-8')
