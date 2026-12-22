@@ -1,0 +1,27 @@
+Inangahua Rv @ Landing | Stage (radar): 799 readings, median 1.337
+Inangahua Rv @ Landing | Stage (bubbler 1): 799 readings, median 1.324
+Inangahua Rv @ Landing | Stage (bubbler 2): 798 readings, median 1.332
+   Stage (radar) - Stage (bubbler 1): 799 shared, median +0.0080, max |d| 2.2140
+   Stage (radar) - Stage (bubbler 2): 798 shared, median +0.0050, max |d| 0.0320
+   Stage (bubbler 1) - Stage (bubbler 2): 798 shared, median -0.0030, max |d| 2.2090
+Kokatahi Rv @ Middle Branch Rd | Stage (radar): 799 readings, median 1.225
+Kokatahi Rv @ Middle Branch Rd | Stage (bubbler 1): 799 readings, median 1.205
+   Stage (radar) - Stage (bubbler 1): 799 shared, median +0.0150, max |d| 0.3590
+Karamea Rv @ Gorge WCRC | Stage (encoder): 797 readings, median 1.648
+Karamea Rv @ Gorge WCRC | Stage (bubbler 1): 797 readings, median 1.650
+   Stage (encoder) - Stage (bubbler 1): 797 shared, median -0.0010, max |d| 0.0820
+Mokihinui Rv @ Welcome Bay | Stage (bubbler 1): 794 readings, median 0.824
+Mokihinui Rv @ Welcome Bay | Stage (bubbler 2): 793 readings, median 0.820
+   Stage (bubbler 1) - Stage (bubbler 2): 793 shared, median +0.0030, max |d| 0.1200
+Buller Rv @ Woolfs | Flow (bubbler 1): 799 readings, median 399.531
+Buller Rv @ Woolfs | Flow (bubbler 2): 795 readings, median 363.739
+   Flow (bubbler 1) - Flow (bubbler 2): 795 shared, median +35.1050, max |d| 63.4806
+Inangahua Rv @ Landing | Flow (bubbler 1): 799 readings, median 77.753
+Inangahua Rv @ Landing | Flow (bubbler 2): 798 readings, median 78.748
+   Flow (bubbler 1) - Flow (bubbler 2): 798 shared, median -0.4230, max |d| 251.6512
+Karamea Rv @ Gorge WCRC | Flow (encoder): 797 readings, median 144.164
+Karamea Rv @ Gorge WCRC | Flow (bubbler 1): 797 readings, median 144.639
+   Flow (encoder) - Flow (bubbler 1): 797 shared, median -0.3890, max |d| 61.2135
+Mokihinui Rv @ Welcome Bay | Flow (bubbler 1): 794 readings, median 108.549
+Mokihinui Rv @ Welcome Bay | Flow (bubbler 2): 793 readings, median 108.004
+   Flow (bubbler 1) - Flow (bubbler 2): 793 shared, median +0.3908, max |d| 46.2472

@@ -45,11 +45,13 @@ import logging
 import os
 import pathlib
 import re
+import socket
 import tempfile
 import urllib.parse
 
 import numpy as np
 import pandas as pd
+import requests
 from hilltoppy import Hilltop
 
 logger = logging.getLogger(__name__)
@@ -116,6 +118,13 @@ MAX_CLOCK_LEAD = np.timedelta64(1, 'D')
 # `assess` comes between (review wcrc-names-code-1, finding 2)
 RUNBOOK = '`hilltop_council cache --sites <SiteID>`, `assess` and `stations`'
 
+# A deployment's route for every Hilltop request (0.16.0; plan and review nz-exit-plan-1): an HTTP proxy, such as the
+# swarm's New Zealand exit (repo envlib-nz-exit), for servers that serve only New Zealand addresses. Read by
+# HilltopSource itself, because most councils build their source in their own ingest.py; unset, requests go direct.
+# Not HTTP_PROXY (Sentry follows it, so a dead exit would silence its own alarm), and not a name ending in _PROXY
+# (Python's urllib reads any such variable as a proxy setting).
+VIA_ENV = 'ENVLIB_HILLTOP_VIA'
+
 
 class SiteRefused(ValueError):  # noqa: N818 - a refusal, not a generic error
     """A site that cannot be used as configured (unknown unit, wrong datasource, ambiguous name)."""
@@ -123,6 +132,61 @@ class SiteRefused(ValueError):  # noqa: N818 - a refusal, not a generic error
 
 class FetchError(RuntimeError):
     """A GetData request that failed with a server error other than 'no data in this window'."""
+
+
+class ViaUnreachable(RuntimeError):  # noqa: N818 - names the route, as SiteRefused names a refusal
+    """A Hilltop request that failed through the route ``ENVLIB_HILLTOP_VIA`` names. hilltop-py reports every failure
+    as one ``ConnectionError``, so the route cannot tell an exit outage from the council's: the message says whether
+    the exit itself still answers a connection (review nz-exit-code-1, finding A). Its own type, so the alarm names the
+    route (review nz-exit-plan-1, finding A)."""
+
+
+# how long the failure message waits for the exit to accept a connection
+EXIT_PROBE_SECONDS = 3
+
+
+def _exit_answers(host, port) -> str | None:
+    """None if the exit accepts a TCP connection at ``host:port``, else why not (for ``ViaUnreachable``'s text)."""
+    try:
+        socket.create_connection((host, port), timeout=EXIT_PROBE_SECONDS).close()
+    except OSError as e:
+        return f'{type(e).__name__}: {e}'
+    return None
+
+
+def _via_checked(raw) -> tuple[str | None, str | None]:
+    """``(normalised, None)`` for a good route, ``(None, problem)`` for a bad one. The value stays in this frame:
+    ``hilltop_via`` raises from its own, which holds only the problem (Sentry sends a raising frame's locals; review
+    nz-exit-code-1, finding B)."""
+    if not raw or any(c.isspace() for c in raw):
+        return None, 'it is empty or holds whitespace'
+    try:
+        u = urllib.parse.urlsplit(raw)
+        port = u.port
+    except ValueError:
+        return None, 'it does not parse'
+    if u.scheme not in ('http', 'https') or not u.hostname or not port:
+        return None, 'the scheme, host or port is missing (or the port is 0)'
+    if '[' in u.netloc or ':' in u.hostname:
+        return None, 'an IPv6 address is not supported: use a name or an IPv4 address'
+    if u.username is not None or u.password is not None or u.path not in ('', '/') or u.query or u.fragment:
+        return None, 'with nothing else (no credentials, path, query or fragment)'
+    return f'{u.scheme}://{u.hostname}:{port}', None
+
+
+def hilltop_via(environ=None) -> str | None:
+    """The route ``ENVLIB_HILLTOP_VIA`` names, normalised to ``scheme://host:port``, or None when it is unset.
+
+    Refuses an empty value, whitespace, a scheme other than http or https, a missing host, a missing or zero port, an
+    IPv6 address, credentials, and a path, query or fragment. Neither the message nor the raising frame holds the
+    value."""
+    if VIA_ENV not in (os.environ if environ is None else environ):
+        return None
+    via, problem = _via_checked((os.environ if environ is None else environ)[VIA_ENV])
+    if problem is not None:
+        msg = f'{VIA_ENV} must be http(s)://host:port: {problem}'
+        raise ValueError(msg)
+    return via
 
 
 def _offset(utc_offset: str) -> np.timedelta64:
@@ -285,8 +349,32 @@ class HilltopSource:
         self._offset = _offset(utc_offset)
         self.max_consecutive_failures = max_consecutive_failures
         self.timeout = timeout
+        self.via = hilltop_via()  # the deployment's route for every Hilltop request (VIA_ENV), or None: direct
+        if self.via is not None:
+            if 'proxies' in requests_kwargs:
+                msg = f'{VIA_ENV} is set and proxies= was given too: name the route once'
+                raise ValueError(msg)
+            requests_kwargs = {**requests_kwargs, 'proxies': {'http': self.via, 'https': self.via}}
+            logger.info('Hilltop requests go through %s (%s)', self.via, VIA_ENV)
         self.requests_kwargs = requests_kwargs  # for direct web_service calls (the survey's MeasurementList)
-        self.ht = Hilltop(base_url, hts, timeout=timeout, **requests_kwargs)
+        self.ht = self._call(Hilltop, base_url, hts, timeout=timeout, **requests_kwargs)  # hilltop-py lists the sites
+
+    def _call(self, fn, *args, **kwargs):
+        """One hilltop-py call. Through a route (``via``), a request that failed after hilltop-py's retries raises
+        ``ViaUnreachable``, which names the route and says whether the exit itself still answers: hilltop-py reports
+        every failure alike, so that is the one way to tell an exit outage from the council's."""
+        try:
+            return fn(*args, **kwargs)
+        except requests.exceptions.RequestException as e:
+            if self.via is None:
+                raise
+            u = urllib.parse.urlsplit(self.via)
+            why = _exit_answers(u.hostname, u.port)
+            side = ('the exit answers, so the council server (or the exit tunnel) failed' if why is None
+                    else f'the exit does not answer ({why})')  # fmt: skip
+            msg = (f'a Hilltop request to {self.base_url} failed through {VIA_ENV} {self.via}: {side}: '
+                   f'{type(e).__name__}: {e}')  # fmt: skip
+            raise ViaUnreachable(msg) from e
 
     # --- discovery -----------------------------------------------------------------------------
 
@@ -307,8 +395,8 @@ class HilltopSource:
         ``{'message', 'site_id', 'rows'}`` for each missing SiteID (``site_id`` None, one row) and each SiteID
         shared by several sites (all of them, none kept in ``rows``). The caller decides whether a problem
         matters (``HilltopAdapter`` fails only when a usable site is involved)."""
-        df = self.ht.get_site_list(location='LatLong', measurement=measurement,
-                                   site_parameters=list(SITE_PARAMETERS), convert=False)  # fmt: skip
+        df = self._call(self.ht.get_site_list, location='LatLong', measurement=measurement,
+                        site_parameters=list(SITE_PARAMETERS), convert=False)  # fmt: skip
         by_id, no_coords, problems = {}, [], []
         for rec in df.to_dict('records'):
             name = rec['SiteName']
@@ -341,7 +429,7 @@ class HilltopSource:
         """A site's MeasurementList (a DataFrame). Raises ``FetchError`` on an empty one: a site the SiteList lists
         under a measurement never has an empty list, so the server failed the request (GWRC answered whole bursts
         this way, 2026-12-09); it is an error for the streak rule, not a refusal."""
-        ml = self.ht.get_measurement_list(site_name)
+        ml = self._call(self.ht.get_measurement_list, site_name)
         if ml.empty:
             msg = f'{site_name!r}: empty MeasurementList (a failed request)'
             raise FetchError(msg)
@@ -392,8 +480,8 @@ class HilltopSource:
         different values for them. ``include_end=False`` drops a stamp at ``end`` (the next piece
         starts there)."""
         try:
-            df = self.ht.get_data(site_name, row['MeasurementName'], from_date=self._local(start),
-                                  to_date=self._local(end), quality_codes=True, raise_errors=True)  # fmt: skip
+            df = self._call(self.ht.get_data, site_name, row['MeasurementName'], from_date=self._local(start),
+                            to_date=self._local(end), quality_codes=True, raise_errors=True)  # fmt: skip
         except ValueError as e:
             if NO_DATA.fullmatch(str(e).strip()):
                 return _empty_piece()

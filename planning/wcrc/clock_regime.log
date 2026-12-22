@@ -1,0 +1,100 @@
+series  verdict     
+flow    fixed NZST       8
+        local            9
+        undetermined     3
+rain    fixed NZST       9
+        local           10
+        undetermined    15
+stage   fixed NZST      10
+        local           21
+        undetermined     5
+  flow    129 Hokitika Rv @ Colliers Ck          Flow               undetermined n=0
+  flow    130 Butchers Ck @ L Kaniere Rd         Flow (bubbler 1)   fixed NZST   n=61 step=5 min, 11 stamps inside 02:00-03:00
+  flow    137 Inangahua Rv @ Landing             Flow (bubbler 2)   fixed NZST   n=61 step=5 min, 11 stamps inside 02:00-03:00
+  flow    138 Inangahua Rv @ Blacks Pt           Flow               undetermined n=0
+  flow    139 Buller Rv @ Woolfs                 Flow (bubbler 1)   fixed NZST   n=61 step=5 min, 11 stamps inside 02:00-03:00
+  flow    142 Mokihinui Rv @ Welcome Bay         Flow (bubbler 1)   fixed NZST   n=61 step=5 min, 11 stamps inside 02:00-03:00
+  flow   1642 Buller Rv @ Te Kuha WCRC           Flow (bubbler 1)   local        n=49 step=5 min, gap 02:00+65
+  flow   1643 Hokitika Rv @ Gorge WCRC           Flow (bubbler 1)   local        n=49 step=5 min, gap 02:00+65
+  flow   1651 Haast Rv @ Roaring Billy WCRC      Flow (bubbler 1)   fixed NZST   n=61 step=5 min, 11 stamps inside 02:00-03:00
+  flow   1652 Ahaura Rv @ Gorge WCRC             Flow (bubbler 1)   fixed NZST   n=61 step=5 min, 11 stamps inside 02:00-03:00
+  flow   1700 Arawhata Rv @ County Br            Flow (bubbler 1)   undetermined n=0
+  flow   1716 Grey Rv @ Waipuna WCRC             Flow (bubbler 1)   fixed NZST   n=61 step=5 min, 11 stamps inside 02:00-03:00
+  flow   1717 Grey Rv @ Dobson WCRC              Flow (bubbler 1)   local        n=49 step=5 min, gap 02:00+65
+  flow   1744 Karamea Rv @ Gorge WCRC            Flow (encoder)     local        n=49 step=5 min, gap 02:00+65
+  flow   1755 Mawheraiti Rv @ Atarau Br          Flow (bubbler 1)   local        n=49 step=5 min, gap 02:00+65
+  flow   1858 Orikaka Rv @ Gorge                 Flow (bubbler 1)   fixed NZST   n=61 step=5 min, 11 stamps inside 02:00-03:00
+  flow   1994 Maruia Rv @ Lower Maruia Br        Flow (radar)       local        n=49 step=5 min, gap 02:00+65
+  flow   2051 Kokatahi Rv @ Middle Branch Rd     Flow (bubbler 1)   local        n=49 step=5 min, gap 02:00+65
+  flow    549 Hokitika Rv @ Kaniere Br           Flow (radar)       local        n=49 step=5 min, gap 02:00+65
+  flow    703 Arnold Rv @ Moana                  Flow (radar)       local        n=16 step=15 min, gap 01:55+75
+  stage  1124 Callery Rv @ Swingbridge           Stage (radar)      fixed NZST   n=5 step=60 min, 1 stamps inside 02:00-03:00
+  stage   117 Orowaiti Rv @ Stephens Rd          Stage (radar)      undetermined n=0
+  stage   129 Hokitika Rv @ Colliers Ck          Stage              undetermined n=0
+  stage   130 Butchers Ck @ L Kaniere Rd         Stage (bubbler 1)  fixed NZST   n=61 step=5 min, 11 stamps inside 02:00-03:00
+  stage   137 Inangahua Rv @ Landing             Stage (bubbler 2)  fixed NZST   n=61 step=5 min, 11 stamps inside 02:00-03:00
+  stage   138 Inangahua Rv @ Blacks Pt           Stage (bubbler 1)  undetermined n=0
+  stage   139 Buller Rv @ Woolfs                 Stage (bubbler 1)  fixed NZST   n=61 step=5 min, 11 stamps inside 02:00-03:00
+  stage   142 Mokihinui Rv @ Welcome Bay         Stage (bubbler 1)  fixed NZST   n=61 step=5 min, 11 stamps inside 02:00-03:00
+  stage  1502 Grey Rv @ Cobden Cut               Stage (radar)      local        n=16 step=15 min, gap 01:56+75
+  stage  1642 Buller Rv @ Te Kuha WCRC           Stage (bubbler 1)  local        n=49 step=5 min, gap 02:00+65
+  stage  1643 Hokitika Rv @ Gorge WCRC           Stage (bubbler 1)  local        n=49 step=5 min, gap 02:00+65
+  stage  1651 Haast Rv @ Roaring Billy WCRC      Stage (bubbler 1)  fixed NZST   n=61 step=5 min, 11 stamps inside 02:00-03:00
+  stage  1652 Ahaura Rv @ Gorge WCRC             Stage (bubbler 1)  fixed NZST   n=61 step=5 min, 11 stamps inside 02:00-03:00
+  stage  1700 Arawhata Rv @ County Br            Stage (bubbler 1)  undetermined n=0
+  stage  1716 Grey Rv @ Waipuna WCRC             Stage (bubbler 1)  fixed NZST   n=61 step=5 min, 11 stamps inside 02:00-03:00
+  stage  1717 Grey Rv @ Dobson WCRC              Stage (bubbler 1)  local        n=49 step=5 min, gap 02:00+65
+  stage  1744 Karamea Rv @ Gorge WCRC            Stage (encoder)    local        n=49 step=5 min, gap 02:00+65
+  stage  1755 Mawheraiti Rv @ Atarau Br          Stage (bubbler 1)  local        n=49 step=5 min, gap 02:00+65
+  stage  1858 Orikaka Rv @ Gorge                 Stage (bubbler 1)  fixed NZST   n=61 step=5 min, 11 stamps inside 02:00-03:00
+  stage   197 Buller Rv @ SH67 Br                Stage (bubbler 1)  local        n=49 step=5 min, gap 02:00+65
+  stage  1992 Crooked Rv at Cashmere Bay Rd      Stage (radar)      local        n=48 step=5 min, gap 01:58+65
+  stage  1994 Maruia Rv @ Lower Maruia Br        Stage (radar)      local        n=49 step=5 min, gap 02:00+65
+  stage  1998 Orowaiti Rv @ SH67 Br              Stage (radar)      local        n=49 step=5 min, gap 02:00+65
+  stage  2015 Tatare Stm @ SH6                   Stage (radar)      local        n=14 step=15 min, gap 01:45+75
+  stage  2036 Taramakau Rv @ William Stewart Br  Stage (radar)      fixed NZST   n=5 step=60 min, 1 stamps inside 02:00-03:00
+  stage  2049 Okuru Rv @ Jackson Bay Rd          Stage (radar)      local        n=49 step=5 min, gap 02:00+65
+  stage  2051 Kokatahi Rv @ Middle Branch Rd     Stage (bubbler 1)  local        n=49 step=5 min, gap 02:00+65
+  stage  2060 Waimangaroa Rv @ Railway Br        Stage (radar)      local        n=14 step=15 min, gap 01:45+75
+  stage  2062 Pororari Rv @ SH6 Br               Stage (radar)      local        n=14 step=15 min, gap 01:45+75
+  stage  2083 Karamea Rv @ SH67 Br               Stage (radar)      local        n=14 step=15 min, gap 01:45+75
+  stage  2084 Mokihinui Rv @ SH67 Br             Stage (radar)      local        n=14 step=15 min, gap 01:45+75
+  stage   534 Waiho Rv @ SH6                     Stage (radar)      local        n=49 step=5 min, gap 02:00+65
+  stage   549 Hokitika Rv @ Kaniere Br           Stage (radar)      local        n=49 step=5 min, gap 02:00+65
+  stage   703 Arnold Rv @ Moana                  Stage (radar)      local        n=16 step=15 min, gap 01:55+75
+  stage   853 Saltwater Ck @ SH6                 Stage (radar)      local        n=17 step=15 min, gap 01:45+75
+  stage   898 Sirdar Ck @ Paparoa                Stage              undetermined n=0
+  rain   1003 Maruia Rv @ Springs Junction       Rainfall (raw)     undetermined n=10 step=17.5667 min, spanning gap 02:00+65
+  rain    101 Grey Rv @ Ngahere                  Rainfall (raw)     local        n=19 step=6.6 min, gap 02:00+65
+  rain    129 Hokitika Rv @ Colliers Ck          Rainfall (raw)     undetermined n=1
+  rain    137 Inangahua Rv @ Landing             Rainfall (raw)     local        n=52 step=5 min, gap 02:00+65
+  rain   1439 Grey Rv @ WCRC Office2             Rainfall (raw)     undetermined n=29 step=2.3 min, spanning gap 01:46+77.3333
+  rain   1641 Karamea Rv @ Garibaldi             Rainfall (raw)     fixed NZST   n=58 step=4.55 min, 12 stamps inside 02:00-03:00
+  rain   1643 Hokitika Rv @ Gorge WCRC           Rainfall (raw)     undetermined n=34 step=3.25 min, spanning gap 01:50+74.3833
+  rain   1644 Grey Rv @ Conical Hill new         Rainfall (raw)     undetermined n=10 step=34.5 min, spanning gap 02:00+60
+  rain   1645 Styx Rv @ Mt Browning new          Rainfall (raw)     undetermined n=40 step=2.68333 min, spanning gap 01:56+82.4833
+  rain   1651 Haast Rv @ Roaring Billy WCRC      Rainfall (raw)     fixed NZST   n=29 step=8.63333 min, 9 stamps inside 02:00-03:00
+  rain   1652 Ahaura Rv @ Gorge WCRC             Rainfall (raw)     undetermined n=13 step=15.6417 min, spanning gap 02:00+60
+  rain   1661 Karamea Rv @ Township              Rainfall (raw)     fixed NZST   n=17 step=6.41667 min, 1 stamps inside 02:00-03:00
+  rain   1662 Haast Rv @ Deelaw                  Rainfall (raw)     undetermined n=0
+  rain   1694 Ross @ Township                    Rainfall (raw)     local        n=35 step=3.41667 min, gap 02:00+65
+  rain   1696 Buller Rv @ Bald Hill              Rainfall (raw)     local        n=17 step=8.03333 min, gap 02:00+65
+  rain   1698 Cropp Rv @ Base OTA                Rainfall (raw)     local        n=33 step=4.04167 min, gap 02:00+60
+  rain   1716 Grey Rv @ Waipuna WCRC             Rainfall (raw)     fixed NZST   n=5 step=33.275 min, 1 stamps inside 02:00-03:00
+  rain   1755 Mawheraiti Rv @ Atarau Br          Rainfall (raw)     local        n=48 step=5 min, gap 02:00+65
+  rain   1774 Mokihinui Rv @ Stoney Ck           Rainfall (raw)     fixed NZST   n=25 step=4.41667 min, 2 stamps inside 02:00-03:00
+  rain   1842 Reefton @ Township                 Rainfall (raw)     undetermined n=13 step=14.9167 min, spanning gap 02:00+65
+  rain   1844 Inangahua Rv @ Brunner Range       Rainfall (raw)     fixed NZST   n=13 step=13.25 min, 1 stamps inside 02:00-03:00
+  rain   1859 Orikaka Rv @ Plateau Stm           Rainfall (raw)     fixed NZST   n=30 step=3.26667 min, 4 stamps inside 02:00-03:00
+  rain   1861 Grey Rv @ Haupiri                  Rainfall (raw)     local        n=21 step=5.46667 min, gap 02:00+65
+  rain   1862 Buller Rv @ Three Channel Flat     Rainfall (raw)     undetermined n=13 step=13.7083 min, spanning gap 02:00+65
+  rain   1905 Ohikanui Rv @ Buckland Peaks       Rainfall (raw)     undetermined n=0
+  rain   1990 Harihari @ School                  Rainfall (raw)     local        n=17 step=6.825 min, gap 02:00+65
+  rain   2017 Kumara @ School                    Rainfall (raw)     fixed NZST   n=32 step=3.61667 min, 1 stamps inside 02:00-03:00
+  rain   2034 Arnold Rv @ Moana WWTP             Rainfall (raw)     local        n=32 step=2.68333 min, gap 02:00+65
+  rain   2104 Kokatahi Rv @ Above Crawford Junct Rainfall (raw)     undetermined n=0
+  rain   2105 Wanganui Rv @ Above Smyth Hut      Rainfall (raw)     undetermined n=0
+  rain    534 Waiho Rv @ SH6                     Rainfall (raw)     local        n=49 step=5 min, gap 02:00+65
+  rain    703 Arnold Rv @ Moana                  Rainfall (raw)     undetermined n=0
+  rain    898 Sirdar Ck @ Paparoa                Rainfall (raw)     fixed NZST   n=31 step=5.41667 min, 5 stamps inside 02:00-03:00
+  rain    965 Maruia Rv @ Shenandoah Cableway    Rainfall (raw)     undetermined n=8 step=46.5333 min, spanning gap 02:00+65

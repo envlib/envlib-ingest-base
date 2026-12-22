@@ -1,0 +1,11 @@
+BR518499: 166 hours, 79 within 0.5 % or 0.001 m3/s (47.6 %), median relative difference 0.00597, median absolute 0.00335 m3/s
+CO884445: 166 hours, 35 within 0.5 % or 0.001 m3/s (21.1 %), median relative difference 0.02092, median absolute 0.05620 m3/s
+CP353091: 166 hours, 37 within 0.5 % or 0.001 m3/s (22.3 %), median relative difference 0.00708, median absolute 0.00680 m3/s
+DO690531: 166 hours, 105 within 0.5 % or 0.001 m3/s (63.3 %), median relative difference 0.00326, median absolute 0.00400 m3/s
+EK378429: 166 hours, 80 within 0.5 % or 0.001 m3/s (48.2 %), median relative difference 0.00742, median absolute 0.01040 m3/s
+FK014535: 166 hours, 135 within 0.5 % or 0.001 m3/s (81.3 %), median relative difference 0.00205, median absolute 0.00100 m3/s
+FO153520: 166 hours, 94 within 0.5 % or 0.001 m3/s (56.6 %), median relative difference 0.00413, median absolute 0.00450 m3/s
+LM970794: 166 hours, 146 within 0.5 % or 0.001 m3/s (88.0 %), median relative difference 0.00931, median absolute 0.00020 m3/s
+MK307635: 166 hours, 49 within 0.5 % or 0.001 m3/s (29.5 %), median relative difference 0.01017, median absolute 0.00430 m3/s
+NJ774061: 166 hours, 85 within 0.5 % or 0.001 m3/s (51.2 %), median relative difference 0.00487, median absolute 0.06740 m3/s
+total: 1660 hours, 845 within 0.5 % or 0.001 m3/s (50.9 %), median relative difference 0.00571; shift 0 min; sites under 95 %: ['BR518499', 'CO884445', 'CP353091', 'DO690531', 'EK378429', 'FK014535', 'FO153520', 'LM970794', 'MK307635', 'NJ774061']

@@ -39,6 +39,7 @@ import importlib.util
 import json
 import logging
 import math
+import os
 import pathlib
 import sys
 import time
@@ -250,6 +251,9 @@ def source(config, **requests_kwargs):
     """The council's source: a ``hilltop.HilltopSource``, or a ``sos.SosSource`` for ``SOURCE = 'sos'`` (which takes
     only ``hooks`` of the requests keywords)."""
     if source_kind(config) == 'sos':
+        if os.environ.get(hilltop.VIA_ENV) is not None:  # a route for Hilltop only: say so rather than ignore it
+            logger.warning('%s is set but applies to Hilltop sources only: this SOS source goes direct',
+                           hilltop.VIA_ENV)  # fmt: skip
         return sos.SosSource(config.BASE_URL, hooks=requests_kwargs.get('hooks'))
     return hilltop.HilltopSource(config.BASE_URL, config.HTS, utc_offset=config.UTC_OFFSET, **requests_kwargs)
 

@@ -1,0 +1,7 @@
+23:04:36 INFO streamflow: creating with 25 stations from 2026-12-13T23:00:00.000000
+23:04:36 INFO streamflow: first stamp 2026-12-13T23:00:00: pass it as --end to every history backfill of this dataset
+23:07:51 INFO gage_height: creating with 27 stations from 2026-12-13T23:00:00.000000
+23:07:51 INFO gage_height: first stamp 2026-12-13T23:00:00: pass it as --end to every history backfill of this dataset
+23:11:35 INFO precipitation: creating with 51 stations from 2026-12-13T23:00:00.000000
+23:11:35 INFO precipitation: first stamp 2026-12-13T23:00:00: pass it as --end to every history backfill of this dataset
+23:11:35 INFO created: ['streamflow', 'gage_height', 'precipitation']

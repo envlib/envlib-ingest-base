@@ -197,12 +197,16 @@ and Mike's rulings are in the review folder's `synthesis.md`. The work so far:
   7,608 ten-minute steps) exited 0. Only the left-out sites were skipped for empty records (EM567, EM564, EM622). Live
   against the gate's local build, both from the same cache, before 2026-12-14 03:00: every value equal and no hour
   missing on either side, in all three datasets (`orc_live_vs_local.py` and its log); read one step later, the same
-  check finds 41,966 flow hours, 6,965 rain hours and 194,541 ten-minute steps differing (`_control.log`).
+  check finds 41,966 flow hours, 6,965 rain hours and 194,541 ten-minute steps differing (`_control.log`). The
+  backfills took `--end` at the first stamp, as `create`'s log line says, not one interval later as the council
+  READMEs say. The later end would also fill gaps in `create`'s first step, but that step holds every station in all
+  three datasets (read 2026-12-22), so nothing was missed.
 - **ORC live (2026-12-21):** Mike deployed `orc-env-envlib` (image `envlib-ingest-orc:0.1`, cron at :35). The first
   run, on uswest9 from 21:37:25 to 21:43:31 UTC (about 6 min against the predicted 5), merged 35, 38, and 35 stations
   with no gap step and no QC reject, and it raised no alarm. The datasets then ended at 20:00 (hourly) and 21:10
   (10-min). Its only warning, `PartialDataWarning` on the working copy, is in ES's runs too.
-- **ORC's feed row (2026-12-22):** written and rehearsed (PASS; `planning/feed-orc/README.md`); the cutover is Mike's.
-- **Next:** ORC's cutover (image 0.6, `orc-env-raw` removed, the secret, the redeploy), then the first run's
-  `compare.py --transfer orc`; BOPRC. At BOPRC's
+- **ORC's feed row (2026-12-22):** written and rehearsed (PASS); Mike's cutover replaced `orc-env-raw`, and the first
+  run's `compare.py --transfer orc` passes (`planning/feed-orc/README.md`). ORC is done: live in envlib and feeding
+  tethys.
+- **Next:** BOPRC. At BOPRC's
   step, one request on uswest12 checks that its time filter includes both ends.

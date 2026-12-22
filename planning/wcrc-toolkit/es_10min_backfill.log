@@ -1,0 +1,5 @@
+15:34:13 INFO backfill precipitation_10min: --stations all = 41 stations
+15:34:13 INFO backfill precipitation_10min: --start defaults to config.HISTORY_START 2026-10-16T00:00
+15:34:14 INFO Rainfall: 4 site(s) without coordinates left out: ["Lochiel at O'Shannessy Road", 'Princhester 400 metre Altitude', 'Princhester 650 metre Altitude', 'Wreys Bush Mossburn Hwy (2361)']
+15:34:15 INFO precipitation_10min: backfilled 41 stations; {'new_stations': 0, 'new_steps': 0, 'written_block': 7645, 'gap_steps': 0, 'qc_rejected': 0, 'anc_qc_rejected': 0, 'new_rows_for_existing_refs': 0, 'dropped_before_axis': 0, 'prepended_steps': 7644, 'kept_existing': 41, 'kept_existing_differs': 0}
+{'merged': 41, 'skipped': {}, 'report': {'new_stations': 0, 'new_steps': 0, 'written_block': 7645, 'gap_steps': 0, 'qc_rejected': 0, 'anc_qc_rejected': 0, 'new_rows_for_existing_refs': 0, 'dropped_before_axis': 0, 'prepended_steps': 7644, 'kept_existing': 41, 'kept_existing_differs': 0}}

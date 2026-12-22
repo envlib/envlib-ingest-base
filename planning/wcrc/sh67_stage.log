@@ -1,0 +1,45 @@
+Little Wanganui Rv @ SH67, Stage (radar), mm, hourly stamps of the last 30 h:
+  as served (NZST)   UTC (envlib)       NZDT (clock time)   value
+  12-15 06:00        12-14 18:00        12-15 07:00         4097
+  12-15 07:00        12-14 19:00        12-15 08:00         4678
+  12-15 08:00        12-14 20:00        12-15 09:00         4759
+  12-15 09:00        12-14 21:00        12-15 10:00         4348
+  12-15 10:00        12-14 22:00        12-15 11:00         4569
+  12-15 11:00        12-14 23:00        12-15 12:00         5047
+  12-15 12:00        12-15 00:00        12-15 13:00         4796
+  12-15 13:00        12-15 01:00        12-15 14:00         4296
+  12-15 14:00        12-15 02:00        12-15 15:00         3865
+  12-15 15:00        12-15 03:00        12-15 16:00         3524
+  12-15 16:00        12-15 04:00        12-15 17:00         3211
+  12-15 17:00        12-15 05:00        12-15 18:00         2919
+  12-15 18:00        12-15 06:00        12-15 19:00         2702
+  12-15 19:00        12-15 07:00        12-15 20:00         2495
+  12-15 20:00        12-15 08:00        12-15 21:00         2325
+  12-15 21:00        12-15 09:00        12-15 22:00         2176
+  12-15 22:00        12-15 10:00        12-15 23:00         2069
+  12-15 23:00        12-15 11:00        12-16 00:00         1993
+  12-16 00:00        12-15 12:00        12-16 01:00         1925
+  12-16 01:00        12-15 13:00        12-16 02:00         1857
+  12-16 02:00        12-15 14:00        12-16 03:00         1808
+  12-16 03:00        12-15 15:00        12-16 04:00         1761
+  12-16 04:00        12-15 16:00        12-16 05:00         1720
+  12-16 05:00        12-15 17:00        12-16 06:00         1695
+  12-16 06:00        12-15 18:00        12-16 07:00         1655
+  12-16 07:00        12-15 19:00        12-16 08:00         1636
+  12-16 08:00        12-15 20:00        12-16 09:00         1611
+  12-16 09:00        12-15 21:00        12-16 10:00         1598
+  12-16 10:00        12-15 22:00        12-16 11:00         1569
+  12-16 11:00        12-15 23:00        12-16 12:00         1562
+  12-16 12:00        12-16 00:00        12-16 13:00         1527
+  12-16 13:00        12-16 01:00        12-16 14:00         1515
+  12-16 14:00        12-16 02:00        12-16 15:00         1513
+  12-16 15:00        12-16 03:00        12-16 16:00         1495
+  last stamp served: 2026-12-16 15:00:00 NZST
+
+M2 tide amplitude (mm) over 2026-12-08..15 against the 25-h running mean range (mm):
+  Buller Rv @ SH67 Br          Stage (bubbler 1)  M2     495 mm, explains 78.2% of the detrended variance; running-mean range     918 mm
+  Orowaiti Rv @ SH67 Br        Stage (radar)      M2     451 mm, explains 82.9% of the detrended variance; running-mean range     468 mm
+  Karamea Rv @ SH67 Br         Stage (radar)      M2      61 mm, explains  3.8% of the detrended variance; running-mean range    1093 mm
+  Mokihinui Rv @ SH67 Br       Stage (radar)      M2      28 mm, explains  0.8% of the detrended variance; running-mean range    1185 mm
+  Little Wanganui Rv @ SH67    Stage (radar)      M2     162 mm, explains  2.9% of the detrended variance; running-mean range    5206 mm
+  Buller Rv @ Woolfs           Stage (bubbler 1)  M2       3 mm, explains  0.0% of the detrended variance; running-mean range    1499 mm

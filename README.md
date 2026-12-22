@@ -16,6 +16,8 @@ Modules:
   `HilltopAdapter` 0.10.0; see "Hilltop sources" below).
 - **`sos`** — a source for councils that publish through a 52North SOS server, read with ThinSOS behind the
   Hilltop council machinery, behind the optional `[sos]` extra (0.15.0; see "SOS sources" below).
+- **`ENVLIB_HILLTOP_VIA`** — a deployment's HTTP proxy for every Hilltop request, for servers that serve only New
+  Zealand addresses (0.16.0; see "A server that serves only New Zealand addresses" below).
 - **`runner`** — a system-agnostic runner that keeps one source's station datasets up to date: the cron
   update, `create` and a supervised `backfill` (0.10.0; see "The runner" below).
 - **`quality`** — NEMS quality codes: the ancillary declaration, the ranking and the worst code per
@@ -972,6 +974,29 @@ cached as an empty, final piece, because hilltop-py does not check the status (n
 seen doing this). Hilltop marks some gaps with `<Gap/>`, and hilltop-py drops the marker. A `'mean'`
 product then interpolates across a marked gap shorter than the gap rule's threshold, and a `'sum'`
 can credit coverage across one.
+
+### A server that serves only New Zealand addresses (`ENVLIB_HILLTOP_VIA`, 0.16.0)
+
+Some councils' Hilltop servers answer only New Zealand addresses, and the swarm's nodes are elsewhere. A deployment
+names an HTTP proxy for every Hilltop request in one environment variable, `ENVLIB_HILLTOP_VIA`, set in the council's
+stack file: on the swarm, the New Zealand exit run by the `envlib-nz-exit` repo (`http://nz-exit_gluetun:8888`, its
+service joined on the network `envlib_nz_exit`). `HilltopSource` reads it itself, so a council whose `ingest.py` builds
+its own source needs no change, and a run from New Zealand leaves it unset and goes direct.
+
+- **Only Hilltop requests take the route.** It becomes `proxies=` on every hilltop-py request (lists, data, retries,
+  and the survey's own MeasurementList). B2, the catalogue, Sentry, and SOS sources stay direct; an SOS council with
+  the variable set logs a warning. The variable is not `HTTP_PROXY`: Sentry follows that one, so a dead exit would
+  silence its own alarm. Nor does its name end in `_PROXY`: Python's `urllib` reads any such name as a proxy setting.
+- **The value** must be `http(s)://host:port` and nothing else. An empty value, whitespace, credentials, a path, and a
+  value beside `proxies=` are refused before any request, and the messages name the variable, never its value. The log
+  names the route: `Hilltop requests go through http://nz-exit_gluetun:8888 (ENVLIB_HILLTOP_VIA)`.
+- **A request that fails through the route** after hilltop-py's retries raises `ViaUnreachable`. hilltop-py reports
+  every failure as the same `ConnectionError`, so the error cannot tell the exit from the council by itself. It
+  therefore tries a TCP connection to the exit and says which side answered: "the exit answers, so the council server
+  (or the exit tunnel) failed", or "the exit does not answer". A council that blocks the exit's address reads as the
+  first.
+- **Known limit:** a half-working route (or any flaky server) that fails single sites, but never three in a row, only
+  logs a warning per site; the run stores the other sites, and a later run heals the gaps.
 
 ---
 

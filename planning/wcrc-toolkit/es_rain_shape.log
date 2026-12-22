@@ -1,0 +1,10 @@
+{'gauges': 42, 'readings': 721696, 'on_grid': 700224, 'pos_on_grid': 539, 'pos_off_grid': 21339}
+tip sizes (gauges): {0.5: 41, 1.0: 1}
+quality codes of positive readings: {0: 21867, 200: 11}
+6 readings > 4 tips after a silence > 10 min:
+   ('8274', 'Mataura River at Burnside', '2026-10-25T19:00', 38.5, 1440, np.float64(200.0))
+   ('8274', 'Mataura River at Burnside', '2026-10-27T19:00', 6.0, 1440, np.float64(200.0))
+   ('8274', 'Mataura River at Burnside', '2026-11-02T19:00', 4.5, 1440, np.float64(200.0))
+   ('8274', 'Mataura River at Burnside', '2026-11-06T19:00', 9.0, 1440, np.float64(200.0))
+   ('8274', 'Mataura River at Burnside', '2026-11-15T19:00', 7.5, 1440, np.float64(200.0))
+   ('8274', 'Mataura River at Burnside', '2026-11-24T19:00', 28.0, 1440, np.float64(200.0))

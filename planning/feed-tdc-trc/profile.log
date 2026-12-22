@@ -1,0 +1,95 @@
+Installed 6 packages in 5ms
+===== tdc / tasman-env
+  0e144fb09d9fe9d89c517976 Tasman District Council      gage_height    raw_data     1H    mean         versions=['2022-07-01T00:00:00'] to=2026-12-13T21:00:00 enc={'scale_factor': 0.001, 'dtype': 'int16', '_FillValue': -9999}
+  51d0646a61d509590b9738d7 Tasman District Council      gage_height    raw_data     24H   mean         versions=['2022-07-01T00:00:00'] to=2026-12-13T12:00:00 enc={'scale_factor': 0.001, 'dtype': 'int16', '_FillValue': -9999}
+  f7f9815b5cc82b14d5acd733 Tasman District Council      precipitation  raw_data     1H    cumulative   versions=['2022-07-01T00:00:00'] to=2026-12-13T21:00:00 enc={'scale_factor': 0.1, 'dtype': 'int16', '_FillValue': -99}
+  7cdb29b49f0da7367c6c9608 Tasman District Council      precipitation  raw_data     24H   cumulative   versions=['2022-07-01T00:00:00'] to=2026-12-13T12:00:00 enc={'scale_factor': 0.1, 'dtype': 'int16', '_FillValue': -99}
+  b8bc32b3146d39bcab767acb Tasman District Council      streamflow     last_value   None  instantaneous versions=['2022-07-01T00:00:00'] to=2026-12-13T21:00:00 enc={'scale_factor': 0.0001, 'dtype': 'int32', '_FillValue': -9999}
+  31fc4463a27a65e6b8439602 Tasman District Council      streamflow     raw_data     1H    mean         versions=['2022-07-01T00:00:00'] to=2026-12-13T21:00:00 enc={'scale_factor': 0.0001, 'dtype': 'int32', '_FillValue': -9999}
+  ad09e35f2f9c72655adc8272 Tasman District Council      streamflow     raw_data     24H   mean         versions=['2022-07-01T00:00:00'] to=2026-12-13T12:00:00 enc={'scale_factor': 0.0001, 'dtype': 'int32', '_FillValue': -9999}
+  envlib: 5 datasets
+    0717faba5496048255dfbfad gage_height 1h time_end 2026-12-13T20:00:00Z
+    1370a72dcf8a807ff10ec514 gage_height 10min time_end 2026-12-13T21:10:00Z
+    435926807fda781b017b8e98 streamflow 1h time_end 2026-12-13T20:00:00Z
+    778dc6a945f6464951752a8f streamflow 10min time_end 2026-12-13T21:10:00Z
+    be486e7dedc808b8487aa33c precipitation 1h time_end 2026-12-13T20:00:00Z
+  -- gage_height raw_data ('gage_height', '1h'): envlib 0717faba5496048255dfbfad 48, tethys 0e144fb09d9fe9d89c517976 57 @ 2022-07-01T00:00:00; both 48, tethys-only 9 (9 active), envlib-only 0, name differs 0
+     stops: 0007fbb4fcf4ff8d05601ae5 ref='HY Takaka at Kotinga New' 'HY Takaka at Kotinga New'
+     stops: 0fce11ff7e002b02d62cb3c7 ref='HY Tasman Bay at Little Kaiteri' 'HY Tasman Bay at Little Kaiteri'
+     stops: 213fa15cdba279be3ffac67e ref='HY Reservoir at Salisbury Rd' 'HY Reservoir at Salisbury Rd'
+     stops: 2ca31d35d0d5a731abcb01aa ref='HY Buller at Longford' 'HY Buller at Longford'
+     stops: 4ae99d4466d8b30b08c12cc5 ref='HY WEIS pumpage at Pump Intake' 'HY WEIS pumpage at Pump Intake'
+     stops: 5bc5820bfea62d2166da16ff ref='HY Collins at Drop Structure' 'HY Collins at Drop Structure'
+     stops: 82066b0198aa7b693a1aabf1 ref='HY Waitapu at Wharf' 'HY Waitapu at Wharf'
+     stops: b6ca171f18f70fa6d77457b1 ref='HY Golden Bay at Tarakohe Wharf' 'HY Golden Bay at Tarakohe Wharf'
+     stops: ee32225379c2e003f1c208b0 ref='HY Reservoir at Marlborough Cres' 'HY Reservoir at Marlborough Cres'
+  -- precipitation raw_data ('precipitation', '1h'): envlib be486e7dedc808b8487aa33c 53, tethys f7f9815b5cc82b14d5acd733 75 @ 2022-07-01T00:00:00; both 53, tethys-only 22 (19 active), envlib-only 0, name differs 0
+     stops: 04f613ddc9a84198de7acc15 ref='HY Tiraumea at Tutaki' 'HY Tiraumea at Tutaki'
+     stops: 0709c06578c58840c1fb9e4b ref='HY Motueka at Big Pokororo' 'HY Motueka at Big Pokororo'
+     stops: 0e82a536e65a421cd41670a5 ref='HY Cobb at Trilobite' 'HY Cobb at Trilobite'
+     stops: 2315c96db6955ba5c48ca0ac ref='HY Motueka at Western Boundary' 'HY Motueka at Western Boundary'
+     stops: 2391ff45cbddd025e5d8d8cc ref='HY Howard at Airstrip' 'HY Howard at Airstrip'
+     stops: 2b0a2709a0ebe15f85d902e8 ref='HY Murchison at Murchison' 'HY Murchison at Murchison'
+     stops: 2c05f828271aebea81871313 ref='HY Motueka at Dovedale' 'HY Motueka at Dovedale'
+     stops: 2ca31d35d0d5a731abcb01aa ref='HY Buller at Longford' 'HY Buller at Longford'
+     stops: 548c8b21451ac8858ce28bac ref='HY Matiri at Lake Outlet' 'HY Matiri at Lake Outlet'
+     stops: 54b8f838a17f34e306ab86ca ref='HY Karamea at Garibaldi' 'HY Karamea at Garibaldi'
+     stops: 5bc5820bfea62d2166da16ff ref='HY Collins at Drop Structure' 'HY Collins at Drop Structure'
+     stops: 6cd09fde7a764b4a6a8108b6 ref='HY Lake Rotoiti at DOC HQ' 'HY Lake Rotoiti at DOC HQ'
+     stops: 8cd7abaf39a04efbc49705b2 ref='HY Maruia at Rappahannock' 'HY Maruia at Rappahannock'
+     stops: 90348354ab79d71e5a59583a ref='HY Pelorus at 1446' 'HY Pelorus at 1446'
+     stops: a7818eef36518449068b845b ref='HY Gowan at Lodge' 'HY Gowan at Lodge'
+     stops: a995ae283ce5a1c20f5cf350 ref='HY Mokihinui at Stoney Ck' 'HY Mokihinui at Stoney Ck'
+     stops: dcf2dbaba1473b0fdfcdc232 ref='HY Roding at Aniseed Valley' 'HY Roding at Aniseed Valley'
+     stops: e844fd3387e596ec013352e8 ref='HY Maruia at Shenandoah' 'HY Maruia at Shenandoah'
+     stops: f20ee1e1590be2fe2a20f84e ref='HY Takaka at Aerodrome' 'HY Takaka at Aerodrome'
+  -- streamflow raw_data ('streamflow', '1h'): envlib 435926807fda781b017b8e98 38, tethys 31fc4463a27a65e6b8439602 44 @ 2022-07-01T00:00:00; both 38, tethys-only 6 (3 active), envlib-only 0, name differs 0
+     stops: 2ca31d35d0d5a731abcb01aa ref='HY Buller at Longford' 'HY Buller at Longford'
+     stops: 4ae99d4466d8b30b08c12cc5 ref='HY WEIS pumpage at Pump Intake' 'HY WEIS pumpage at Pump Intake'
+     stops: 5bc5820bfea62d2166da16ff ref='HY Collins at Drop Structure' 'HY Collins at Drop Structure'
+===== trc / trc-env
+  07c621e5160e660dd8be2701 Taranaki Regional Council    gage_height    raw_data     1H    mean         versions=['2022-07-01T00:00:00'] to=2026-12-13T21:00:00 enc={'scale_factor': 0.001, 'dtype': 'int16', '_FillValue': -9999}
+  a615fd62f66c4ab49bb4d22f Taranaki Regional Council    gage_height    raw_data     24H   mean         versions=['2022-07-01T00:00:00'] to=2026-12-13T12:00:00 enc={'scale_factor': 0.001, 'dtype': 'int16', '_FillValue': -9999}
+  2ad9badfa2ed0a534a09f130 Taranaki Regional Council    precipitation  raw_data     1H    cumulative   versions=['2022-07-01T00:00:00'] to=2026-12-13T21:00:00 enc={'scale_factor': 0.1, 'dtype': 'int16', '_FillValue': -99}
+  781759c12ca19fa875406d39 Taranaki Regional Council    precipitation  raw_data     24H   cumulative   versions=['2022-07-01T00:00:00'] to=2026-12-13T12:00:00 enc={'scale_factor': 0.1, 'dtype': 'int16', '_FillValue': -99}
+  64c524b1293c9922693a8f8a Taranaki Regional Council    streamflow     last_value   None  instantaneous versions=['2022-07-01T00:00:00'] to=2026-12-13T21:00:00 enc={'scale_factor': 0.0001, 'dtype': 'int32', '_FillValue': -9999}
+  58d013e4eda70b132742fd97 Taranaki Regional Council    streamflow     raw_data     1H    mean         versions=['2022-07-01T00:00:00'] to=2026-12-13T21:00:00 enc={'scale_factor': 0.0001, 'dtype': 'int32', '_FillValue': -9999}
+  1d79be5d212e2bbc4015c7c4 Taranaki Regional Council    streamflow     raw_data     24H   mean         versions=['2022-07-01T00:00:00'] to=2026-12-13T12:00:00 enc={'scale_factor': 0.0001, 'dtype': 'int32', '_FillValue': -9999}
+  envlib: 6 datasets
+    1b017a82ae41b23656304f33 precipitation 1h time_end 2026-12-13T20:00:00Z
+    3503f0f46c956f7cf6f86a3f gage_height 1h time_end 2026-12-13T20:00:00Z
+    481edc57c62db30b1d369e9f gage_height 10min time_end 2026-12-13T21:10:00Z
+    4bad733cfcf17d2aaa1cca32 precipitation 10min time_end 2026-12-13T21:10:00Z
+    74edfd56a26a95291253d7fc streamflow 10min time_end 2026-12-13T21:10:00Z
+    b424f433975cf33c93b2a81b streamflow 1h time_end 2026-12-13T20:00:00Z
+  -- gage_height raw_data ('gage_height', '1h'): envlib 3503f0f46c956f7cf6f86a3f 54, tethys 07c621e5160e660dd8be2701 67 @ 2022-07-01T00:00:00; both 54, tethys-only 13 (11 active), envlib-only 0, name differs 0
+     stops: 106f5b975e24b2f041cde279 ref='9756 at Katotauru Rd bore' '9756 at Katotauru Rd bore'
+     stops: 411e4203971c29fc27fab6e6 ref='Manganui at SH3 Midhirst' 'Manganui at SH3 Midhirst'
+     stops: 442e9bb88d750037b927149b ref='Punehu at Pihama' 'Punehu at Pihama'
+     stops: 4e27bbcd747970677e65cab5 ref='0146 at Kapuni Stream' '0146 at Kapuni Stream'
+     stops: 6b9c5224a9a1f0a809e74f7c ref='Piakau 2 u/s Airport Farm' 'Piakau 2 u/s Airport Farm'
+     stops: 9b090200f2e66f4e7045d41a ref='Huatoki at Mill Rd' 'Huatoki at Mill Rd'
+     stops: a302216d55dbf1c344e88bcf ref='9608 at Hawken Rd GND2354' '9608 at Hawken Rd GND2354'
+     stops: bf8d38d7687980c0fc8d8c5f ref='Kapoaiaia at Lighthouse' 'Kapoaiaia at Lighthouse'
+     stops: c29c486d01dde8d03bf725b5 ref='Whanganui at Pipiriki' 'Whanganui at Pipiriki'
+     stops: c410c2d6699360f9d7d64dc5 ref='Motunui M39 at Weston W3' 'Motunui M39 at Weston W3'
+     stops: f2568528ac7b3ad8266727f7 ref='3696 at Pungareere Stream' '3696 at Pungareere Stream'
+  -- precipitation raw_data ('precipitation', '1h'): envlib 1b017a82ae41b23656304f33 30, tethys 2ad9badfa2ed0a534a09f130 41 @ 2022-07-01T00:00:00; both 30, tethys-only 11 (10 active), envlib-only 0, name differs 0
+     stops: 411e4203971c29fc27fab6e6 ref='Manganui at SH3 Midhirst' 'Manganui at SH3 Midhirst'
+     stops: 42b4cfc8eb724df440dc479d ref='Eltham - FENZ' 'Eltham - FENZ'
+     stops: 42c4f03ab9a4b2b93fea7d76 ref='Tikorangi - FENZ' 'Tikorangi - FENZ'
+     stops: 46670a1fe1c900c1b88263f3 ref='Opunake - FENZ' 'Opunake - FENZ'
+     stops: 47ae30e7605a693105199c96 ref='Waverley - FENZ' 'Waverley - FENZ'
+     stops: 71bf01d4837aafb4c4543712 ref='Ngamatapouri - FENZ' 'Ngamatapouri - FENZ'
+     stops: 7b60ed230074ce105de024bb ref='Okato - FENZ' 'Okato - FENZ'
+     stops: 7cfa7ba15da421919de14b97 ref='Waimarino Forest - FENZ' 'Waimarino Forest - FENZ'
+     stops: 9bc942830b3ed47afb683958 ref='Moki - FENZ' 'Moki - FENZ'
+     stops: bf8d38d7687980c0fc8d8c5f ref='Kapoaiaia at Lighthouse' 'Kapoaiaia at Lighthouse'
+  -- streamflow raw_data ('streamflow', '1h'): envlib b424f433975cf33c93b2a81b 50, tethys 58d013e4eda70b132742fd97 58 @ 2022-07-01T00:00:00; both 50, tethys-only 8 (7 active), envlib-only 0, name differs 0
+     stops: 411e4203971c29fc27fab6e6 ref='Manganui at SH3 Midhirst' 'Manganui at SH3 Midhirst'
+     stops: 442e9bb88d750037b927149b ref='Punehu at Pihama' 'Punehu at Pihama'
+     stops: 4684e8b1e4df43a673cae904 ref='Mangaroa at Manawapou Rd' 'Mangaroa at Manawapou Rd'
+     stops: 9b090200f2e66f4e7045d41a ref='Huatoki at Mill Rd' 'Huatoki at Mill Rd'
+     stops: b98ab6a7bf21c0a1855d710c ref='Kapuni Above Hawera WTP Intake' 'Kapuni Above Hawera WTP Intake'
+     stops: bf8d38d7687980c0fc8d8c5f ref='Kapoaiaia at Lighthouse' 'Kapoaiaia at Lighthouse'
+     stops: c29c486d01dde8d03bf725b5 ref='Whanganui at Pipiriki' 'Whanganui at Pipiriki'

@@ -1,0 +1,258 @@
+== boprc: GetDataAvailability 4530 offerings, 5339956 bytes, 1.9 s
+   keys of an entry: ['featureOfInterest', 'formatDescriptor', 'observedProperty', 'offering', 'phenomenonTime', 'procedure']
+   GetFeatureOfInterest 3897 features, 914567 bytes, 3.6 s; first coordinate is a NZ latitude at 3895, a NZ longitude at 0, neither at 2
+   a feature: keys ['geometry', 'identifier', 'name'], geometry {'type': 'Point', 'coordinates': [-38.47983864, 176.74746381]}, crs None
+   offerings per parameter.label (active = phenomenonTime end within 30 days; the old extraction says that end can be wrong):
+     EPT Taxa Percent.FieldResult: 148 offerings, 0 active
+     TaxaRich.FieldResult: 148 offerings, 0 active
+     QMCI.FieldResult: 148 offerings, 0 active
+     ASPM.FieldResult: 148 offerings, 0 active
+     MCI Score.FieldResult: 148 offerings, 0 active
+     SpC.LabResult: 129 offerings, 81 active
+     NH4-N.LabResult: 127 offerings, 26 active
+     NNN.LabResult: 127 offerings, 26 active
+     pH.LabResult: 127 offerings, 78 active
+     TP.LabResult: 117 offerings, 14 active
+     DRP.LabResult: 114 offerings, 26 active
+     TN.LabResult: 73 offerings, 4 active
+     E coli QT.LabResult: 70 offerings, 26 active
+     E coli.LabResult: 62 offerings, 53 active
+     VC - BD.LabResult: 56 offerings, 2 active
+     Cl diss.LabResult: 56 offerings, 18 active
+     Water Temp.LabResult: 55 offerings, 17 active
+     NO3-N.LabResult: 55 offerings, 17 active
+     NO2-N.LabResult: 54 offerings, 16 active
+     Turbidity NTU.LabResult: 52 offerings, 47 active
+     Precip Total.Primary: 52 offerings, 51 active
+     Precip Total.HourTotal: 51 offerings, 51 active
+     Precip Total.DayTotal: 49 offerings, 48 active
+     DIN.LabResult: 48 offerings, 7 active
+     E coli.Rec: 46 offerings, 43 active
+     Alkt.LabResult: 46 offerings, 13 active
+     Ca diss.LabResult: 46 offerings, 13 active
+     SO4 diss.LabResult: 46 offerings, 13 active
+     Fe diss.LabResult: 46 offerings, 13 active
+     Hard.LabResult: 45 offerings, 13 active
+     Mn diss.LabResult: 45 offerings, 13 active
+     F diss.LabResult: 45 offerings, 13 active
+     K diss.LabResult: 45 offerings, 13 active
+     Na diss.LabResult: 45 offerings, 13 active
+     SiO2 diss reactive.LabResult: 45 offerings, 13 active
+     Mg diss.LabResult: 45 offerings, 13 active
+     Discharge.SampleTime: 44 offerings, 23 active
+     Precip Total.MonthTotal: 36 offerings, 36 active
+     Precip Total.MonthlyTotals_SPI: 35 offerings, 35 active
+     Ent.Rec: 29 offerings, 26 active
+     pH.Primary: 28 offerings, 1 active
+     Water Temp.Primary: 28 offerings, 3 active
+     SpC.Primary: 27 offerings, 1 active
+     Water Temp.FieldResult: 27 offerings, 0 active
+     Air Temp.FieldResult: 27 offerings, 0 active
+     Wind Vel.FieldResult: 27 offerings, 0 active
+     K diss.Primary: 27 offerings, 0 active
+     Ca diss.Primary: 27 offerings, 0 active
+     Cl diss.Primary: 27 offerings, 0 active
+     Na diss.Primary: 27 offerings, 0 active
+     SO4 diss.Primary: 27 offerings, 0 active
+     SiO2 diss reactive.Primary: 27 offerings, 0 active
+     Mg diss.Primary: 27 offerings, 0 active
+     Odour.FieldResult: 27 offerings, 0 active
+     HCO3 diss.Primary: 27 offerings, 0 active
+     H2S.Primary: 27 offerings, 0 active
+     B diss.Primary: 27 offerings, 0 active
+     Discharge.DayMean: 26 offerings, 24 active
+     Discharge.FieldResult: 26 offerings, 0 active
+     SpC.FieldResult: 26 offerings, 0 active
+     pH.FieldResult: 26 offerings, 0 active
+     Oxygen 18.Primary: 26 offerings, 0 active
+     Cs diss.Primary: 26 offerings, 0 active
+     Li diss.Primary: 26 offerings, 0 active
+     Deuterium.Primary: 26 offerings, 0 active
+     Rb diss.Primary: 26 offerings, 0 active
+     Discharge.ConsentReference: 25 offerings, 25 active
+     Discharge.Primary: 25 offerings, 23 active
+     Stage.Primary: 25 offerings, 24 active
+     Visual Clarity.FieldResult: 25 offerings, 0 active
+     Feature Size.FieldResult: 25 offerings, 0 active
+     Colour.FieldResult: 25 offerings, 0 active
+     Atmos Pres.Primary: 21 offerings, 14 active
+     Water Level.FieldResult: 21 offerings, 0 active
+     Precip Total.YearTotal: 20 offerings, 20 active
+     Air Temp.Primary: 20 offerings, 14 active
+     Ebullition Height.FieldResult: 20 offerings, 0 active
+     Wind Vel.Primary: 19 offerings, 13 active
+     Wind Dir.Primary: 19 offerings, 13 active
+     Wind Gust Vel.Primary: 19 offerings, 13 active
+     Rel Humidity.Primary: 18 offerings, 12 active
+     CHLA.LabResult: 15 offerings, 0 active
+     VC - SD.LabResult: 14 offerings, 0 active
+     Lake Level.DayMean: 14 offerings, 13 active
+     Lake Level.HourMean: 14 offerings, 12 active
+     PM10.DayMean: 14 offerings, 9 active
+     PM10.Primary: 14 offerings, 9 active
+     PM10.HourMean: 14 offerings, 9 active
+     AQI.Supplementary: 14 offerings, 0 active
+     Air Temp.MonthMean: 13 offerings, 9 active
+     Wind Vel.HourMean: 13 offerings, 9 active
+     Wind Vel.MonthMean: 13 offerings, 9 active
+     PM10.YearMean: 13 offerings, 9 active
+     Toxic Algae Alert Level.Primary: 13 offerings, 12 active
+     Air Temp.HourMean: 12 offerings, 9 active
+     Soil Moisture.DayMean: 12 offerings, 12 active
+     Soil Moisture.Primary: 12 offerings, 12 active
+     Soil Temp.DayMean: 12 offerings, 12 active
+     Soil Temp.Primary: 12 offerings, 12 active
+     Discharge.HourMean: 11 offerings, 10 active
+     PM10.MonthMean: 11 offerings, 8 active
+     FC.Rec: 11 offerings, 0 active
+     Exceedance Percentile.DayMean Discharge: 11 offerings, 9 active
+     VC - BT.LabResult: 10 offerings, 6 active
+     SO2.Primary: 9 offerings, 0 active
+     SO2.HourMean: 9 offerings, 0 active
+     SO2.MonthMean: 9 offerings, 0 active
+     SO2.YearMean: 9 offerings, 6 active
+     TSP.Primary: 9 offerings, 6 active
+     Stage.NZVD2016: 9 offerings, 8 active
+     SO2.DayMean: 8 offerings, 0 active
+     Wind Vel.Operational: 8 offerings, 8 active
+     Wind Dir.Operational: 8 offerings, 8 active
+     Discharge.DayMean_NIWA: 6 offerings, 0 active
+     SO2.Operational: 6 offerings, 6 active
+     Air Temp.DayMean: 6 offerings, 6 active
+     PM10.Operational: 6 offerings, 6 active
+     PM2.5.DayMean: 6 offerings, 5 active
+     PM2.5.Primary: 6 offerings, 5 active
+     PM2.5.HourMean: 6 offerings, 5 active
+     PM2.5.YearMean: 6 offerings, 5 active
+     Chloro.HourMean: 5 offerings, 0 active
+     Chloro.DayMean: 5 offerings, 0 active
+     Water Temp.DayMean: 5 offerings, 0 active
+     PM2.5.MonthMean: 5 offerings, 4 active
+     Water Temp.HourMean: 4 offerings, 0 active
+     DO sat.DayMean: 4 offerings, 0 active
+     DO sat.HourMean: 4 offerings, 0 active
+     Atmos Pres.DayMean: 4 offerings, 4 active
+     Atmos Pres.HourMean: 4 offerings, 4 active
+     Wind Vel.DayMean: 4 offerings, 4 active
+     Wind Dir.DayMean: 4 offerings, 4 active
+     Wind Dir.HourMean: 4 offerings, 4 active
+     Rel Humidity.DayMean: 4 offerings, 4 active
+     Rel Humidity.HourMean: 4 offerings, 4 active
+     Wind Gust Vel.DayMean: 4 offerings, 4 active
+     Wind Gust Vel.HourMean: 4 offerings, 4 active
+     Groundwater Level.DayMean: 3 offerings, 3 active
+     Tide Height.Moturiki: 3 offerings, 3 active
+     Tide Height.Primary: 3 offerings, 3 active
+     Tide Height.ChartDatum: 3 offerings, 3 active
+     Tide Height.NZVD2016: 3 offerings, 3 active
+     PM2.5.Operational: 3 offerings, 3 active
+     Wave Steepness.Primary: 2 offerings, 1 active
+     Wave Dir.Primary: 2 offerings, 1 active
+     Wave Period (Significant).Primary: 2 offerings, 1 active
+     Ave Wave Period.Primary: 2 offerings, 1 active
+     Wave Period (Max).Primary: 2 offerings, 1 active
+     Wave Spread.Primary: 2 offerings, 1 active
+     Ave Wave Height.Primary: 2 offerings, 1 active
+     Sig Wave Height.Primary: 2 offerings, 1 active
+     Wave Height (Max).Primary: 2 offerings, 1 active
+     Atmos Pres.Operational: 2 offerings, 2 active
+     Air Temp.Operational: 2 offerings, 2 active
+     Rel Humidity.Operational: 2 offerings, 2 active
+     Wind Gust Vel.Operational: 2 offerings, 2 active
+     Stage.Operational: 2 offerings, 2 active
+     Stage.Moturiki: 2 offerings, 2 active
+     DO.Primary: 2 offerings, 1 active
+     NO.Primary: 2 offerings, 0 active
+     NO2.DayMean: 2 offerings, 0 active
+     NO2.HourMean: 2 offerings, 0 active
+     NO2.YearMean: 2 offerings, 2 active
+     NO2.Primary: 2 offerings, 0 active
+     NO2.MonthMean: 2 offerings, 0 active
+     NOx.Primary: 2 offerings, 0 active
+     Al SO2.Dilution_Rate: 2 offerings, 2 active
+     Discharge.DayMean_TideRemoved: 1 offerings, 1 active
+     Discharge.Primary_TideRemoved: 1 offerings, 1 active
+     Discharge.Operational: 1 offerings, 1 active
+     Discharge.Secondary: 1 offerings, 0 active
+     NNN.NIWA: 1 offerings, 0 active
+     pH.DayMean: 1 offerings, 0 active
+     pH.HourMean: 1 offerings, 0 active
+     Chloro.Primary: 1 offerings, 1 active
+     DO sat.Primary: 1 offerings, 1 active
+     DO sat.LabResult: 1 offerings, 0 active
+     Lake Level.HourMean_Moturiki: 1 offerings, 1 active
+     Wave Steepness.DayMean: 1 offerings, 0 active
+     Wave Dir.DayMean: 1 offerings, 0 active
+     Wave Period (Significant).DayMean: 1 offerings, 0 active
+     Ave Wave Period.DayMean: 1 offerings, 0 active
+     Wave Period (Max).DayMean: 1 offerings, 0 active
+     Wave Spread.DayMean: 1 offerings, 0 active
+     Ave Wave Height.DayMean: 1 offerings, 0 active
+     Sig Wave Height.DayMean: 1 offerings, 0 active
+     Wave Height (Max).DayMean: 1 offerings, 0 active
+     Wind Vel.YearMean: 1 offerings, 1 active
+     PM10.Portable2_DayMean: 1 offerings, 0 active
+     PM10.Portable2: 1 offerings, 0 active
+     Groundwater Level.BelowGround: 1 offerings, 1 active
+     FC.LabResult: 1 offerings, 1 active
+     Ent.LabResult: 1 offerings, 1 active
+     Stage.Operational_Moturiki: 1 offerings, 1 active
+     Stage.Secondary: 1 offerings, 1 active
+     PM2.5-10.Primary: 1 offerings, 1 active
+     PM2.5-10.MonthMean: 1 offerings, 1 active
+     PM2.5-10.YearMean: 1 offerings, 1 active
+     HCO3 diss.LabResult: 1 offerings, 0 active
+     DO.LabResult: 1 offerings, 0 active
+     Solar Rad.Primary: 1 offerings, 1 active
+     HF.Primary: 1 offerings, 0 active
+     TRS.Primary: 1 offerings, 0 active
+     340nm UV Abs.LabResult: 1 offerings, 1 active
+     254nm UV Abs.LabResult: 1 offerings, 1 active
+     Salinity (Field).LabResult: 1 offerings, 0 active
+     440nm UV Abs.LabResult: 1 offerings, 1 active
+     740nm UV Abs.LabResult: 1 offerings, 1 active
+     Salinity PSU.Primary: 1 offerings, 1 active
+     Phycoerythrin.Primary: 1 offerings, 1 active
+     Turbidity.Primary: 1 offerings, 1 active
+     TDS.Primary: 1 offerings, 1 active
+     Sp Cond.Primary: 1 offerings, 1 active
+     Chlorophyll.Primary: 1 offerings, 1 active
+     Phycoerythrin RFU.Primary: 1 offerings, 1 active
+     TSS.LabResult: 1 offerings, 1 active
+     Gate Position.Gate 1: 1 offerings, 1 active
+     Gate Position.Gate 3: 1 offerings, 1 active
+     Gate Position.Gate 2: 1 offerings, 1 active
+     CO3 diss.LabResult: 1 offerings, 0 active
+   flow Discharge.SampleTime@BQ708712: 0 values in 0 objects, 4.2 s; median interval None min, max gap None min, newest None min old; stamp suffixes []; uom []; result keys []; observation keys []
+   flow Discharge.ConsentReference@BQ766632: 3 values in 1 objects, 4.2 s; median interval 1439.9916666666668 min, max gap 1440.0 min, newest 521.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Discharge', 'definition': 'Discharge', 'type': 'quantity', 'uom': 'm^3/s'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   flow Discharge.DayMean@BQ766632: 3 values in 1 objects, 4.5 s; median interval 1440.0 min, max gap 1440.0 min, newest 521.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Discharge', 'definition': 'Discharge', 'type': 'quantity', 'uom': 'm^3/s'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   flow Discharge.Primary@BR518499: 856 values in 1 objects, 4.4 s; median interval 5.0 min, max gap 5.0 min, newest 41.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Discharge', 'definition': 'Discharge', 'type': 'quantity', 'uom': 'm^3/s'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   flow Discharge.HourMean@BR518499: 72 values in 1 objects, 4.2 s; median interval 60.0 min, max gap 60.0 min, newest 41.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Discharge', 'definition': 'Discharge', 'type': 'quantity', 'uom': 'm^3/s'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   flow Discharge.DayMean_TideRemoved@FO620177: 0 values in 0 objects, 4.4 s; median interval None min, max gap None min, newest None min old; stamp suffixes []; uom []; result keys []; observation keys []
+   flow Discharge.Primary_TideRemoved@FO620177: 87 values in 1 objects, 4.5 s; median interval 5.0 min, max gap 355.0 min, newest 11.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Discharge', 'definition': 'Discharge', 'type': 'quantity', 'uom': 'm^3/s'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   flow Discharge.Operational@JL350292: 860 values in 1 objects, 4.3 s; median interval 5.0 min, max gap 5.0 min, newest 21.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Discharge', 'definition': 'Discharge', 'type': 'quantity', 'uom': 'm^3/s'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   rain Precip Total.DayTotal@BR518499: 3 values in 1 objects, 4.3 s; median interval 1440.0 min, max gap 1440.0 min, newest 521.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Precip Total', 'definition': 'Precip Total', 'type': 'quantity', 'uom': 'mm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   rain Precip Total.Primary@BR518499: 290 values in 1 objects, 4.2 s; median interval 10.0 min, max gap 477.0 min, newest 11.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Precip Total', 'definition': 'Precip Total', 'type': 'quantity', 'uom': 'mm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   rain Precip Total.YearTotal@BR518499: 0 values in 0 objects, 4.3 s; median interval None min, max gap None min, newest None min old; stamp suffixes []; uom []; result keys []; observation keys []
+   rain Precip Total.HourTotal@BR518499: 72 values in 1 objects, 4.2 s; median interval 60.0 min, max gap 60.0 min, newest 41.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Precip Total', 'definition': 'Precip Total', 'type': 'quantity', 'uom': 'mm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   rain Precip Total.MonthTotal@BR518499: 0 values in 0 objects, 4.2 s; median interval None min, max gap None min, newest None min old; stamp suffixes []; uom []; result keys []; observation keys []
+   rain Precip Total.MonthlyTotals_SPI@BR518499: 0 values in 0 objects, 4.1 s; median interval None min, max gap None min, newest None min old; stamp suffixes []; uom []; result keys []; observation keys []
+   stage Stage.Primary@CO884445: 856 values in 1 objects, 5.6 s; median interval 5.0 min, max gap 5.0 min, newest 41.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Stage', 'definition': 'Stage', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   stage Stage.NZVD2016@CO884445: 856 values in 1 objects, 4.4 s; median interval 5.0 min, max gap 5.0 min, newest 41.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Stage', 'definition': 'Stage', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   stage Tide Height.Moturiki@CQ947053: 862 values in 1 objects, 4.5 s; median interval 5.0 min, max gap 5.0 min, newest 11.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Tide Height', 'definition': 'Tide Height', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   stage Tide Height.NZVD2016@CQ947053: 862 values in 1 objects, 4.4 s; median interval 5.0 min, max gap 5.0 min, newest 11.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Tide Height', 'definition': 'Tide Height', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   stage Tide Height.Primary@CQ947053: 864 values in 1 objects, 5.9 s; median interval 5.0 min, max gap 5.0 min, newest 1.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Tide Height', 'definition': 'Tide Height', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   stage Tide Height.ChartDatum@CQ947053: 862 values in 1 objects, 4.5 s; median interval 5.0 min, max gap 5.0 min, newest 11.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Tide Height', 'definition': 'Tide Height', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   stage Groundwater Level.DayMean@DP695698: 3 values in 1 objects, 4.6 s; median interval 1440.0 min, max gap 1440.0 min, newest 521.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Groundwater Level', 'definition': 'Groundwater Level', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   stage Ave Wave Height.Primary@DS074239: 72 values in 1 objects, 4.7 s; median interval 60.0 min, max gap 60.0 min, newest 41.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Ave Wave Height', 'definition': 'Ave Wave Height', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   stage Sig Wave Height.Primary@DS074239: 72 values in 1 objects, 4.8 s; median interval 60.0 min, max gap 60.0 min, newest 41.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Sig Wave Height', 'definition': 'Sig Wave Height', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   stage Wave Height (Max).Primary@DS074239: 72 values in 1 objects, 4.2 s; median interval 60.0 min, max gap 60.0 min, newest 41.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Wave Height (Max)', 'definition': 'Wave Height (Max)', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   stage Toxic Algae Alert Level.Primary@EK984647: 0 values in 0 objects, 4.5 s; median interval None min, max gap None min, newest None min old; stamp suffixes []; uom []; result keys []; observation keys []
+   stage Lake Level.DayMean@EL696127: 3 values in 1 objects, 4.7 s; median interval 1440.0 min, max gap 1440.0 min, newest 521.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Lake Level', 'definition': 'Lake Level', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   stage Lake Level.HourMean@EL696127: 72 values in 1 objects, 4.6 s; median interval 60.0 min, max gap 60.0 min, newest 41.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Lake Level', 'definition': 'Lake Level', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   stage Groundwater Level.BelowGround@FB471317: 864 values in 1 objects, 4.3 s; median interval 5.0 min, max gap 5.0 min, newest 1.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Groundwater Level', 'definition': 'Groundwater Level', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   stage Lake Level.HourMean_Moturiki@HL373185: 72 values in 1 objects, 4.4 s; median interval 60.0 min, max gap 60.0 min, newest 41.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Lake Level', 'definition': 'Lake Level', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   stage Stage.Moturiki@JJ552757: 862 values in 1 objects, 4.1 s; median interval 5.0 min, max gap 5.0 min, newest 11.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Stage', 'definition': 'Stage', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   stage Stage.Secondary@JJ552757: 862 values in 1 objects, 4.2 s; median interval 5.0 min, max gap 5.0 min, newest 11.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Stage', 'definition': 'Stage', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   stage Stage.Operational@JL350292: 864 values in 1 objects, 4.1 s; median interval 5.0 min, max gap 5.0 min, newest 1.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Stage', 'definition': 'Stage', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   stage Stage.Operational_Moturiki@LL080607: 863 values in 1 objects, 4.2 s; median interval 5.0 min, max gap 10.0 min, newest 1.9 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Stage', 'definition': 'Stage', 'type': 'quantity', 'uom': 'm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']

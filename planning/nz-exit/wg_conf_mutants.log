@@ -1,0 +1,13 @@
+baseline (copy): exit 0: 18 passed in 0.02s
+killed   a malformed line echoed: 1 failed, 6 passed in 0.03s (by test_a_bad_file_is_refused_naming_no_value[I/02d2z635dgcLAxm7TiK/f0cOmMb1/8Le2hdUE9yKg=\n[Interface]\nPrivateKey = I/02d2z635dgcLAxm7TiK/f0cOmMb1/8Le2hdUE9yKg=\nAddress = 10.0.0.2/32\n\n[Peer]\nPublicKey = KkleeNsH6/jdIWLE63NRYSrru8sKKVLBNq+JFtnRyAY=\nEndpoint = 127.0.0.1:1\n-line 1])
+killed   an unknown field skipped: 1 failed, 4 passed in 0.02s (by test_a_bad_file_is_refused_naming_no_value[\n[Interface]\nPrivateKey = 1jmwLa1oJ0iV0PDHcD09asnA0vcVd28VDgZgIKBrsu8=\nAddress = 10.0.0.2/32\n\n[Peer]\nPublicKey = 0TjiB/pQdeswm1Wyl+U6nib9X86XAjM3J4ucBT0+N9E=\nEndpoint = 127.0.0.1:1\nPresharedKey: IFpJdTZEXR3zCq9FoJEQu8vx/EK9fV5NiXA6ahhOHHU=\n-line 9])
+killed   names case-sensitive: 1 failed, 1 passed in 0.02s (by test_names_are_read_case_insensitively_and_a_preshared_key_is_kept)
+killed   a repeat keeps the last: 1 failed, 2 passed in 0.02s (by test_repeated_addresses_are_merged_whatever_their_order[True])
+killed   a repeated single field accepted: 1 failed, 9 passed in 0.03s (by test_a_bad_file_is_refused_naming_no_value[\n[Interface]\nPrivateKey = KVDIYzTq+NetKexaCkpQkckIf2MvVyG687ULigSWxl8=\nAddress = 10.0.0.2/32\nPrivateKey = u6xpR5og4OvrcYCog8lETcuIu0yVodTf5IJ6VaKtj6Y=\n\n[Peer]\nPublicKey = J8M3pylJC4nLd40wAUSn3nlo27uJzcucKmn+xAZwniQ=\nEndpoint = 127.0.0.1:1\n-second PrivateKey])
+killed   the key check removed: 1 failed, 11 passed in 0.03s (by test_a_bad_file_is_refused_naming_no_value[\n[Interface]\nPrivateKey = F40hE6xasLOyzz2O8N7+\nAddress = 10.0.0.2/32\n\n[Peer]\nPublicKey = PZkV61Kd4gEF77ueZNOkF/pPv1XOR6+q5CdU+w7HF7A=\nEndpoint = 127.0.0.1:1\n-PrivateKey is not a WireGuard key])
+killed   IPv6 endpoint accepted: 1 failed, 13 passed in 0.12s (by 1]:51820\n-IPv6])
+killed   source equal to target accepted: 1 failed, 16 passed in 0.03s (by test_the_provider_file_is_never_the_target)
+killed   AllowedIPs written: 1 failed in 0.02s (by test_a_typical_file_keeps_what_gluetun_reads)
+killed   written in place (mode widened, symlink followed): 1 failed, 17 passed in 0.03s (by test_an_existing_target_is_replaced_never_widened_and_a_symlink_not_followed)
+killed   the config printed: 1 failed in 0.02s (by test_a_typical_file_keeps_what_gluetun_reads)
+11 of 11 mutants killed

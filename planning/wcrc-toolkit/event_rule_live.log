@@ -1,0 +1,13 @@
+== es (max_gap 3h): 44 cached gauges, hours stored 59075 -> 59075 (0 made missing)
+  none
+== gwrc (max_gap 3h): 77 cached gauges, hours stored 109627 -> 109625 (2 made missing)
+  3420: hour 2026-11-25T13:00 stored 1.6 mm -> missing; ends of silence [('2026-11-25T13:08:14', 0.2, 200, 11.14)]
+  3424: hour 2026-11-25T12:00 stored 2 mm -> missing; ends of silence [('2026-11-25T12:11:57', 0.2, 200, 11.2)]
+== mdc (max_gap 2h): 26 cached gauges, hours stored 37598 -> 37598 (0 made missing)
+  none
+== tdc (max_gap 3h): 53 cached gauges, hours stored 75132 -> 75128 (4 made missing)
+  11217: hour 2026-11-06T20:00 stored 3.5 mm -> missing; ends of silence [('2026-11-06T20:04:21', 0.5, 200, 6.28)]
+  147: hour 2026-11-06T20:00 stored 3.5 mm -> missing; ends of silence [('2026-11-06T20:01:13', 0.5, 200, 4.02)]
+  270: hour 2026-11-06T20:00 stored 4.5 mm -> missing; ends of silence [('2026-11-06T20:00:08', 0.5, 200, 4.0)]
+  3347: hour 2026-11-06T19:00 stored 11.5 mm -> missing; ends of silence [('2026-11-06T19:05:57', 0.5, 200, 3.1)]
+totals: {'es': (44, 59075, 59075), 'gwrc': (77, 109627, 109625), 'mdc': (26, 37598, 37598), 'tdc': (53, 75132, 75128)}

@@ -57,6 +57,9 @@ cover/
 
 # Django stuff:
 *.log
+# ...but a planning record's logs are its evidence, and are kept (2026-12-23; review nz-exit-code-1). Sweep a new one
+# for secrets before committing it, as for any planning file.
+!planning/**/*.log
 local_settings.py
 db.sqlite3
 db.sqlite3-journal

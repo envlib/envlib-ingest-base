@@ -33,3 +33,10 @@ Findings (2026-12-22):
   kept every seed row. The self-test caught 11 of 11 plants. Of the 9 failure modes, 4 damage the bucket with the
   guard off, and the guard stopped each one; the other 5 do no damage either way. Both kills stopped the run before
   any write, and the 4 wait modes behaved. Log: `~/data/tethys-feed-rehearsal/logs/orc-2026-12-22.log`.
+
+Cutover (Mike, 2026-12-22 before 02:50 UTC): image 0.6 built and pushed, `orc-env-raw` removed, the secret
+`tethys_feed_orc` created, and the stack redeployed with all seven services on 0.6. The first run (02:50 UTC, on
+uswest9) exited with the guard passing: 35, 35, and 38 stations written (`first-run-2026-12-22.log`, tethys-utils'
+diagnostics key removed). `checks/compare.py --transfer orc` on live tethys at 03:08 UTC: PASS. No envlib value in
+the window is missing or different, and no station or row is lost against the baseline
+(`compare-first-run-2026-12-22.log`).

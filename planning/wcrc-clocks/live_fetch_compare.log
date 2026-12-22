@@ -1,0 +1,7 @@
+gdc: 0.13.0 vs 0.14.0, 170 sites over 2026-12-16T19:00..2026-12-17T01:00: 0 differ []; clock alarms []; failed 0 / 0
+mdc: 0.13.0 vs 0.14.0, 115 sites over 2026-12-16T19:00..2026-12-17T01:00: 0 differ []; clock alarms []; failed 1 / 1
+gwrc: 0.13.0 vs 0.14.0, 458 sites over 2026-12-16T19:00..2026-12-17T01:00: 0 differ []; clock alarms []; failed 0 / 0
+tdc: 0.13.0 vs 0.14.0, 309 sites over 2026-12-16T19:00..2026-12-17T01:00: 0 differ []; clock alarms []; failed 0 / 0
+trc: 0.13.0 vs 0.14.0, 141 sites over 2026-12-16T19:00..2026-12-17T01:00: 0 differ []; clock alarms []; failed 0 / 0
+es: 0.13.0 vs 0.14.0, 266 sites over 2026-12-16T19:00..2026-12-17T01:00: 0 differ []; clock alarms []; failed 0 / 0
+PASS

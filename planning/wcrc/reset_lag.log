@@ -1,0 +1,22 @@
+stage 139 (fixed) against 1642 (jumped); best lag in minutes, 1642 behind 139 when positive:
+  week 10-12: lag  +35 min (score 1.751), activity 1 mm
+  week 10-19: lag  -30 min (score 1.871), activity 1 mm
+  week 10-26: lag -180 min (score 1.333), activity 4 mm
+  week 11-02: lag -180 min (score 1.586), activity 3 mm
+  week 11-09: lag  +75 min (score 1.510), activity 3 mm
+  week 11-16: lag -180 min (score 1.518), activity 4 mm
+  week 11-23: lag -115 min (score 1.858), activity 2 mm
+  week 11-30: lag -180 min (score 1.123), activity 7 mm
+  week 12-07: lag +175 min (score 1.199), activity 6 mm
+  week 12-14: lag -175 min (score 0.840), activity 3 mm
+stage 1716 (fixed) against 1717 (jumped); best lag in minutes, 1717 behind 1716 when positive:
+  week 10-12: lag +180 min (score 1.755), activity 1 mm
+  week 10-19: lag  -25 min (score 1.882), activity 3 mm
+  week 10-26: lag  -95 min (score 1.409), activity 7 mm
+  week 11-02: lag  -45 min (score 1.391), activity 8 mm
+  week 11-09: lag  +65 min (score 1.574), activity 4 mm
+  week 11-16: lag  -65 min (score 1.468), activity 13 mm
+  week 11-23: lag  +45 min (score 1.819), activity 9 mm
+  week 11-30: lag +160 min (score 1.363), activity 16 mm
+  week 12-07: lag +175 min (score 1.567), activity 16 mm
+  week 12-14: lag +100 min (score 1.323), activity 8 mm

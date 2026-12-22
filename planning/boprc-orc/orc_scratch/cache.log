@@ -1,0 +1,81 @@
+11:31:06 INFO wrote an empty /home/mike/git/envlib-repos/ingest/envlib-ingest-base/planning/boprc-orc/orc_scratch/stations.py (no station tables yet)
+11:31:11 INFO flow (Discharge.Master, Discharge.Hydrotel.NIWA): 36 usable sites
+11:31:15 INFO flow EM131 Kakanui at Clifton Falls Bridge (EM131): 2001 readings cached; 1 requests, 0.17 MB, 4 s
+11:31:19 INFO flow EM136 Lindsays Creek at North Road Bridge (EM136): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:31:23 INFO flow EM140 Taieri at Outram (EM140): 1997 readings cached; 1 requests, 0.16 MB, 4 s
+11:31:27 INFO flow EM141 Taieri at Hindon (EM141): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:31:32 INFO flow EM142 Taieri at Sutton (EM142): 2005 readings cached; 1 requests, 0.17 MB, 5 s
+11:31:37 INFO flow EM144 Taieri at Tiroiti (EM144): 1998 readings cached; 1 requests, 0.16 MB, 4 s
+11:31:41 INFO flow EM145 Taieri at Waipiata (EM145): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:31:45 INFO flow EM156 Silverstream at Gordon Road (EM156): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:31:50 INFO flow EM161 Nenthorn at Mt Stoker Road (EM161): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:31:54 INFO flow EM182 Tokomairiro at West Branch Bridge (EM182): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:31:58 INFO flow EM196 Lovells Creek at SH1 (EM196): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:32:02 INFO flow EM200 Manuherikia downstream of Fork (EM200): 2011 readings cached; 1 requests, 0.17 MB, 4 s
+11:32:06 INFO flow EM212 Mill Creek at Fish Trap (EM212): 1998 readings cached; 1 requests, 0.17 MB, 4 s
+11:32:10 INFO flow EM287 Clutha at Balclutha (EM287): 2013 readings cached; 1 requests, 0.17 MB, 4 s
+11:32:14 INFO flow EM289 Pomahaka at Burkes Ford (EM289): 2004 readings cached; 1 requests, 0.17 MB, 4 s
+11:32:18 INFO flow EM294 Waitahuna at Tweeds Bridge (EM294): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:32:22 INFO flow EM295 Pomahaka at Glenken (EM295): 1998 readings cached; 1 requests, 0.16 MB, 4 s
+11:32:26 INFO flow EM375 Shag at The Grange (EM375): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:32:31 INFO flow EM376 Kakanui at Mill Dam (EM376): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:32:35 INFO flow EM462 Kauru at Kauru Hill Rd 700m Upstream (EM462): 2012 readings cached; 1 requests, 0.17 MB, 4 s
+11:32:39 INFO flow EM469 Deep Stream at SH87 (EM469): 2017 readings cached; 1 requests, 0.17 MB, 4 s
+11:32:43 INFO flow EM481 Catlins at Houipapa (EM481): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:32:47 INFO flow EM495 Shag at Craig Road (EM495): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:32:51 INFO flow EM525 Waipahi at Waipahi (EM525): 2006 readings cached; 1 requests, 0.17 MB, 4 s
+11:32:55 INFO flow EM564 Shotover at Peats (EM564): 2057 readings cached; 1 requests, 0.17 MB, 4 s
+11:32:59 INFO flow EM567 Dunstan Creek at Beattie Road (EM567): 0 readings cached; 1 requests, 0.00 MB, 4 s
+11:33:03 INFO flow EM759 Dart at The Hillocks (EM759): 2045 readings cached; 1 requests, 0.17 MB, 4 s
+11:33:07 INFO flow EM837 Manuherikia at Campground (EM837): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:33:11 INFO flow EM869 Luggate Creek at SH6 Bridge (EM869): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:33:15 INFO flow EX375 Manuherikia at Chatto Creek u/s (EX375): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:33:19 INFO flow EX666 Kye Burn at Water Take d/s 300m (EX666): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:33:23 INFO flow EY199 Leith at Leith Street (EY199): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:33:27 INFO flow FA780 Cardrona at Mt Barker (FA780): 2009 readings cached; 1 requests, 0.17 MB, 4 s
+11:33:32 INFO flow FJ930 Manuherikia at Falls Dam 1000m Downstream (FJ930): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:33:36 INFO flow FK317 Dunstan Creek at Beattie Road 100m Downstream (FK317): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:33:40 INFO flow GT232 Manuherikia at Blackstone Hill Runs Road (GT232): 2010 readings cached; 1 requests, 0.17 MB, 4 s
+11:33:40 INFO rain (Rainfall.Master): 40 usable sites
+11:33:44 INFO rain EM131 Kakanui at Clifton Falls Bridge (EM131): 169 readings cached; 1 requests, 0.01 MB, 4 s
+11:33:47 INFO rain EM161 Nenthorn at Mt Stoker Road (EM161): 2010 readings cached; 1 requests, 0.16 MB, 4 s
+11:33:51 INFO rain EM287 Clutha at Balclutha (EM287): 2023 readings cached; 1 requests, 0.16 MB, 4 s
+11:33:55 INFO rain EM316 Leith at Pinehill (EM316): 198 readings cached; 1 requests, 0.02 MB, 4 s
+11:33:59 INFO rain EM317 Silverstream at Taieri Depot (EM317): 173 readings cached; 1 requests, 0.01 MB, 4 s
+11:34:03 INFO rain EM324 Tokomairiro at Tablehill Road (EM324): 194 readings cached; 1 requests, 0.02 MB, 4 s
+11:34:07 INFO rain EM358 Ida Burn at Hills Creek (EM358): 2017 readings cached; 1 requests, 0.16 MB, 4 s
+11:34:11 INFO rain EM359 Shag at Stoneburn (EM359): 178 readings cached; 1 requests, 0.02 MB, 4 s
+11:34:15 INFO rain EM360 Pomahaka at Moa Flat (EM360): 203 readings cached; 1 requests, 0.02 MB, 4 s
+11:34:19 INFO rain EM362 Waitahuna at Clarks Flat (EM362): 190 readings cached; 1 requests, 0.02 MB, 4 s
+11:34:23 INFO rain EM399 Puerua at Lochindorb (EM399): 217 readings cached; 1 requests, 0.02 MB, 4 s
+11:34:27 INFO rain EM402 Poolburn at Merino Ridges (EM402): 182 readings cached; 1 requests, 0.02 MB, 4 s
+11:34:31 INFO rain EM469 Deep Stream at SH87 (EM469): 2017 readings cached; 1 requests, 0.16 MB, 4 s
+11:34:35 INFO rain EM502 Kauru at The Dasher (EM502): 181 readings cached; 1 requests, 0.02 MB, 4 s
+11:34:39 INFO rain EM564 Shotover at Peats (EM564): 0 readings cached; 1 requests, 0.00 MB, 4 s
+11:34:43 INFO rain EM570 Makarora at Makarora Telemetry (EM570): 203 readings cached; 1 requests, 0.02 MB, 4 s
+11:34:47 INFO rain EM587 Leith at Sullivans Dam (EM587): 301 readings cached; 1 requests, 0.03 MB, 4 s
+11:34:51 INFO rain EM619 Dart at Paradise (EM619): 213 readings cached; 1 requests, 0.02 MB, 4 s
+11:34:55 INFO rain EM622 Matukituki at Cascade Hut (EM622): 0 readings cached; 1 requests, 0.00 MB, 4 s
+11:34:59 INFO rain EM758 Albert Burn at Dragon Fly (EM758): 1003 readings cached; 1 requests, 0.08 MB, 4 s
+11:35:03 INFO rain EM759 Dart at The Hillocks (EM759): 2048 readings cached; 1 requests, 0.16 MB, 4 s
+11:35:07 INFO rain EM780 Silverstream at Swampy Spur (EM780): 201 readings cached; 1 requests, 0.02 MB, 4 s
+11:35:11 INFO rain EM781 Waikouaiti at Mt Misery (EM781): 193 readings cached; 1 requests, 0.02 MB, 4 s
+11:35:15 INFO rain EM805 Pomahaka at Kelso (EM805): 187 readings cached; 1 requests, 0.02 MB, 4 s
+11:35:19 INFO rain EM806 Young North Branch at the Dam (EM806): 2143 readings cached; 1 requests, 0.17 MB, 4 s
+11:35:24 INFO rain EM849 Manuherikia at Tunnel Hill (EM849): 2019 readings cached; 1 requests, 0.16 MB, 4 s
+11:35:28 INFO rain EM931 Inchclutha Soils (EM931): 2051 readings cached; 1 requests, 0.16 MB, 4 s
+11:35:32 INFO rain EW387 3 OClock Stream at Lambhill (EW387): 2023 readings cached; 1 requests, 0.16 MB, 4 s
+11:35:36 INFO rain EX929 Heriot Burn at Blue Mountains (EX929): 200 readings cached; 1 requests, 0.02 MB, 4 s
+11:35:40 INFO rain EY113 Cluden Stream at Stock Yards (EY113): 2010 readings cached; 1 requests, 0.16 MB, 4 s
+11:35:44 INFO rain FD137 Waipahi at Slopedown (FD137): 2006 readings cached; 1 requests, 0.16 MB, 4 s
+11:35:48 INFO rain FD235 Kakanui at Mole Hill (FD235): 173 readings cached; 1 requests, 0.01 MB, 4 s
+11:35:52 INFO rain FG755 Wanaka at Stoney Creek (FG755): 173 readings cached; 1 requests, 0.01 MB, 4 s
+11:35:56 INFO rain FJ969 Clutha at Teviot Valley (FJ969): 205 readings cached; 1 requests, 0.02 MB, 4 s
+11:36:00 INFO rain GT139 Shotover at Peats Paddock (GT139): 2007 readings cached; 1 requests, 0.16 MB, 4 s
+11:36:05 INFO rain GT152 Lauder Creek at Lauder Basin (GT152): 10096 readings cached; 1 requests, 0.80 MB, 5 s
+11:36:09 INFO rain GT187 Minzion Burn at Avenel Station (GT187): 206 readings cached; 1 requests, 0.02 MB, 4 s
+11:36:13 INFO rain GT289 Karitane Soils (GT289): 184 readings cached; 1 requests, 0.02 MB, 4 s
+11:36:17 INFO rain GT290 Taieri at Rock and Pillar (GT290): 286 readings cached; 1 requests, 0.02 MB, 4 s
+11:36:21 INFO rain GT398 Matukituki at Cascade Flat (GT398): 2005 readings cached; 1 requests, 0.16 MB, 4 s
+
+76 series cached, 0 failed; 78 requests, 0.017 GB. Log: /home/mike/data/sos-cache-scratch/orc52north.orc.govt.nz_service/pull-2026-12-20T223621.json

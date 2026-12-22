@@ -1,0 +1,121 @@
+22:52:35 INFO wrote an empty /work/council/stations.py (no station tables yet)
+22:52:47 INFO flow (Discharge.Primary, Discharge.Primary_TideRemoved, Discharge.Operational): 27 usable sites
+22:52:51 INFO flow BR518499 Tuapiro at Farm Bridge (BR518499): 2006 readings cached; 1 requests, 0.17 MB, 5 s
+22:52:56 INFO flow CO884445 Wairoa at Above Ruahihi (CO884445): 2006 readings cached; 1 requests, 0.17 MB, 5 s
+22:53:01 INFO flow CP353091 Waipapa at Goodall Rd (CP353091): 2013 readings cached; 1 requests, 0.17 MB, 5 s
+22:53:06 INFO flow CP466747 Waipapa at Old Highway (CP466747): 2011 readings cached; 1 requests, 0.17 MB, 5 s
+22:53:11 INFO flow DK982984 Ngongotaha at SH5 (DK982984): 2015 readings cached; 1 requests, 0.17 MB, 5 s
+22:53:15 INFO flow DO690531 Waimapu at McCarrolls (DO690531): 2016 readings cached; 1 requests, 0.17 MB, 4 s
+22:53:20 INFO flow EK378429 Utuhina at Depot St (EK378429): 2012 readings cached; 1 requests, 0.17 MB, 5 s
+22:53:25 INFO flow EK630244 Puarenga at SH30 (EK630244): 2006 readings cached; 1 requests, 0.17 MB, 4 s
+22:53:29 INFO flow FC231176 Rangitaiki at SH5 (FC231176): 2016 readings cached; 1 requests, 0.17 MB, 5 s
+22:53:34 INFO flow FK014535 Waingaehe at SH30 (FK014535): 2014 readings cached; 1 requests, 0.17 MB, 5 s
+22:53:38 INFO flow FL334833 Kaituna at Taaheke (FL334833): 2016 readings cached; 1 requests, 0.17 MB, 4 s
+22:53:43 INFO flow FN448171 Paraiti at Saunders (FN448171): 0 readings cached; 1 requests, 0.00 MB, 4 s
+22:53:47 INFO flow FN834668 Kaituna at Maungarangi Rd (FN834668): 1994 readings cached; 1 requests, 0.17 MB, 4 s
+22:53:51 INFO flow FO153520 Raparapahoe at Above Drop Structure (FO153520): 2016 readings cached; 1 requests, 0.17 MB, 4 s
+22:53:56 INFO flow FO620177 Kaituna at Te Matai (FO620177): 129 readings cached; 1 requests, 0.02 MB, 4 s
+22:54:00 INFO flow HN389361 Waitahanui at Otamarakau Valley Rd (HN389361): 2015 readings cached; 1 requests, 0.17 MB, 4 s
+22:54:05 INFO flow IG692446 Whirinaki at Whirinaki Rd (IG692446): 2016 readings cached; 1 requests, 0.17 MB, 5 s
+22:54:09 INFO flow IL891937 Tarawera at Otakiri Rd (IL891937): 2015 readings cached; 1 requests, 0.17 MB, 5 s
+22:54:14 INFO flow JJ552757 Rangitaiki at Waiohau Bridge (JJ552757): 2014 readings cached; 1 requests, 0.17 MB, 5 s
+22:54:19 INFO flow JL350292 Rangitaiki at Te Teko (JL350292): 2014 readings cached; 1 requests, 0.17 MB, 4 s
+22:54:23 INFO flow JM102399 Tarawera at Awakaponga (JM102399): 0 readings cached; 1 requests, 0.00 MB, 4 s
+22:54:28 INFO flow LK432512 Tauranga at Gorge (LK432512): 2013 readings cached; 1 requests, 0.17 MB, 5 s
+22:54:38 INFO flow LM970794 Wainui-te-whara at Mokorua Gorge (LM970794): 2015 readings cached; 1 requests, 0.17 MB, 10 s
+22:54:43 INFO flow MI036134 Tauranga at Omahuru (Ogilvies) (MI036134): 2012 readings cached; 1 requests, 0.17 MB, 5 s
+22:54:47 INFO flow MK307635 Nukuhou at Glenholme Rd (MK307635): 2016 readings cached; 1 requests, 0.17 MB, 4 s
+22:54:52 INFO flow NJ774061 Waioweka at Cableway (NJ774061): 2012 readings cached; 1 requests, 0.17 MB, 4 s
+22:54:56 INFO flow OK300616 Otara at Browns Bridge (OK300616): 2016 readings cached; 1 requests, 0.17 MB, 4 s
+22:54:56 INFO stage (Stage.Primary, Stage.Operational, Stage.NZVD2016): 28 usable sites
+22:55:02 INFO stage CO884445 Wairoa at Above Ruahihi (CO884445): 2006 readings cached; 1 requests, 0.17 MB, 5 s
+22:55:06 INFO stage CO884445 Wairoa at Above Ruahihi (CO884445): 2006 readings cached; 1 requests, 0.17 MB, 4 s
+22:55:12 INFO stage CP353091 Waipapa at Goodall Rd (CP353091): 2013 readings cached; 1 requests, 0.17 MB, 6 s
+22:55:17 INFO stage CP466747 Waipapa at Old Highway (CP466747): 2011 readings cached; 1 requests, 0.17 MB, 5 s
+22:55:23 INFO stage DO406909 Kopurererua at SH29 (DO406909): 2016 readings cached; 1 requests, 0.17 MB, 6 s
+22:55:29 INFO stage DO690531 Waimapu at McCarrolls (DO690531): 2016 readings cached; 1 requests, 0.17 MB, 6 s
+22:55:34 INFO stage DO690531 Waimapu at McCarrolls (DO690531): 2016 readings cached; 1 requests, 0.17 MB, 5 s
+22:55:39 INFO stage EK378429 Utuhina at Depot St (EK378429): 2012 readings cached; 1 requests, 0.17 MB, 5 s
+22:55:44 INFO stage FL334833 Kaituna at Taaheke (FL334833): 2016 readings cached; 1 requests, 0.17 MB, 5 s
+22:55:49 INFO stage FL334833 Kaituna at Taaheke (FL334833): 2016 readings cached; 1 requests, 0.17 MB, 4 s
+22:55:54 INFO stage FO153520 Raparapahoe at Above Drop Structure (FO153520): 2016 readings cached; 1 requests, 0.17 MB, 6 s
+22:55:59 INFO stage FO153520 Raparapahoe at Above Drop Structure (FO153520): 2016 readings cached; 1 requests, 0.17 MB, 4 s
+22:56:04 INFO stage FO562709 Kaituna at SH2 (FO562709): 2006 readings cached; 1 requests, 0.17 MB, 5 s
+22:56:10 INFO stage FO620177 Kaituna at Te Matai (FO620177): 2012 readings cached; 1 requests, 0.17 MB, 6 s
+22:56:15 INFO stage IG692446 Whirinaki at Whirinaki Rd (IG692446): 2016 readings cached; 1 requests, 0.17 MB, 5 s
+22:56:20 INFO stage IG692446 Whirinaki at Whirinaki Rd (IG692446): 2016 readings cached; 1 requests, 0.17 MB, 4 s
+22:56:24 INFO stage JH003920 Rangitaiki at Rabbit Bridge (JH003920): 2014 readings cached; 1 requests, 0.17 MB, 5 s
+22:56:29 INFO stage JJ552757 Rangitaiki at Waiohau Bridge (JJ552757): 2015 readings cached; 1 requests, 0.17 MB, 4 s
+22:56:33 INFO stage JJ552757 Rangitaiki at Waiohau Bridge (JJ552757): 2015 readings cached; 1 requests, 0.17 MB, 4 s
+22:56:38 INFO stage JL350292 Rangitaiki at Te Teko (JL350292): 2014 readings cached; 1 requests, 0.17 MB, 4 s
+22:56:42 INFO stage JL701927 Reids Central Canal at SH2 (JL701927): 2006 readings cached; 1 requests, 0.17 MB, 4 s
+22:56:48 INFO stage JM102399 Tarawera at Awakaponga (JM102399): 0 readings cached; 1 requests, 0.00 MB, 5 s
+22:56:52 INFO stage JM102399 Tarawera at Awakaponga (JM102399): 0 readings cached; 1 requests, 0.00 MB, 4 s
+22:57:00 INFO stage JM323922 Tarawera at ORC Pump Station (JM323922): 10068 readings cached; 1 requests, 0.84 MB, 9 s
+22:57:06 INFO stage KM308256 Kopeopeo Canal at Powdrell Rd (KM308256): 2016 readings cached; 1 requests, 0.17 MB, 6 s
+22:57:13 INFO stage KM437788 Rangitaiki at Thornton (KM437788): 10078 readings cached; 1 requests, 0.84 MB, 7 s
+22:57:21 INFO stage LH030652 Whakatane at Huitieke at River (LH030652): 2013 readings cached; 1 requests, 0.17 MB, 8 s
+22:57:27 INFO stage LK082095 Whakatane at Ruatoki (LK082095): 2016 readings cached; 1 requests, 0.17 MB, 6 s
+22:57:32 INFO stage LK432512 Tauranga at Gorge (LK432512): 2013 readings cached; 1 requests, 0.17 MB, 6 s
+22:57:37 INFO stage LL080607 Whakatane at Whakatane (Valley Rd) (LL080607): 2015 readings cached; 1 requests, 0.17 MB, 4 s
+22:57:43 INFO stage LM970794 Wainui-te-whara at Mokorua Gorge (LM970794): 2015 readings cached; 1 requests, 0.17 MB, 6 s
+22:57:48 INFO stage MI036134 Tauranga at Omahuru (Ogilvies) (MI036134): 2012 readings cached; 1 requests, 0.17 MB, 6 s
+22:57:54 INFO stage MK307635 Nukuhou at Glenholme Rd (MK307635): 2016 readings cached; 1 requests, 0.17 MB, 6 s
+22:57:59 INFO stage ML060262 Nukuhou at Wainui Rd (ML060262): 2006 readings cached; 1 requests, 0.17 MB, 5 s
+22:58:05 INFO stage NJ774061 Waioweka at Cableway (NJ774061): 2012 readings cached; 1 requests, 0.17 MB, 5 s
+22:58:09 INFO stage NJ774061 Waioweka at Cableway (NJ774061): 2012 readings cached; 1 requests, 0.17 MB, 5 s
+22:58:09 INFO rain (Precip Total.Primary): 52 usable sites
+22:58:14 INFO rain BR518499 Tuapiro at Farm Bridge (BR518499): 689 readings cached; 1 requests, 0.06 MB, 4 s
+22:58:18 INFO rain CO383822 Te Puna at Odey Rd (CO383822): 225 readings cached; 1 requests, 0.02 MB, 4 s
+22:58:22 INFO rain CO672223 Wairoa at Lower Kaimai (CO672223): 943 readings cached; 1 requests, 0.08 MB, 4 s
+22:58:26 INFO rain CP684851 Omokoroa at Wastewater Pump Station (CP684851): 889 readings cached; 1 requests, 0.07 MB, 4 s
+22:58:30 INFO rain DK713532 Ngongotaha at Relph Rd (DK713532): 241 readings cached; 1 requests, 0.02 MB, 4 s
+22:58:35 INFO rain DL230552 Rotorua at Upper Oturoa Rd (DL230552): 682 readings cached; 1 requests, 0.06 MB, 4 s
+22:58:39 INFO rain DN718581 Waimapu at Glue Pot Rd (DN718581): 223 readings cached; 1 requests, 0.02 MB, 4 s
+22:58:43 INFO rain DO690531 Waimapu at McCarrolls (DO690531): 913 readings cached; 1 requests, 0.07 MB, 4 s
+22:58:47 INFO rain EK577135 Rotorua at Whakarewarewa (EK577135): 217 readings cached; 1 requests, 0.02 MB, 4 s
+22:58:51 INFO rain EL051775 Paraiti at Kaharoa (EL051775): 883 readings cached; 1 requests, 0.07 MB, 4 s
+22:58:56 INFO rain FI601557 Okaro at Okaro Rd (FI601557): 636 readings cached; 1 requests, 0.05 MB, 4 s
+22:59:00 INFO rain FL289316 Lake Rotoiti at Okawa Bay (FL289316): 898 readings cached; 1 requests, 0.07 MB, 4 s
+22:59:04 INFO rain FL462162 Tikitere at SH30 (FL462162): 0 readings cached; 1 requests, 0.00 MB, 4 s
+22:59:08 INFO rain FO490726 Kaituna at Marshalls Farm (FO490726): 669 readings cached; 1 requests, 0.05 MB, 4 s
+22:59:12 INFO rain FO620177 Kaituna at Te Matai (FO620177): 374 readings cached; 1 requests, 0.03 MB, 4 s
+22:59:16 INFO rain GC284749 Rangitaiki at Kokomoka (Bore 1001247) (GC284749): 377 readings cached; 1 requests, 0.03 MB, 4 s
+22:59:20 INFO rain GF858495 Rangitaiki at Goudies Farm (GF858495): 366 readings cached; 1 requests, 0.03 MB, 4 s
+22:59:24 INFO rain GI868153 Rerewhakaaitu at Republican Rd (GI868153): 466 readings cached; 1 requests, 0.04 MB, 4 s
+22:59:28 INFO rain GM691816 Pongakawa at Pongakawa Bush Rd (GM691816): 382 readings cached; 1 requests, 0.03 MB, 4 s
+22:59:34 INFO rain HL149408 Outlet at Waitangi Soda Springs (HL149408): 902 readings cached; 1 requests, 0.07 MB, 5 s
+22:59:38 INFO rain IF912193 Te Whaiti at Minginui (IF912193): 197 readings cached; 1 requests, 0.02 MB, 4 s
+22:59:42 INFO rain IK449802 Kawerau at Plunket St (IK449802): 181 readings cached; 1 requests, 0.02 MB, 4 s
+22:59:46 INFO rain IL686317 Tarawera at Hogg Rd (IL686317): 638 readings cached; 1 requests, 0.05 MB, 4 s
+22:59:50 INFO rain IM836884 Ohinekoao at Harris Saddle (IM836884): 236 readings cached; 1 requests, 0.02 MB, 4 s
+22:59:55 INFO rain JH105608 Galatea Basin at Horomanga Rd (JH105608): 327 readings cached; 1 requests, 0.03 MB, 4 s
+22:59:59 INFO rain JI704553 Waihua at Clearing (JI704553): 186 readings cached; 1 requests, 0.02 MB, 4 s
+23:00:04 INFO rain JL350292 Rangitaiki at Te Teko (JL350292): 914 readings cached; 1 requests, 0.07 MB, 5 s
+23:00:08 INFO rain JL671469 Edgecumbe at Edgecumbe (JL671469): 491 readings cached; 1 requests, 0.04 MB, 4 s
+23:00:13 INFO rain JM102399 Tarawera at Awakaponga (JM102399): 376 readings cached; 1 requests, 0.03 MB, 5 s
+23:00:18 INFO rain JM323922 Tarawera at ORC Pump Station (JM323922): 914 readings cached; 1 requests, 0.07 MB, 5 s
+23:00:22 INFO rain KM165415 Whakatane at Kopeopeo (KM165415): 931 readings cached; 1 requests, 0.07 MB, 4 s
+23:00:27 INFO rain KM437788 Rangitaiki at Thornton (KM437788): 883 readings cached; 1 requests, 0.07 MB, 5 s
+23:00:31 INFO rain LE430263 Whakatane at Huiarau Summit (LE430263): 452 readings cached; 1 requests, 0.04 MB, 4 s
+23:00:35 INFO rain LH051656 Whakatane at Huitieke Rain (LH051656): 192 readings cached; 1 requests, 0.02 MB, 4 s
+23:00:39 INFO rain LK284736 Whakatane at Awahou Rd (LK284736): 203 readings cached; 1 requests, 0.02 MB, 4 s
+23:00:44 INFO rain LL919933 Wainui-te-whara at Munro's (LL919933): 346 readings cached; 1 requests, 0.03 MB, 4 s
+23:00:48 INFO rain MI036134 Tauranga at Omahuru (Ogilvies) (MI036134): 387 readings cached; 1 requests, 0.03 MB, 4 s
+23:00:52 INFO rain MK453465 Nukuhou at Nukuhou North (MK453465): 199 readings cached; 1 requests, 0.02 MB, 4 s
+23:00:56 INFO rain ML293777 Ohope Spit at Ohope Golf Course (ML293777): 900 readings cached; 1 requests, 0.07 MB, 4 s
+23:01:01 INFO rain NH647905 Waioweka at Koranga (NH647905): 199 readings cached; 1 requests, 0.02 MB, 4 s
+23:01:05 INFO rain NI853034 Waioweka at Wairata Rd (NI853034): 398 readings cached; 1 requests, 0.03 MB, 4 s
+23:01:09 INFO rain NJ774061 Waioweka at Cableway (NJ774061): 394 readings cached; 1 requests, 0.03 MB, 4 s
+23:01:13 INFO rain NK608503 Waioweka at Mouth of Gorge (NK608503): 376 readings cached; 1 requests, 0.03 MB, 4 s
+23:01:18 INFO rain NL602537 Otara at Opotiki Wharf (NL602537): 934 readings cached; 1 requests, 0.08 MB, 5 s
+23:01:22 INFO rain OJ254656 Otara at Tutaetoko (OJ254656): 222 readings cached; 1 requests, 0.02 MB, 4 s
+23:01:27 INFO rain OK300616 Otara at Browns Bridge (OK300616): 864 readings cached; 1 requests, 0.07 MB, 4 s
+23:01:31 INFO rain OK781113 Pakihi at Pakihi Station (OK781113): 400 readings cached; 1 requests, 0.03 MB, 4 s
+23:01:35 INFO rain PI390617 Moutohora at Moutohora Rd (PI390617): 191 readings cached; 1 requests, 0.02 MB, 4 s
+23:01:39 INFO rain PJ626436 Whitikau at Whitikau Rd (PJ626436): 413 readings cached; 1 requests, 0.03 MB, 5 s
+23:01:43 INFO rain PJ627032 Pakihi at Rakanui (PJ627032): 230 readings cached; 1 requests, 0.02 MB, 4 s
+23:01:48 INFO rain RO275144 Te Kaha at SH35 (RO275144): 373 readings cached; 1 requests, 0.03 MB, 4 s
+23:01:52 INFO rain SN376520 Haparapara at Haparapara (SN376520): 513 readings cached; 1 requests, 0.04 MB, 4 s
+
+115 series cached, 0 failed; 117 requests, 0.019 GB. Log: /work/cache/sos.boprc.govt.nz_service/pull-2026-12-20T230152.json

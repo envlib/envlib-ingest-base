@@ -1,0 +1,130 @@
+===== gwrc: 5 envlib datasets
+  3bd2c79199f2ee0adeecfb6c precipitation 1h time_end 2026-12-09T15:00:00Z modified_at 2026-12-09T16:41:13Z
+  3f5be7005ec734ca6a290560 streamflow 15min time_end 2026-12-09T16:15:00Z modified_at 2026-12-09T16:41:33Z
+  766cda9718f8315575cbf3e7 streamflow 1h time_end 2026-12-09T16:00:00Z modified_at 2026-12-09T17:33:49Z
+  90d6f897a1bfb3bf2742d719 gage_height 1h time_end 2026-12-09T15:00:00Z modified_at 2026-12-09T16:37:31Z
+  b8e419f3dab7ae57c3d6b831 gage_height 15min time_end 2026-12-09T16:15:00Z modified_at 2026-12-09T16:41:55Z
+--- gwrc streamflow 1H: envlib 766cda9718f8315575cbf3e7 49 stations, tethys ee7644458ed666c7d2937115 56; both 49, tethys-only 7, envlib-only 0, name differs 0
+    tethys-only 0a8a829440f5539df40a2e56 ref='Hutt River at Birchville' name='Hutt River at Birchville' to=2026-07-15T22:00:00
+    tethys-only 171879e74645ba4d44481447 ref='Tauanui River at Lake Ferry Road' name='Tauanui River at Lake Ferry Road' to=2026-02-16T09:00:00
+    tethys-only 1b2ffd002b1566c400f1de14 ref='Dock Creek at U/S Otakura Junction' name='Dock Creek at U/S Otakura Junction' to=2026-08-24T02:00:00
+    tethys-only 35db56438a3672afb4da87b8 ref='Waingawa River at Kaituna' name='Waingawa River at Kaituna' to=2026-07-08T01:00:00
+    tethys-only 45c12608cd91c93fd577d675 ref='Tauanui River at Gorge' name='Tauanui River at Gorge' to=2026-03-17T01:00:00
+    tethys-only 59d011312460a57f84eed666 ref='Turanganui at Whakatomotomo Road End' name='Turanganui at Whakatomotomo Road End' to=2026-03-18T16:00:00
+    tethys-only b7f77f31ac560e36843c3259 ref='Floodway at Jenkins Dip' name='Floodway at Jenkins Dip' to=2026-10-18T23:00:00
+    forecast input 51fe7620f57b093ed8299c00 (Hutt River at Taita Gorge, tethys to 2026-12-09T16:00:00): fed
+--- gwrc gage_height 1H: envlib 90d6f897a1bfb3bf2742d719 77 stations, tethys c15e34b7978c20c622aef4e4 94; both 77, tethys-only 17, envlib-only 0, name differs 0
+    tethys-only 0a8a829440f5539df40a2e56 ref='Hutt River at Birchville' name='Hutt River at Birchville' to=2026-07-15T22:00:00
+    tethys-only 171879e74645ba4d44481447 ref='Tauanui River at Lake Ferry Road' name='Tauanui River at Lake Ferry Road' to=2026-02-16T09:00:00
+    tethys-only 276cf6b77422833fd03465c3 ref='Porirua Harbour at Mana Cruising Club' name='Porirua Harbour at Mana Cruising Club' to=2026-12-09T16:00:00
+    tethys-only 35db56438a3672afb4da87b8 ref='Waingawa River at Kaituna' name='Waingawa River at Kaituna' to=2026-07-08T01:00:00
+    tethys-only 45c12608cd91c93fd577d675 ref='Tauanui River at Gorge' name='Tauanui River at Gorge' to=2026-03-17T01:00:00
+    tethys-only 59d011312460a57f84eed666 ref='Turanganui at Whakatomotomo Road End' name='Turanganui at Whakatomotomo Road End' to=2026-03-18T16:00:00
+    tethys-only 69ce387e8452ace8b42b5ad1 ref='Te Hapua Wetland at Pateke' name='Te Hapua Wetland at Pateke' to=2026-12-09T06:00:00
+    tethys-only 6dcf2367d7955e1743257c48 ref='Wairio Wetland adjacent Northern stopbank' name='Wairio Wetland adjacent Northern stopbank' to=2026-12-09T16:00:00
+    tethys-only 7d9c1da4acfb56990326a223 ref='Te Hapua Wetland at Jill and Joys' name='Te Hapua Wetland at Jill and Joys' to=2026-12-09T11:00:00
+    tethys-only 8fc84a529020d52e07408c1e ref='Wellington Harbour at Queens Wharf' name='Wellington Harbour at Queens Wharf' to=2026-12-09T16:00:00
+    tethys-only 90b146b49077f494a8115a86 ref='Tauherenikau Seep Drn at Bartons Lagoon inlet' name='Tauherenikau Seep Drn at Bartons Lagoon inlet' to=2025-12-06T04:00:00
+    tethys-only 9c02a23756c0882ab3838ce2 ref='Waipoua River at Rail Bridge' name='Waipoua River at Rail Bridge' to=2025-11-27T06:00:00
+    tethys-only aef0bd4f026f2d2cc7eaac1a ref='Parkvale Stream at Para Rd' name='Parkvale Stream at Para Rd' to=2025-11-19T00:00:00
+    tethys-only b7f77f31ac560e36843c3259 ref='Floodway at Jenkins Dip' name='Floodway at Jenkins Dip' to=2026-10-18T23:00:00
+    tethys-only d53ea90936401481f869a125 ref='Mangatarere at CDC Wetland' name='Mangatarere at CDC Wetland' to=2026-12-09T09:00:00
+    tethys-only e31af8ff77e472ca62ea7040 ref='Nga Manu Wetland at Upper Pond' name='Nga Manu Wetland at Upper Pond' to=2026-12-09T06:00:00
+    tethys-only ec11713ecbec2d7625f00c52 ref='Parkvale Stream at Park Rd' name='Parkvale Stream at Park Rd' to=2025-11-19T00:00:00
+    forecast input 51fe7620f57b093ed8299c00 (Hutt River at Taita Gorge, tethys to 2026-12-09T16:00:00): fed
+--- gwrc precipitation 1H: envlib 3bd2c79199f2ee0adeecfb6c 77 stations, tethys 7320bc2a0ce4b9fc06e15ee6 95; both 77, tethys-only 18, envlib-only 0, name differs 0
+    tethys-only 07a152154b8bb658f9fec117 ref='NRFA at Holdsworth' name='NRFA at Holdsworth' to=2026-12-09T16:00:00
+    tethys-only 0871849d5eb7ce14ee30ce9e ref='NRFA at Tinui' name='NRFA at Tinui' to=2026-12-09T16:00:00
+    tethys-only 15563f0a15318fa5bc31d3fc ref='NRFA at Remutaka Forest Park' name='NRFA at Remutaka Forest Park' to=2026-12-09T16:00:00
+    tethys-only 2078c6b2f614cd7c1599dd4c ref='Pahaoa at Ngaumu' name='Pahaoa at Ngaumu' to=2026-12-09T16:00:00
+    tethys-only 35db56438a3672afb4da87b8 ref='Waingawa River at Kaituna' name='Waingawa River at Kaituna' to=2026-07-08T01:00:00
+    tethys-only 3930d5b8d90b601518efe154 ref='Met Station at Trentham Racecourse - Niwa' name='Met Station at Trentham Racecourse - Niwa' to=2026-12-09T15:00:00
+    tethys-only 4a0d4d3b202eccf60c9bf791 ref='NRFA at Featherston' name='NRFA at Featherston' to=2026-12-09T16:00:00
+    tethys-only 52b4199788a4e0e408311e39 ref='NRFA at Te Horo' name='NRFA at Te Horo' to=2026-12-09T16:00:00
+    tethys-only 5e7ee40cddc41f3abab3837a ref='NRFA at Belmont' name='NRFA at Belmont' to=2026-12-09T16:00:00
+    tethys-only 76c4c2507e64b9b2ce5ac12f ref='NRFA at Te Muna' name='NRFA at Te Muna' to=2026-12-09T16:00:00
+    tethys-only 966e11dc7d1ee242b12ce8f4 ref='NRFA at Homebush' name='NRFA at Homebush' to=2026-12-09T16:00:00
+    tethys-only adecf861aadcea6bae3254b6 ref='Met Station at Baring Head Light - Niwa' name='Met Station at Baring Head Light - Niwa' to=2026-12-09T16:00:00
+    tethys-only b58baec9c951484db02a3777 ref='NRFA at Crofoot' name='NRFA at Crofoot' to=2026-12-09T16:00:00
+    tethys-only b78a0d6e88b59bebdc624d0b ref='NRFA at Alfredton South' name='NRFA at Alfredton South' to=2026-12-09T15:00:00
+    tethys-only c01b36c4d03e6fb4ef2ec4f5 ref='Matariki Terraces at Homewood' name='Matariki Terraces at Homewood' to=2026-12-09T15:00:00
+    tethys-only e2678477830ccd53ffee561e ref='NRFA at Haurangi' name='NRFA at Haurangi' to=2026-12-09T16:00:00
+    tethys-only e5e4c896e1730e8e4f2f2aab ref='NRFA at Palliser' name='NRFA at Palliser' to=2026-12-09T16:00:00
+    tethys-only f406c5bb6a6e04c12e24ed15 ref='Awhea at Stoney Creek' name='Awhea at Stoney Creek' to=2026-12-09T16:00:00
+    forecast input 184857068f1ebbfd90c8d37a (Pakuratahi River at Centre Ridge, tethys to 2026-12-09T15:00:00): fed
+    forecast input 6453e61b618d3bc7b074f17a (Penn Creek at McIntosh, tethys to 2026-12-09T15:00:00): fed
+    forecast input e808438b297e2e3f9052d700 (Whakatikei River at Blue Gum Spur, tethys to 2026-12-09T15:00:00): fed
+    forecast input 7e8f00a76d8b62902488c8a0 (Akatarawa River at Cemetery, tethys to 2026-12-09T16:00:00): fed
+--- gwrc streamflow last_value: envlib 3f5be7005ec734ca6a290560 48 stations, tethys d6ea22cb7b8e77341026d25b 56; both 48, tethys-only 8, envlib-only 0, name differs 0
+    tethys-only 0a8a829440f5539df40a2e56 ref='Hutt River at Birchville' name='Hutt River at Birchville' to=2026-07-15T22:00:00
+    tethys-only 171879e74645ba4d44481447 ref='Tauanui River at Lake Ferry Road' name='Tauanui River at Lake Ferry Road' to=2026-02-16T09:00:00
+    tethys-only 1b2ffd002b1566c400f1de14 ref='Dock Creek at U/S Otakura Junction' name='Dock Creek at U/S Otakura Junction' to=2026-08-24T02:00:00
+    tethys-only 35db56438a3672afb4da87b8 ref='Waingawa River at Kaituna' name='Waingawa River at Kaituna' to=2026-07-08T01:00:00
+    tethys-only 45c12608cd91c93fd577d675 ref='Tauanui River at Gorge' name='Tauanui River at Gorge' to=2026-03-17T01:00:00
+    tethys-only 59d011312460a57f84eed666 ref='Turanganui at Whakatomotomo Road End' name='Turanganui at Whakatomotomo Road End' to=2026-03-18T16:00:00
+    tethys-only b7f77f31ac560e36843c3259 ref='Floodway at Jenkins Dip' name='Floodway at Jenkins Dip' to=2026-10-19T00:00:00
+    tethys-only d609e26af8c11944b64d1018 ref='Whakatikei River at Dude Ranch' name='Whakatikei River at Dude Ranch' to=2026-10-12T14:00:00
+===== mdc: 5 envlib datasets
+  2ca637f1a279c0a7734897ca streamflow 10min time_end 2026-12-09T16:20:00Z modified_at 2026-12-09T16:43:59Z
+  522aa2f3cc2ecdf9e2f049ef precipitation 1h time_end 2026-12-09T15:00:00Z modified_at 2026-12-09T16:43:42Z
+  7eb000bd238ee2aae42f82d1 streamflow 1h time_end 2026-12-09T15:00:00Z modified_at 2026-12-09T16:41:26Z
+  cafb34255176d41a803b07e1 gage_height 10min time_end 2026-12-09T16:20:00Z modified_at 2026-12-09T16:44:25Z
+  d1c1ee876e163b2762046cc8 gage_height 1h time_end 2026-12-09T15:00:00Z modified_at 2026-12-09T16:42:38Z
+--- mdc streamflow 1H: envlib 7eb000bd238ee2aae42f82d1 25 stations, tethys c77ffc2da729b54c1b7bdea5 30; both 25, tethys-only 5, envlib-only 0, name differs 0
+    tethys-only 01ba987f242944e4066ae1f2 ref='Awatere River at River Mouth' name='Awatere River at River Mouth' to=2026-06-21T20:00:00
+    tethys-only 448cbc487574901984bea949 ref='Wairau River at Dip Flat' name='Wairau River at Dip Flat' to=2026-12-09T15:00:00
+    tethys-only 511014ff9bab52d91fe33996 ref='Clarence River at Jollies' name='Clarence River at Jollies' to=2026-12-09T16:00:00
+    tethys-only 8483e2e30dcd936f816f5212 ref='Pelorus River at Bryants' name='Pelorus River at Bryants' to=2026-12-09T15:00:00
+    tethys-only 9f9da20cf13cac90cae7f9ac ref='Acheron River at Clarence' name='Acheron River at Clarence' to=2026-12-09T16:00:00
+    forecast input 0bdf99671ede6bb530ad3a18 (Wairau River at Barnetts Bank, tethys to 2026-12-09T16:00:00): fed
+--- mdc gage_height 1H: envlib d1c1ee876e163b2762046cc8 32 stations, tethys a92de36a1f8d5ab38ae33db2 47; both 32, tethys-only 15, envlib-only 0, name differs 0
+    tethys-only 01ba987f242944e4066ae1f2 ref='Awatere River at River Mouth' name='Awatere River at River Mouth' to=2026-06-21T20:00:00
+    tethys-only 08d3d7823729ea723a068831 ref='Hill Stream at Hills Road Bridge' name='Hill Stream at Hills Road Bridge' to=2025-12-09T00:00:00
+    tethys-only 2f48fbc1031f9cbf10849be3 ref='Flat Creek u/s Hebberds Road Ford' name='Flat Creek u/s Hebberds Road Ford' to=2025-12-09T00:00:00
+    tethys-only 448cbc487574901984bea949 ref='Wairau River at Dip Flat' name='Wairau River at Dip Flat' to=2026-12-09T15:00:00
+    tethys-only 511014ff9bab52d91fe33996 ref='Clarence River at Jollies' name='Clarence River at Jollies' to=2026-12-09T16:00:00
+    tethys-only 75cfd7ea55fc624298e95c30 ref='Unnamed Pelorus Trib at Jones Bridge' name='Unnamed Pelorus Trib at Jones Bridge' to=2025-12-08T23:00:00
+    tethys-only 784093315669574258d29851 ref='Ronga Headwaters at Treeline' name='Ronga Headwaters at Treeline' to=2025-12-09T23:00:00
+    tethys-only 8483e2e30dcd936f816f5212 ref='Pelorus River at Bryants' name='Pelorus River at Bryants' to=2026-12-09T16:00:00
+    tethys-only 9ba4924da9b09067bf627620 ref='Bulford Stream at Woodland' name='Bulford Stream at Woodland' to=2025-12-09T23:00:00
+    tethys-only 9f9da20cf13cac90cae7f9ac ref='Acheron River at Clarence' name='Acheron River at Clarence' to=2026-12-09T16:00:00
+    tethys-only b2af612ab27f2f3826fcdd08 ref='Alfred Stream at Farm Bridge' name='Alfred Stream at Farm Bridge' to=2025-12-09T00:00:00
+    tethys-only b982892e4a196db62fd1085f ref='Tunakino River at Top Bridge' name='Tunakino River at Top Bridge' to=2026-03-15T23:00:00
+    tethys-only bca2e775b2384fdb3bae9ad0 ref='Rimu Gully Stream at Farm Bridge' name='Rimu Gully Stream at Farm Bridge' to=2025-12-09T00:00:00
+    tethys-only de37192e69f6f37c443176b4 ref='Ruapake Stream at State Highway Six' name='Ruapake Stream at State Highway Six' to=2025-12-09T11:00:00
+    tethys-only ecb0fb60006298e7dbadceb7 ref='Unnamed Kaituna Tributary at Bobs Bridge' name='Unnamed Kaituna Tributary at Bobs Bridge' to=2025-12-09T00:00:00
+    forecast input 0bdf99671ede6bb530ad3a18 (Wairau River at Barnetts Bank, tethys to 2026-12-09T16:00:00): fed
+--- mdc precipitation 1H: envlib 522aa2f3cc2ecdf9e2f049ef 26 stations, tethys 3d2b6e62081632920679dbaf 50; both 26, tethys-only 24, envlib-only 0, name differs 0
+    tethys-only 026441ecf493d909c0df0c85 ref='Onamalutu at Hilltop Road NRFA' name='Onamalutu at Hilltop Road NRFA' to=2026-12-09T16:00:00
+    tethys-only 1f23ae56db71657495dd169d ref='Pudding Hill NRFA' name='Pudding Hill NRFA' to=2026-12-09T15:00:00
+    tethys-only 2016a051450a41056898ec50 ref='Ngaruru NRFA' name='Ngaruru NRFA' to=2026-12-09T16:00:00
+    tethys-only 2d8ca57c4ffbb469fe163629 ref='Malings' name='Malings' to=2026-12-09T14:00:00
+    tethys-only 320d4429314143cc3dc0fd33 ref='Flaxbourne River at Corrie Downs' name='Flaxbourne River at Corrie Downs' to=2025-11-13T00:00:00
+    tethys-only 3ebe0f66ade81ac7a5aa287f ref='HY Lee at Trig F' name='HY Lee at Trig F' to=2026-12-09T15:00:00
+    tethys-only 3f99b761805089ddf6d00c32 ref='Glenveigh NRFA' name='Glenveigh NRFA' to=2026-12-09T16:00:00
+    tethys-only 42feef97c52d8588a547552a ref='HY Roding at Caretakers' name='HY Roding at Caretakers' to=2026-12-09T15:00:00
+    tethys-only 44b3aa9261b5a2ea5f0d1b77 ref='Kenepuru Head NRFA' name='Kenepuru Head NRFA' to=2026-12-09T16:00:00
+    tethys-only 44f7526bc59e95bfa05fd181 ref='Upper Clarence NRFA' name='Upper Clarence NRFA' to=2026-12-09T16:00:00
+    tethys-only 618f2921b7b4eabafa11f43e ref='HY Maitai at Forks' name='HY Maitai at Forks' to=2026-12-04T12:00:00
+    tethys-only 62cc03b7239924b76fe24f86 ref='Glengyle Rain' name='Glengyle Rain' to=2026-12-08T23:00:00
+    tethys-only 64c3495308a216c09fc04ef1 ref='Mid Awatere Valley NRFA' name='Mid Awatere Valley NRFA' to=2026-12-09T16:00:00
+    tethys-only 76bedd2a1b3a2bc1a1c01092 ref='Molesworth NRFA' name='Molesworth NRFA' to=2026-12-09T16:00:00
+    tethys-only 9dc57cd6248583c6be5524c4 ref='Lansdowne NRFA' name='Lansdowne NRFA' to=2026-12-09T16:00:00
+    tethys-only aa70aac542547ffbbf9f94d6 ref='Koromiko NRFA' name='Koromiko NRFA' to=2026-12-09T16:00:00
+    tethys-only b7c7c37a7fa470080e596f40 ref='Rai Valley NRFA' name='Rai Valley NRFA' to=2026-12-09T16:00:00
+    tethys-only c45ca01faff4335fa9cfe65b ref='Tor Darroch NRFA' name='Tor Darroch NRFA' to=2026-12-09T16:00:00
+    tethys-only c4d9e5ca53dea1d600ded2f2 ref='Wither Hills NRFA' name='Wither Hills NRFA' to=2026-12-09T16:00:00
+    tethys-only c6e03f2095e99795f300482e ref='St Arnaud NRFA' name='St Arnaud NRFA' to=2026-12-09T16:00:00
+    tethys-only d0f92aaf841ad0fda589a644 ref='Lake Elterwater Climate' name='Lake Elterwater Climate' to=2026-12-09T15:00:00
+    tethys-only d2fe3fcadae8cab9efaa0dfb ref='Blenheim Research EWS' name='Blenheim Research EWS' to=2026-12-08T18:00:00
+    tethys-only ebc3de19fc12a596b82d2144 ref='Awatere Glenbrae NRFA' name='Awatere Glenbrae NRFA' to=2026-12-09T16:00:00
+    tethys-only f9906f3eb0129c6fb58f5594 ref='Ward NRFA' name='Ward NRFA' to=2026-12-09T16:00:00
+    forecast input 61db272570e166386a821407 (Top Valley at Staircase Ridge, tethys to 2026-12-09T15:00:00): fed
+    forecast input 01c17960687a274479981ecc (Branch at Branch Recorder, tethys to 2026-12-09T15:00:00): fed
+    forecast input 42f0b4218bf7fe077361ca19 (None, tethys to None): NOT IN ENVLIB
+--- mdc streamflow last_value: envlib 2ca637f1a279c0a7734897ca 25 stations, tethys fa9d1b5601797f042f19e8c6 30; both 25, tethys-only 5, envlib-only 0, name differs 0
+    tethys-only 01ba987f242944e4066ae1f2 ref='Awatere River at River Mouth' name='Awatere River at River Mouth' to=2026-06-21T20:00:00
+    tethys-only 448cbc487574901984bea949 ref='Wairau River at Dip Flat' name='Wairau River at Dip Flat' to=2026-12-09T16:00:00
+    tethys-only 511014ff9bab52d91fe33996 ref='Clarence River at Jollies' name='Clarence River at Jollies' to=2026-12-09T16:00:00
+    tethys-only 8483e2e30dcd936f816f5212 ref='Pelorus River at Bryants' name='Pelorus River at Bryants' to=2026-12-09T16:00:00
+    tethys-only 9f9da20cf13cac90cae7f9ac ref='Acheron River at Clarence' name='Acheron River at Clarence' to=2026-12-09T16:00:00

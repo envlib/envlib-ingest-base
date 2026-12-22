@@ -1,0 +1,6 @@
+streamflow: live 18 stations, local 18; hours 2026-10-17T00:00:00.000000..2026-12-09T01:00:00.000000; 22687 live values; differ 0; only live []; only local []
+gage_height: live 32 stations, local 33; hours 2026-10-17T00:00:00.000000..2026-12-09T01:00:00.000000; 39284 live values; differ 0; only live ['a654866890fa4a4f6313f0f8']; only local ['1a833e859dcb6b57a37390f5', '3e314d640f8656f4a
+precipitation: live 31 stations, local 31; hours 2026-10-17T00:00:00.000000..2026-12-09T01:00:00.000000; 37448 live values; differ 0; only live []; only local []
+streamflow_15min: live 18 stations, local 18; hours 2026-10-17T00:00:00.000000..2026-12-09T01:45:00.000000; 90749 live values; differ 0; only live []; only local []
+gage_height_15min: live 30 stations, local 31; hours 2026-10-17T00:00:00.000000..2026-12-09T01:45:00.000000; 146962 live values; differ 0; only live ['a654866890fa4a4f6313f0f8']; only local ['1a833e859dcb6b57a37390f5', '3e314d640f
+FAIL

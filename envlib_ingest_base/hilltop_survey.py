@@ -85,7 +85,8 @@ def _measurement_rows(src, site_name) -> list | None:
     hooks = dict(kw.pop('hooks', None) or {})
     prior = hooks.get('response')
     hooks['response'] = ([prior] if callable(prior) else list(prior or [])) + [_raise_for_status]
-    ml = web_service.measurement_list(src.base_url, src.hts, site_name, timeout=src.timeout, hooks=hooks, **kw)
+    ml = src._call(web_service.measurement_list, src.base_url, src.hts, site_name, timeout=src.timeout, hooks=hooks,
+                   **kw)  # fmt: skip
     if ml.empty:
         return None
     keep = ('MeasurementName', 'DataType', 'TSType', 'Interpolation', 'Units', 'From', 'To')
@@ -109,8 +110,8 @@ def _save(store, mls) -> None:
 def _site_list(src, measurement=None) -> dict:
     """``{SiteName: {SiteID, DataLicense, RecordingAuthority1}}`` from one SiteList, of every site or of those
     serving ``measurement``."""
-    sl = src.ht.get_site_list(location='LatLong', measurement=measurement, site_parameters=list(SITE_FIELDS),
-                              convert=False)  # fmt: skip
+    sl = src._call(src.ht.get_site_list, location='LatLong', measurement=measurement,
+                   site_parameters=list(SITE_FIELDS), convert=False)  # fmt: skip
     return {r['SiteName']: {k: _text(r.get(k)) for k in SITE_FIELDS} for r in sl.to_dict('records')}
 
 
@@ -218,8 +219,8 @@ def survey(src: hilltop.HilltopSource, work_dir, *, active_days=30, sample_sites
                 if name in fetched_at:
                     entry['newest_lag_min'][name] = round((fetched_at[name] - end).total_seconds() / 60, 1)
                 try:
-                    df = src.ht.get_data(name, m, from_date=str(end - pd.Timedelta(hours=sample_hours)),
-                                         to_date=str(end), raise_errors=True)  # fmt: skip
+                    df = src._call(src.ht.get_data, name, m, from_date=str(end - pd.Timedelta(hours=sample_hours)),
+                                   to_date=str(end), raise_errors=True)  # fmt: skip
                     entry['sampled_intervals_s'][name] = _modal_interval_s(df['Time']) if not df.empty else None
                     if incremental:  # tips logged as events, or slot totals; None for a dry sample (cannot judge)
                         entry['sampled_event_share'][name] = None if df.empty else event_share(
@@ -263,7 +264,7 @@ def _clock_window(src, site, m, at) -> dict:
     50 min longer than the modal spacing: an hour skipped), 'continuous', or 'not testable' (too few readings)."""
     h = pd.Timedelta(hours=CLOCK_WINDOW_H)
     try:
-        df = src.ht.get_data(site, m, from_date=str(at - h), to_date=str(at + h), raise_errors=True)
+        df = src._call(src.ht.get_data, site, m, from_date=str(at - h), to_date=str(at + h), raise_errors=True)
     except Exception as e:  # no data in the window (or an error): this site cannot show the change
         return {'at': str(at), 'n': 0, 'verdict': 'not testable', 'error': str(e)[:120]}
     t = df['Time'].to_numpy().astype('datetime64[s]').astype('int64') if not df.empty else np.empty(0, 'int64')

@@ -1,0 +1,4 @@
+silences between readings: {'<=5min': 712961, '5-10min': 8589, '10-60min': 57, '1-3h': 3, '>3h': 44}
+intervals stored: {'1h@3h': 59075, '10min@3h': 354446, '10min@10min': 354308, '10min@6min': 345719}
+mm stored: {'1h@3h': 10940.0, '10min@3h': 10940.0, '10min@10min': 10938.5, '10min@6min': 10856.0}
+10-min intervals per stored hour at 3h: 6.0

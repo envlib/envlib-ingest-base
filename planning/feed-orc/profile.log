@@ -1,0 +1,10 @@
+===== orc / orc-env
+  f000f88185bd8c0711736973 Otago Regional Council       precipitation  raw_data     1H    cumulative   versions=['2022-05-01T00:00:00'] to=2026-12-22T00:00:00 enc={'scale_factor': 0.1, 'dtype': 'int16', '_FillValue': -99}
+  d8eb2030617181434372a51d Otago Regional Council       streamflow     last_value   None  instantaneous versions=['2022-05-01T00:00:00'] to=2026-12-22T00:00:00 enc={'scale_factor': 0.0001, 'dtype': 'int32', '_FillValue': -9999}
+  85316aa3edfc6ee9cf517644 Otago Regional Council       streamflow     raw_data     1H    mean         versions=['2022-05-01T00:00:00'] to=2026-12-22T00:00:00 enc={'scale_factor': 0.0001, 'dtype': 'int32', '_FillValue': -9999}
+  envlib: 3 datasets
+    ac46f65a65a725e2d0050393 streamflow 10min time_end 2026-12-22T00:10:00Z
+    c94cb87c7a72cab23d7c178e precipitation 1h time_end 2026-12-21T23:00:00Z
+    de9d50540eaa20e0cfcc5626 streamflow 1h time_end 2026-12-21T23:00:00Z
+  -- precipitation raw_data ('precipitation', '1h'): envlib c94cb87c7a72cab23d7c178e 38, tethys f000f88185bd8c0711736973 38 @ 2022-05-01T00:00:00; both 38, tethys-only 0 (0 active), envlib-only 0, name differs 0
+  -- streamflow raw_data ('streamflow', '1h'): envlib de9d50540eaa20e0cfcc5626 35, tethys 85316aa3edfc6ee9cf517644 35 @ 2022-05-01T00:00:00; both 35, tethys-only 0 (0 active), envlib-only 0, name differs 0

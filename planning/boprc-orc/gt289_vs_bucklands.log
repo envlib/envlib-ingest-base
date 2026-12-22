@@ -1,0 +1,9 @@
+dims ('point', 'time')
+hours both hold: 1436 (2026-10-22T02 .. 2026-12-20T23)
+totals: GT289 114.5 mm, Bucklands 173.2 mm
+hours wet at either: 166; wet at both: 89; equal within 0.1 mm among wet hours: 5
+correlation of hourly totals: 0.591
+  GT289 shifted -2 h: correlation 0.294
+  GT289 shifted -1 h: correlation 0.375
+  GT289 shifted +1 h: correlation 0.435
+  GT289 shifted +2 h: correlation 0.314

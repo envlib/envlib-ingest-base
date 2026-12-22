@@ -1,0 +1,20 @@
+===== wcrc / west-coast-env
+  7f68e540eff6cfc80f5dc7e5 West Coast Regional Council  precipitation  raw_data     1H    cumulative   versions=['2024-01-30T00:00:00'] to=2026-12-17T22:00:00 enc={'scale_factor': 0.1, 'dtype': 'int16', '_FillValue': -99}
+  616eef462ffa00ac4e051622 West Coast Regional Council  precipitation  raw_data     24H   cumulative   versions=['2024-01-30T00:00:00'] to=2026-12-17T12:00:00 enc={'scale_factor': 0.1, 'dtype': 'int16', '_FillValue': -99}
+  9eceee2378cf3f08de24e98c West Coast Regional Council  streamflow     last_value   None  instantaneous versions=['2024-01-30T00:00:00'] to=2026-12-17T22:00:00 enc={'scale_factor': 0.0001, 'dtype': 'int32', '_FillValue': -9999}
+  f3d4b21596f0fd1fdb23ca7a West Coast Regional Council  streamflow     raw_data     1H    mean         versions=['2024-01-30T00:00:00'] to=2026-12-17T22:00:00 enc={'scale_factor': 0.0001, 'dtype': 'int32', '_FillValue': -9999}
+  3ad0899c387696d83021dd92 West Coast Regional Council  streamflow     raw_data     24H   mean         versions=['2024-01-30T00:00:00'] to=2026-12-17T12:00:00 enc={'scale_factor': 0.0001, 'dtype': 'int32', '_FillValue': -9999}
+  envlib: 5 datasets
+    1bd1f1d589a14d39ef829c88 precipitation 1h time_end 2026-12-17T22:00:00Z
+    287da3c38eabac0f5bdac268 gage_height 15min time_end 2026-12-17T22:00:00Z
+    63d31d9fdfcf67b4438319eb gage_height 1h time_end 2026-12-17T22:00:00Z
+    65bdc9ab825829f674c43135 streamflow 15min time_end 2026-12-17T23:00:00Z
+    9f772be5bd3deea5ba5adc7c streamflow 1h time_end 2026-12-17T22:00:00Z
+  -- precipitation raw_data ('precipitation', '1h'): envlib 1bd1f1d589a14d39ef829c88 31, tethys 7f68e540eff6cfc80f5dc7e5 35 @ 2024-01-30T00:00:00; both 31, tethys-only 4 (3 active), envlib-only 0, name differs 0
+     stops: 58c2f477d7a041b50e8c58c4 ref='Pigeon Creek CWS' 'Pigeon Creek CWS'
+     stops: 680cbfb1cd470f5c3898caca ref='Young North Branch at the Dam' 'Young North Branch at the Dam'
+     stops: 6caf7170a710d2d4cbe421df ref='Butchers Ck @ Butchers Gully' 'Butchers Ck @ Butchers Gully'
+  -- streamflow raw_data ('streamflow', '1h'): envlib 9f772be5bd3deea5ba5adc7c 18, tethys f3d4b21596f0fd1fdb23ca7a 15 @ 2024-01-30T00:00:00; both 15, tethys-only 0 (0 active), envlib-only 3, name differs 0
+     new to tethys: 5b7de677e82af88dd24274af '703' 'Arnold Rv @ Moana'
+     new to tethys: 852e5e86ec965e0f204e42b6 '1994' 'Maruia Rv @ Lower Maruia Br'
+     new to tethys: 97f11ce526d7f3d223cf94aa '549' 'Hokitika Rv @ Kaniere Br'

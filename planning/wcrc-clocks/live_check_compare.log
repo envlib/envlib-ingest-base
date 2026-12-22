@@ -1,0 +1,7 @@
+gdc: 0.13.0 vs 0.14.0: datasets same True, refusals same True, clock alarms [], other alarms same True; stations {'streamflow': 40, 'gage_height': 54, 'precipitation': 76, 'streamflow_10min': 29, 'gage_height_10min': 33, 'precipitation_10min': 57}
+mdc: 0.13.0 vs 0.14.0: datasets same True, refusals same True, clock alarms [], other alarms same True; stations {'streamflow': 36, 'gage_height': 50, 'precipitation': 30, 'streamflow_10min': 25, 'gage_height_10min': 32}
+gwrc: 0.13.0 vs 0.14.0: datasets same True, refusals same True, clock alarms [], other alarms same True; stations {'streamflow': 114, 'gage_height': 197, 'precipitation': 147, 'streamflow_15min': 48, 'gage_height_15min': 74}
+tdc: 0.13.0 vs 0.14.0: datasets same True, refusals same True, clock alarms [], other alarms same True; stations {'streamflow': 79, 'gage_height': 116, 'precipitation': 114, 'streamflow_10min': 38, 'gage_height_10min': 42}
+trc: 0.13.0 vs 0.14.0: datasets same True, refusals same True, clock alarms [], other alarms same True; stations {'streamflow': 52, 'gage_height': 57, 'precipitation': 32, 'streamflow_10min': 50, 'gage_height_10min': 54, 'precipitation_10min': 30}
+es: 0.13.0 vs 0.14.0: datasets same True, refusals same True, clock alarms [], other alarms same True; stations {'streamflow': 72, 'gage_height': 85, 'precipitation': 109, 'streamflow_10min': 48, 'gage_height_10min': 51, 'precipitation_10min': 41}
+PASS

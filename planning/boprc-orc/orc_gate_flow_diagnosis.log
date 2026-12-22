@@ -1,0 +1,5 @@
+EM145: 8636 readings in both the probe copy and the cache; 4116 differ
+   the probe copy's hourly means against tethys: 160 hours, median difference 0.00080
+EX666: 164 hours; tethys reproduced by its own method within 1e-4 at 151 (max abs 0.00158); envlib against tethys within 1e-4 at 27 (max abs 0.00460)
+EM759: 164 hours; tethys reproduced by its own method within 1e-4 at 164 (max abs 0.00005); envlib against tethys within 1e-4 at 150 (max abs 0.35760)
+EM131: 164 hours; tethys reproduced by its own method within 1e-4 at 164 (max abs 0.00005); envlib against tethys within 1e-4 at 162 (max abs 0.00010)

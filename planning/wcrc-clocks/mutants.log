@@ -1,0 +1,22 @@
+unmutated: exit 0: 33 passed, 1 warning in 0.80s
+  caught  entry boundary exclusive: 1 failed, 1 warning in 0.59s
+  caught  repeated hour kept: 1 failed, 2 passed, 1 warning in 0.53s
+  caught  dropped before the first entry: 1 failed, 1 warning in 0.58s
+  caught  record trims before correcting: 1 failed, 13 passed, 1 warning in 0.59s
+  caught  request start not shifted: 1 failed, 15 passed, 1 warning in 0.63s
+  caught  cache window ends at now: 1 failed, 16 passed, 1 warning in 0.66s
+  caught  only the future readings dropped: 1 failed, 17 passed, 1 warning in 0.68s
+  caught  zero exemption on every series: 1 failed, 20 passed, 1 warning in 0.73s
+  caught  zero exemption on every event series (code-1 finding 4): 1 failed, 20 passed, 1 warning in 0.70s
+  caught  no future alarm in check: 1 failed, 24 passed, 1 warning in 0.74s
+  caught  check alarms on a named heartbeat site: 1 failed, 26 passed, 1 warning in 0.78s
+  caught  record has no future rule (code-1 finding 3): 1 failed, 27 passed, 1 warning in 0.83s
+  caught  heartbeat zeros not ignored in record: 1 failed, 27 passed, 1 warning in 0.82s
+  caught  make_adapter drops the table (code-1 finding 5): 1 failed, 29 passed, 1 warning in 0.84s
+  caught  make_adapter drops the named heartbeats: 1 failed, 29 passed, 1 warning in 0.84s
+  caught  cache command window ends at now (code-1 finding 5): 1 failed, 30 passed, 1 warning in 0.84s
+  caught  a zoned stamp accepted (code-1 finding 7): 1 failed, 8 passed, 1 warning in 0.54s
+  caught  no upper bound on the check's lead: 1 failed, 25 passed, 1 warning in 0.76s
+  caught  no clock config problem: 1 failed, 31 passed, 1 warning in 0.84s
+  caught  no drain after the dataset loop: 1 failed, 32 passed, 1 warning in 0.84s
+ALL CAUGHT

@@ -1,0 +1,142 @@
+== orc: GetDataAvailability 6627 offerings, 7862875 bytes, 1.7 s
+   keys of an entry: ['featureOfInterest', 'formatDescriptor', 'observedProperty', 'offering', 'phenomenonTime', 'procedure']
+   GetFeatureOfInterest 1781 features, 415002 bytes, 1.3 s; first coordinate is a NZ latitude at 1773, a NZ longitude at 0, neither at 8
+   a feature: keys ['geometry', 'identifier', 'name'], geometry {'type': 'Point', 'coordinates': [-45.0790977580992, 169.177694070117]}, crs None
+   offerings per parameter.label (active = phenomenonTime end within 30 days; the old extraction says that end can be wrong):
+     E-Coli MPN.LabData: 251 offerings, 0 active
+     Ammoniacal Nitrogen.LabData: 242 offerings, 0 active
+     Dissolved Reactive Phosphorus.LabData: 242 offerings, 0 active
+     pH.LabData: 241 offerings, 0 active
+     Nitrate Nitrogen.LabData: 239 offerings, 0 active
+     Nitrite/Nitrate Nitrogen.LabData: 238 offerings, 0 active
+     Total Nitrogen.LabData: 234 offerings, 0 active
+     Nitrite Nitrogen.LabData: 231 offerings, 0 active
+     Cond.LabData: 223 offerings, 0 active
+     Total Phosphorus.LabData: 200 offerings, 0 active
+     Dissolved Inorganic Nitrogen.LabData: 171 offerings, 0 active
+     pH.FieldData: 171 offerings, 0 active
+     Chloride.LabData: 166 offerings, 0 active
+     Cond.FieldData: 148 offerings, 11 active
+     Turbidity (ISO).Master: 137 offerings, 0 active
+     Sulphate.LabData: 131 offerings, 0 active
+     Clarity Calculated.Master: 130 offerings, 0 active
+     Total Suspended Solids.LabData: 130 offerings, 0 active
+     Turbidity (ISO).LabData: 126 offerings, 0 active
+     QMCI.Master: 122 offerings, 0 active
+     Alkalinity (HCO3).LabData: 115 offerings, 0 active
+     Static Water Level.FieldData: 111 offerings, 0 active
+     TaxaRichness.Master: 105 offerings, 0 active
+     %EPT Taxa.Master: 105 offerings, 0 active
+     MCI.LabData: 104 offerings, 0 active
+     ASPM.LabData: 102 offerings, 0 active
+     QMCI.LabData: 101 offerings, 0 active
+     SQMCI.LabData: 101 offerings, 0 active
+     Total Organic Nitrogen.LabData: 96 offerings, 0 active
+     Total Hardness.LabData: 95 offerings, 0 active
+     Iron Dissolved.LabData: 88 offerings, 0 active
+     Manganese Dissolved.LabData: 88 offerings, 0 active
+     Calcium Dissolved.LabData: 88 offerings, 0 active
+     Carbonate Alkalinity.LabData: 84 offerings, 0 active
+     Water Temp.FieldData: 82 offerings, 0 active
+     Alkalinity Total.LabData: 80 offerings, 0 active
+     Arsenic Dissolved.LabData: 77 offerings, 0 active
+     Ion Balance.LabData: 76 offerings, 0 active
+     Total Anions.LabData: 71 offerings, 0 active
+     Total Cations.LabData: 71 offerings, 0 active
+     Fluoride.LabData: 70 offerings, 0 active
+     Free carbon dioxide.LabData: 69 offerings, 0 active
+     Magnesium Dissolved.LabData: 66 offerings, 0 active
+     Sodium Dissolved.LabData: 62 offerings, 0 active
+     Copper Dissolved.LabData: 60 offerings, 0 active
+     Potassium Dissolved.LabData: 59 offerings, 0 active
+     Zinc Dissolved.LabData: 54 offerings, 0 active
+     Lead Dissolved.LabData: 54 offerings, 0 active
+     Alkalinity Bicarbonate (CaCO3).LabData: 49 offerings, 0 active
+     Cadmium Dissolved.LabData: 47 offerings, 0 active
+     Rainfall.Master: 41 offerings, 39 active
+     Chlorophyll a per area.LabData: 35 offerings, 0 active
+     Discharge.Master: 35 offerings, 34 active
+     Rainfall.Master-Hourly: 26 offerings, 25 active
+     Chlorophyll a.LabData: 23 offerings, 0 active
+     Air Temp.HourlyAverage: 21 offerings, 7 active
+     Air Temp.MonthlyAverage: 21 offerings, 7 active
+     Wind Vel.MonthlyAverage: 19 offerings, 7 active
+     PM 10.LAWA.DailyAverage: 16 offerings, 4 active
+     PM 10.LAWA.HourlyAverage: 16 offerings, 4 active
+     PM 10.LAWA.MonthlyAverage: 16 offerings, 4 active
+     Wind Vel.Master: 11 offerings, 5 active
+     Wind Vel.HourlyAverage: 9 offerings, 7 active
+     Enterococci MPN.LabData: 8 offerings, 0 active
+     PM 10.LAWA.AnnualAverage: 8 offerings, 4 active
+     Enterococci.LabData: 8 offerings, 0 active
+     Secchi depth.FieldData: 7 offerings, 0 active
+     PM 2\.5.LAWA.DailyAverage: 6 offerings, 2 active
+     PM 2\.5.LAWA.HourlyAverage: 6 offerings, 2 active
+     PM 2\.5.LAWA.MonthlyAverage: 5 offerings, 2 active
+     Cond.Master: 4 offerings, 1 active
+     Soil Moisture.Master_5cm: 4 offerings, 4 active
+     Cond.Historical: 3 offerings, 0 active
+     E-Coli MPN.Master: 3 offerings, 0 active
+     Soil Moisture.Master_30cm: 3 offerings, 3 active
+     Soil Moisture.Master_10cm: 3 offerings, 3 active
+     PM 10.Master.10Min.T640X.OLD: 3 offerings, 0 active
+     Soil Moisture.Master_20cm: 3 offerings, 3 active
+     Soil Moisture.Master_40cm: 3 offerings, 3 active
+     Faecal Coliforms.LabData: 2 offerings, 0 active
+     Cond.Telemetry: 2 offerings, 2 active
+     PM 10.Master.Daily.T640X: 2 offerings, 0 active
+     Clarity Calculated.FromFNU: 2 offerings, 0 active
+     Wind Vel.Master.Hourly: 2 offerings, 0 active
+     O2 (Dis).Master: 2 offerings, 2 active
+     Soil Moisture.Master_50cm: 2 offerings, 2 active
+     Dis Oxygen Sat.Master: 2 offerings, 2 active
+     PM 2\.5.LAWA.AnnualAverage: 1 offerings, 1 active
+     Percent EPT taxa (excl\. Hydroptilidae).Master: 1 offerings, 0 active
+     Number of EPT taxa (excl\. Hydroptilidae).Master: 1 offerings, 0 active
+     Total Suspended Solids.Hydrotel.Trios: 1 offerings, 1 active
+     PM 10.Master.Hourly.T640X.OLD: 1 offerings, 0 active
+     PM 10.Master.Daily.T640X.OLD: 1 offerings, 0 active
+     PM 10.Master.T640: 1 offerings, 1 active
+     Cond.HistoricalTelemetry: 1 offerings, 0 active
+     PM 10.Master.Hourly.T640X: 1 offerings, 0 active
+     Wind Vel.Historical: 1 offerings, 0 active
+     Percent EPT taxa (excl\. Hydroptilidae).LabData: 1 offerings, 0 active
+     PM 10.PM10-MonthlyAverage: 1 offerings, 0 active
+     PM 10.PM10-DailyAverage: 1 offerings, 0 active
+     PM 10.PM10-HourlyAverage: 1 offerings, 0 active
+     PM 10.Master.Hourly: 1 offerings, 0 active
+     PM 10.Master.Daily: 1 offerings, 0 active
+     PM 10.PM10-AnnualAverage: 1 offerings, 0 active
+     Total Suspended Solids.HistoricalTelemetry.Trios: 1 offerings, 0 active
+     Turbidity.Master: 1 offerings, 0 active
+     SQMCI.Master: 1 offerings, 0 active
+     Wind Vel.Master.EBAM: 1 offerings, 0 active
+     Air Temp.Master.EBAM: 1 offerings, 0 active
+     PM 10.Master.Daily.EBAM: 1 offerings, 0 active
+     Soil Moisture.Master.VMean: 1 offerings, 0 active
+     QMCI.Logger: 1 offerings, 0 active
+     PM 2\.5.LAWA.MonthyAverage: 1 offerings, 0 active
+     Clarity Calculated.FromNTU: 1 offerings, 0 active
+     Turbidity (ISO).FieldData: 1 offerings, 0 active
+     Soil Moisture.Master.20cm: 1 offerings, 1 active
+     Air Temp.Master: 1 offerings, 0 active
+     Soil Moisture.Master.40cm: 1 offerings, 1 active
+     Turbidity (ISO).Master2: 1 offerings, 0 active
+     Soil Moisture.Master.30cm: 1 offerings, 1 active
+     Soil Moisture.Master.10cm: 1 offerings, 1 active
+     PM 2\.5.HourlyAverage: 1 offerings, 0 active
+     Cond.Hydrotel: 1 offerings, 1 active
+     Discharge.Hydrotel.NIWA: 1 offerings, 1 active
+     pH.Master: 1 offerings, 1 active
+     Wind Dir.HourlyAverage: 1 offerings, 1 active
+     Wind Dir.Telemetry.WXT536: 1 offerings, 0 active
+     Soil Moisture.Master.50cm: 1 offerings, 1 active
+     pH.Telemetry: 1 offerings, 1 active
+   flow Discharge.Master@EM131: 852 values in 1 objects, 4.0 s; median interval 5.0 min, max gap 5.0 min, newest 63.8 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Discharge', 'definition': 'Discharge', 'type': 'quantity', 'uom': 'm^3/s'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   flow Discharge.Hydrotel.NIWA@EM287: 861 values in 1 objects, 3.8 s; median interval 5.0 min, max gap 5.0 min, newest 18.8 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Discharge', 'definition': 'Discharge', 'type': 'quantity', 'uom': 'm^3/s'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   flow Discharge.Master@EM136: 861 values in 1 objects, 3.7 s; median interval 5.0 min, max gap 5.0 min, newest 18.8 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Discharge', 'definition': 'Discharge', 'type': 'quantity', 'uom': 'm^3/s'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   flow Discharge.Master@EM140: 850 values in 1 objects, 3.8 s; median interval 5.0 min, max gap 20.0 min, newest 43.8 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Discharge', 'definition': 'Discharge', 'type': 'quantity', 'uom': 'm^3/s'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   rain Rainfall.Master-Hourly@EM131: 72 values in 1 objects, 3.8 s; median interval 60.0 min, max gap 60.0 min, newest 18.8 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Rainfall', 'definition': 'Rainfall', 'type': 'quantity', 'uom': 'mm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   rain Rainfall.Master@EM131: 72 values in 1 objects, 3.9 s; median interval 60.0 min, max gap 60.0 min, newest 78.8 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Rainfall', 'definition': 'Rainfall', 'type': 'quantity', 'uom': 'mm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   rain Rainfall.Master@EM161: 861 values in 1 objects, 3.8 s; median interval 5.0 min, max gap 5.0 min, newest 18.8 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Rainfall', 'definition': 'Rainfall', 'type': 'quantity', 'uom': 'mm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']
+   rain Rainfall.Master@EM287: 858 values in 1 objects, 3.7 s; median interval 5.0 min, max gap 5.0 min, newest 78.8 min old; stamp suffixes ['.000Z']; uom ["[{'name': 'phenomenonTime', 'definition': 'http://www.opengis.net/def/property/OGC/0/PhenomenonTime', 'type': 'time', 'uom': 'http://www.opengis.net/def/uom/ISO-8601/0/Gregorian'}, {'name': 'Rainfall', 'definition': 'Rainfall', 'type': 'quantity', 'uom': 'mm'}]"]; result keys ['fields', 'values']; observation keys ['featureOfInterest', 'observableProperty', 'phenomenonTime', 'procedure', 'result', 'resultTime', 'type']

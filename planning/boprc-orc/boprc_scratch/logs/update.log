@@ -1,0 +1,4 @@
+23:11:47 INFO UPDATE run: publishing from 2026-12-20T17:00:00.000000 (raw from 2026-12-20T15:00:00.000000)
+23:13:52 INFO streamflow: 24 stations merged; {'new_stations': 0, 'new_steps': 1, 'written_block': 6, 'gap_steps': 0, 'qc_rejected': 0, 'anc_qc_rejected': 0, 'new_rows_for_existing_refs': 0, 'dropped_before_axis': 0, 'prepended_steps': 0, 'kept_existing': 0, 'kept_existing_differs': 0}
+23:16:35 INFO gage_height: 27 stations merged; {'new_stations': 0, 'new_steps': 0, 'written_block': 6, 'gap_steps': 0, 'qc_rejected': 0, 'anc_qc_rejected': 0, 'new_rows_for_existing_refs': 0, 'dropped_before_axis': 0, 'prepended_steps': 0, 'kept_existing': 0, 'kept_existing_differs': 0}
+23:20:07 INFO precipitation: 51 stations merged; {'new_stations': 0, 'new_steps': 0, 'written_block': 6, 'gap_steps': 0, 'qc_rejected': 0, 'anc_qc_rejected': 0, 'new_rows_for_existing_refs': 0, 'dropped_before_axis': 0, 'prepended_steps': 0, 'kept_existing': 0, 'kept_existing_differs': 0}

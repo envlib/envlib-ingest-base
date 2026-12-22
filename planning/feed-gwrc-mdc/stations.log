@@ -1,0 +1,489 @@
+===== gwrc: 5 envlib datasets
+  3bd2c79199f2ee0adeecfb6c precipitation 1h time_end 2026-12-09T04:00:00Z modified_at 2026-12-09T05:43:39Z
+  3f5be7005ec734ca6a290560 streamflow 15min time_end 2026-12-09T05:00:00Z modified_at 2026-12-09T05:44:04Z
+  766cda9718f8315575cbf3e7 streamflow 1h time_end 2026-12-09T04:00:00Z modified_at 2026-12-09T05:33:31Z
+  90d6f897a1bfb3bf2742d719 gage_height 1h time_end 2026-12-09T04:00:00Z modified_at 2026-12-09T05:37:26Z
+  b8e419f3dab7ae57c3d6b831 gage_height 15min time_end 2026-12-09T05:15:00Z modified_at 2026-12-09T05:44:29Z
+--- gwrc streamflow 1H: envlib 766cda9718f8315575cbf3e7 49 stations, tethys ee7644458ed666c7d2937115 56; both 49, tethys-only 7, envlib-only 0, name differs 49
+    tethys-only 0a8a829440f5539df40a2e56 ref='Hutt River at Birchville' name='Hutt River at Birchville' to=2026-07-15T22:00:00
+    tethys-only 171879e74645ba4d44481447 ref='Tauanui River at Lake Ferry Road' name='Tauanui River at Lake Ferry Road' to=2026-02-16T09:00:00
+    tethys-only 1b2ffd002b1566c400f1de14 ref='Dock Creek at U/S Otakura Junction' name='Dock Creek at U/S Otakura Junction' to=2026-08-24T02:00:00
+    tethys-only 35db56438a3672afb4da87b8 ref='Waingawa River at Kaituna' name='Waingawa River at Kaituna' to=2026-07-08T01:00:00
+    tethys-only 45c12608cd91c93fd577d675 ref='Tauanui River at Gorge' name='Tauanui River at Gorge' to=2026-03-17T01:00:00
+    tethys-only 59d011312460a57f84eed666 ref='Turanganui at Whakatomotomo Road End' name='Turanganui at Whakatomotomo Road End' to=2026-03-18T16:00:00
+    tethys-only b7f77f31ac560e36843c3259 ref='Floodway at Jenkins Dip' name='Floodway at Jenkins Dip' to=2026-10-18T23:00:00
+    name ('05801d1216b69518cd723b80', 'Papawai Stream at U/S Oxi Pond Confl', 'Papawai Stream at U/S Oxi Pond Confl', '1096', None)
+    name ('18197ea72d8ee728921145d7', 'Pakuratahi River at Truss Bridge', 'Pakuratahi River at Truss Bridge', '1084', None)
+    name ('20fb89c05e279fafb0012ac7', 'Ruamahanga River at Mt Bruce', 'Ruamahanga River at Mt Bruce', '1506', None)
+    name ('217d20876c879ed81e4584de', 'Ruamahanga River at Gladstone Bridge', 'Ruamahanga River at Gladstone Bridge', '1500', None)
+    name ('26661a72e8f0b0fd5df7b000', 'Orongorongo River at Truss Bridge', 'Orongorongo River at Truss Bridge', '978', None)
+    name ('2deeae405216dcb61b421c8f', 'Parkvale Tributary at Lowes Reserve', 'Parkvale Tributary at Lowes Reserve', '1140', None)
+    name ('3fb1cb33830043ff8980a7a8', 'Hutt River at Birchville', 'Hutt River at Birchville', '434', None)
+    name ('43f6346edb03e92f23d741ec', 'Waipoua River at Colombo Rd Bridge', 'Waipoua River at Colombo Rd Bridge', '2630', None)
+    name ('4694108a78b234c9775bc2c7', 'Waingawa River at Kaituna', 'Waingawa River at Kaituna', '2559', None)
+    name ('4eb815a641d79a4ab8de6f7d', 'Waitohu Stream at Water Supply Intake', 'Waitohu Stream at Water Supply Intake', '2666', None)
+    name ('4eeb395e0fe6beb35bc2670c', 'Ruamahanga River at Wardells', 'Ruamahanga River at Wardells', '1521', None)
+    name ('51fe7620f57b093ed8299c00', 'Hutt River at Taita Gorge', 'Hutt River at Taita Gorge', '491', None)
+    name ('5aca29f2f5321f358aa28ec5', 'Floodway at Oporua', 'Floodway at Oporua', '298', None)
+    name ('65ae5a58ba45ae20cf4b6d0f', 'Mangaroa River at Te Marua', 'Mangaroa River at Te Marua', '741', None)
+    name ('68418c5e53c2d45dcf91cfd8', 'Booths Creek at Andersons Line', 'Booths Creek at Andersons Line', '117', None)
+    name ('7d1d487943a06f063f149d17', 'Parkvale Stream at Renalls Weir', 'Parkvale Stream at Renalls Weir', '1136', None)
+    name ('7e8f00a76d8b62902488c8a0', 'Akatarawa River at Cemetery', 'Akatarawa River at Cemetery', '47', None)
+    name ('7eb126e7a43d406158a4b8bc', 'Taueru River at Te Weraiti', 'Taueru River at Te Weraiti', '2359', None)
+    name ('82d4674cab4dbdffd4686134', 'Ashbys Stream at Ashbys Road Culvert', 'Ashbys Stream at Ashbys Road Culvert', '2900', None)
+    name ('86ad2a5ed69285bbfc73ebe0', 'Hutt River at Kaitoke Weir', 'Hutt River at Kaitoke Weir', '458', None)
+    name ('87355dd1c6b074e93f775669', 'Wainui Stream at QE Park Campground', 'Wainui Stream at QE Park Campground', '14007', None)
+    name ('8a96b5fd3450fef1df02fc95', 'Kopuaranga River at Stuarts', 'Kopuaranga River at Stuarts', '601', None)
+    name ('8dad4022a2f5ba118aad577c', 'Waiohine River at Gorge', 'Waiohine River at Gorge', '2609', None)
+    name ('99c2aa1cce580601476dc6a6', 'Ruamahanga River at Waihenga Bridge', 'Ruamahanga River at Waihenga Bridge', '1518', None)
+    name ('9b387630fe77a6d2bd3cb5ae', 'Huangarua at Hautotara', 'Huangarua at Hautotara', '403', None)
+    name ('9ffa471dc505959db927bdef', 'Taueru River at Te Whiti Rd Bridge', 'Taueru River at Te Whiti Rd Bridge', '2360', None)
+    name ('a715148b5c96027cbf74196c', 'Wharemauku Stream at Coastlands', 'Wharemauku Stream at Coastlands', '2717', None)
+    name ('ab566586dfcab7ff554a9bcf', 'Mangaone Stream at Ratanui', 'Mangaone Stream at Ratanui', '706', None)
+    name ('abc7eb4bcf9f891c21f4ba7f', 'Floodway at Jenkins Dip', 'Floodway at Jenkins Dip', '295', None)
+    name ('b04dca655e135fc9fcbab67e', 'Horokiri Stream at Snodgrass', 'Horokiri Stream at Snodgrass', '394', None)
+    name ('b064c671a555f0f2db5e2cbe', 'Waikanae River at Water Treatment Plant', 'Waikanae River at Water Treatment Plant', '2528', None)
+    name ('b756f1d3c7e2126f46fb1de7', 'Kopuaranga at Palmers Bridge', 'Kopuaranga at Palmers Bridge', '597', None)
+    name ('bd195f9147a0f7ff08ffb734', 'Porirua Stream at Town Centre', 'Porirua Stream at Town Centre', '1203', None)
+    name ('c16e39887045699b484902fc', 'Turanganui River at Te Rata Rd Bridge', 'Turanganui River at Te Rata Rd Bridge', '11262', None)
+    name ('cb2ee09cab630b8436551f3a', 'Hutt River at Kaitoke', 'Hutt River at Kaitoke', '454', None)
+    name ('ce2c4de8c789be0af28cd7b2', 'Pauatahanui Stream at Gorge', 'Pauatahanui Stream at Gorge', '1149', None)
+    name ('d147c22534f6829b65bf43c3', 'Tauherenikau at Gorge', 'Tauherenikau at Gorge', '2368', None)
+    name ('d3994c9e3c77cdc9231d4fee', 'Wainuiomata River at Leonard Wood Park', 'Wainuiomata River at Leonard Wood Park', '2588', None)
+    name ('d609e26af8c11944b64d1018', 'Whakatikei River at Dude Ranch', 'Whakatikei River at Dude Ranch', '2688', None)
+    name ('e555a3ffd24e1df42017caec', 'Waipoua River at Mikimiki Bridge', 'Waipoua River at Mikimiki Bridge', '2634', None)
+    name ('e95576d5f14e4b0448974671', 'Waimanu Stream u/s of Chrystalls Bend', 'Waimanu Stream u/s of Chrystalls Bend', '3303', None)
+    name ('ed7c7f821302efc4ed4d26b4', 'Wainuiomata River at Manuka Track', 'Wainuiomata River at Manuka Track', '2589', None)
+    name ('ee0964459dfc3293d566d6fa', 'Pahaoa River at Hinakura', 'Pahaoa River at Hinakura', '1074', None)
+    name ('f01a53dbca9ef0fb6553fb0c', 'Mangatarere River at Gorge', 'Mangatarere River at Gorge', '758', None)
+    name ('f1d0252d8ecc7227ab640090', 'Mangatarere River at State Highway 2', 'Mangatarere River at State Highway 2', '759', None)
+    name ('f2b260ac89fc9e00e071fa1f', 'Otakura Stream at Weir', 'Otakura Stream at Weir', '1045', None)
+    name ('f5cac8eb26e501f9aed3faf5', 'Otaki River at Pukehinau', 'Otaki River at Pukehinau', '1012', None)
+    name ('fad11e854bc0f8fbe5cbee76', 'Burlings Stream at Western Lake Road', 'Burlings Stream at Western Lake Road', '3401', None)
+    name ('ff17569c2c05bea2d8d1f97a', 'Waiwhetu Stream at Whites Line East', 'Waiwhetu Stream at Whites Line East', '2675', None)
+    forecast input 51fe7620f57b093ed8299c00 (Hutt River at Taita Gorge, tethys to 2026-12-09T05:00:00): fed
+--- gwrc gage_height 1H: envlib 90d6f897a1bfb3bf2742d719 77 stations, tethys c15e34b7978c20c622aef4e4 94; both 77, tethys-only 17, envlib-only 0, name differs 77
+    tethys-only 0a8a829440f5539df40a2e56 ref='Hutt River at Birchville' name='Hutt River at Birchville' to=2026-07-15T22:00:00
+    tethys-only 171879e74645ba4d44481447 ref='Tauanui River at Lake Ferry Road' name='Tauanui River at Lake Ferry Road' to=2026-02-16T09:00:00
+    tethys-only 276cf6b77422833fd03465c3 ref='Porirua Harbour at Mana Cruising Club' name='Porirua Harbour at Mana Cruising Club' to=2026-12-09T05:00:00
+    tethys-only 35db56438a3672afb4da87b8 ref='Waingawa River at Kaituna' name='Waingawa River at Kaituna' to=2026-07-08T01:00:00
+    tethys-only 45c12608cd91c93fd577d675 ref='Tauanui River at Gorge' name='Tauanui River at Gorge' to=2026-03-17T01:00:00
+    tethys-only 59d011312460a57f84eed666 ref='Turanganui at Whakatomotomo Road End' name='Turanganui at Whakatomotomo Road End' to=2026-03-18T16:00:00
+    tethys-only 69ce387e8452ace8b42b5ad1 ref='Te Hapua Wetland at Pateke' name='Te Hapua Wetland at Pateke' to=2026-12-09T03:00:00
+    tethys-only 6dcf2367d7955e1743257c48 ref='Wairio Wetland adjacent Northern stopbank' name='Wairio Wetland adjacent Northern stopbank' to=2026-12-09T00:00:00
+    tethys-only 7d9c1da4acfb56990326a223 ref='Te Hapua Wetland at Jill and Joys' name='Te Hapua Wetland at Jill and Joys' to=2026-12-08T23:00:00
+    tethys-only 8fc84a529020d52e07408c1e ref='Wellington Harbour at Queens Wharf' name='Wellington Harbour at Queens Wharf' to=2026-12-09T05:00:00
+    tethys-only 90b146b49077f494a8115a86 ref='Tauherenikau Seep Drn at Bartons Lagoon inlet' name='Tauherenikau Seep Drn at Bartons Lagoon inlet' to=2025-12-06T04:00:00
+    tethys-only 9c02a23756c0882ab3838ce2 ref='Waipoua River at Rail Bridge' name='Waipoua River at Rail Bridge' to=2025-11-27T06:00:00
+    tethys-only aef0bd4f026f2d2cc7eaac1a ref='Parkvale Stream at Para Rd' name='Parkvale Stream at Para Rd' to=2025-11-19T00:00:00
+    tethys-only b7f77f31ac560e36843c3259 ref='Floodway at Jenkins Dip' name='Floodway at Jenkins Dip' to=2026-10-18T23:00:00
+    tethys-only d53ea90936401481f869a125 ref='Mangatarere at CDC Wetland' name='Mangatarere at CDC Wetland' to=2026-12-09T01:00:00
+    tethys-only e31af8ff77e472ca62ea7040 ref='Nga Manu Wetland at Upper Pond' name='Nga Manu Wetland at Upper Pond' to=2026-12-09T03:00:00
+    tethys-only ec11713ecbec2d7625f00c52 ref='Parkvale Stream at Park Rd' name='Parkvale Stream at Park Rd' to=2025-11-19T00:00:00
+    name ('019be63b32b78bce9481144b', 'Boggy Pond Outlet Drain at Parera Rd', 'Boggy Pond Outlet Drain at Parera Rd', '6950', None)
+    name ('05801d1216b69518cd723b80', 'Papawai Stream at U/S Oxi Pond Confl', 'Papawai Stream at U/S Oxi Pond Confl', '1096', None)
+    name ('0747c42e69b60746f981538b', 'Pounui Lagoon at Lake Onoke Outlet', 'Pounui Lagoon at Lake Onoke Outlet', '14275', None)
+    name ('18197ea72d8ee728921145d7', 'Pakuratahi River at Truss Bridge', 'Pakuratahi River at Truss Bridge', '1084', None)
+    name ('1b2ffd002b1566c400f1de14', 'Dock Creek at U/S Otakura Junction', 'Dock Creek at U/S Otakura Junction', '247', None)
+    name ('20fb89c05e279fafb0012ac7', 'Ruamahanga River at Mt Bruce', 'Ruamahanga River at Mt Bruce', '1506', None)
+    name ('217d20876c879ed81e4584de', 'Ruamahanga River at Gladstone Bridge', 'Ruamahanga River at Gladstone Bridge', '1500', None)
+    name ('26661a72e8f0b0fd5df7b000', 'Orongorongo River at Truss Bridge', 'Orongorongo River at Truss Bridge', '978', None)
+    name ('2deeae405216dcb61b421c8f', 'Parkvale Tributary at Lowes Reserve', 'Parkvale Tributary at Lowes Reserve', '1140', None)
+    name ('3ad7cb1d92fb2678757778f6', 'Donalds Creek at Flood Retention Dam', 'Donalds Creek at Flood Retention Dam', '13958', None)
+    name ('3d27b4279720c4d29adae6ba', 'Donalds Creek at SH2', 'Donalds Creek at SH2', '13957', None)
+    name ('3fb1cb33830043ff8980a7a8', 'Hutt River at Birchville', 'Hutt River at Birchville', '434', None)
+    name ('43f6346edb03e92f23d741ec', 'Waipoua River at Colombo Rd Bridge', 'Waipoua River at Colombo Rd Bridge', '2630', None)
+    name ('446c99e8f591a61f5da6e41b', 'Papawai at Benmar Orchard Culvert', 'Papawai at Benmar Orchard Culvert', '1088', None)
+    name ('4694108a78b234c9775bc2c7', 'Waingawa River at Kaituna', 'Waingawa River at Kaituna', '2559', None)
+    name ('4d8fc8800e6fe39bc2745004', 'Papawai Stream at Fabians Road', 'Papawai Stream at Fabians Road', '1093', None)
+    name ('4eb815a641d79a4ab8de6f7d', 'Waitohu Stream at Water Supply Intake', 'Waitohu Stream at Water Supply Intake', '2666', None)
+    name ('4eeb395e0fe6beb35bc2670c', 'Ruamahanga River at Wardells', 'Ruamahanga River at Wardells', '1521', None)
+    name ('5129e6e868fc3f2ddcde37aa', 'Whareama River at Hodgins', 'Whareama River at Hodgins', '14276', None)
+    name ('51fe7620f57b093ed8299c00', 'Hutt River at Taita Gorge', 'Hutt River at Taita Gorge', '491', None)
+    name ('5752cf098e7bebd6e573718c', 'Whareama River at Eastwoods/Hammond', 'Whareama River at Eastwoods/Hammond', '2711', None)
+    name ('5aca29f2f5321f358aa28ec5', 'Floodway at Oporua', 'Floodway at Oporua', '298', None)
+    name ('5fcb407d45c6ad6b0d272d67', 'Wairio Diversion at Parera Rd', 'Wairio Diversion at Parera Rd', '11388', None)
+    name ('615212e57a8485d989eb36d7', 'Huangarua River at Ponatahi Bridge', 'Huangarua River at Ponatahi Bridge', '404', None)
+    name ('625a147b1206ff635864a272', 'Hutt River at Kennedy Good Bridge', 'Hutt River at Kennedy Good Bridge', '460', None)
+    name ('65ae5a58ba45ae20cf4b6d0f', 'Mangaroa River at Te Marua', 'Mangaroa River at Te Marua', '741', None)
+    name ('68418c5e53c2d45dcf91cfd8', 'Booths Creek at Andersons Line', 'Booths Creek at Andersons Line', '117', None)
+    name ('704237d16a5a3ac6b42ffed8', 'Clarks Creek at Birchville Dam', 'Clarks Creek at Birchville Dam', '11267', None)
+    name ('71cdb863d155fd13ae08f078', 'Matthews Lagoon Outlet at Parera Rd', 'Matthews Lagoon Outlet at Parera Rd', '3599', None)
+    name ('7d1d487943a06f063f149d17', 'Parkvale Stream at Renalls Weir', 'Parkvale Stream at Renalls Weir', '1136', None)
+    name ('7e5fce3847d715b3132c62b1', 'Tinui River at Penrose Rd Bridge', 'Tinui River at Penrose Rd Bridge', '14258', None)
+    name ('7e8f00a76d8b62902488c8a0', 'Akatarawa River at Cemetery', 'Akatarawa River at Cemetery', '47', None)
+    name ('7eb126e7a43d406158a4b8bc', 'Taueru River at Te Weraiti', 'Taueru River at Te Weraiti', '2359', None)
+    name ('82d4674cab4dbdffd4686134', 'Ashbys Stream at Ashbys Road Culvert', 'Ashbys Stream at Ashbys Road Culvert', '2900', None)
+    name ('86ad2a5ed69285bbfc73ebe0', 'Hutt River at Kaitoke Weir', 'Hutt River at Kaitoke Weir', '458', None)
+    name ('87355dd1c6b074e93f775669', 'Wainui Stream at QE Park Campground', 'Wainui Stream at QE Park Campground', '14007', None)
+    name ('8a96b5fd3450fef1df02fc95', 'Kopuaranga River at Stuarts', 'Kopuaranga River at Stuarts', '601', None)
+    name ('8cb1a89d13da8ec288f757b5', 'Floodway at Hikinui Sill', 'Floodway at Hikinui Sill', '294', None)
+    name ('8dad4022a2f5ba118aad577c', 'Waiohine River at Gorge', 'Waiohine River at Gorge', '2609', None)
+    name ('96683cdfbb4c0ce7ead8e5a2', 'Abbots Creek at SH2 Bridge', 'Abbots Creek at SH2 Bridge', '3544', None)
+    name ('97ce6addf3addb93b20ab6e3', 'Waipoua River at SH2 Bridge', 'Waipoua River at SH2 Bridge', '6954', None)
+    name ('99c2aa1cce580601476dc6a6', 'Ruamahanga River at Waihenga Bridge', 'Ruamahanga River at Waihenga Bridge', '1518', None)
+    name ('9b387630fe77a6d2bd3cb5ae', 'Huangarua at Hautotara', 'Huangarua at Hautotara', '403', None)
+    name ('9ffa471dc505959db927bdef', 'Taueru River at Te Whiti Rd Bridge', 'Taueru River at Te Whiti Rd Bridge', '2360', None)
+    name ('a1c06c363bdbafe94c0f9b42', 'Mangapakeha Stream at Triangle Bridge', 'Mangapakeha Stream at Triangle Bridge', '14259', None)
+    name ('a5588bc0fc70f169c0d3491e', 'Pouaruhe U/S of Lake Onoke Western Stopbank', 'Pouaruhe U/S of Lake Onoke Western Stopbank', '11452', None)
+    name ('a715148b5c96027cbf74196c', 'Wharemauku Stream at Coastlands', 'Wharemauku Stream at Coastlands', '2717', None)
+    name ('ab566586dfcab7ff554a9bcf', 'Mangaone Stream at Ratanui', 'Mangaone Stream at Ratanui', '706', None)
+    name ('abc7eb4bcf9f891c21f4ba7f', 'Floodway at Jenkins Dip', 'Floodway at Jenkins Dip', '295', None)
+    name ('b04dca655e135fc9fcbab67e', 'Horokiri Stream at Snodgrass', 'Horokiri Stream at Snodgrass', '394', None)
+    name ('b064c671a555f0f2db5e2cbe', 'Waikanae River at Water Treatment Plant', 'Waikanae River at Water Treatment Plant', '2528', None)
+    name ('b287ed21831e5bfd4199e94d', 'Tauherenikau Seep Drn at U/S Hauroa Farm Bridge', 'Tauherenikau Seep Drn at U/S Hauroa Farm Bridge', '12730', None)
+    name ('b756f1d3c7e2126f46fb1de7', 'Kopuaranga at Palmers Bridge', 'Kopuaranga at Palmers Bridge', '597', None)
+    name ('badc6638fad55a227725b34e', 'Mawaihakona 2 Stream at St Patricks College', 'Mawaihakona 2 Stream at St Patricks College', '14311', None)
+    name ('bd195f9147a0f7ff08ffb734', 'Porirua Stream at Town Centre', 'Porirua Stream at Town Centre', '1203', None)
+    name ('beb4993430909decc43a5a3f', 'Ruamahanga River at Barrage South', 'Ruamahanga River at Barrage South', '1494', None)
+    name ('bf42e362f70a23dcf1305529', 'Waipipi Stream at Waipipi Road Culvert', 'Waipipi Stream at Waipipi Road Culvert', '11327', None)
+    name ('c16e39887045699b484902fc', 'Turanganui River at Te Rata Rd Bridge', 'Turanganui River at Te Rata Rd Bridge', '11262', None)
+    name ('c282c8b488c0812d987d59a4', 'Tinui River at Taipos/Waldron', 'Tinui River at Taipos/Waldron', '2421', None)
+    name ('c2c35b7190dbb7af7e3d15bc', 'Makoura Stream at Colombo Rd', 'Makoura Stream at Colombo Rd', '685', None)
+    name ('c38f53f50204a99753f7bc9c', 'Mangapakeha Stream at Te Maire Bridge', 'Mangapakeha Stream at Te Maire Bridge', '14260', None)
+    name ('cb2ee09cab630b8436551f3a', 'Hutt River at Kaitoke', 'Hutt River at Kaitoke', '454', None)
+    name ('ce2c4de8c789be0af28cd7b2', 'Pauatahanui Stream at Gorge', 'Pauatahanui Stream at Gorge', '1149', None)
+    name ('d147c22534f6829b65bf43c3', 'Tauherenikau at Gorge', 'Tauherenikau at Gorge', '2368', None)
+    name ('d3994c9e3c77cdc9231d4fee', 'Wainuiomata River at Leonard Wood Park', 'Wainuiomata River at Leonard Wood Park', '2588', None)
+    name ('d609e26af8c11944b64d1018', 'Whakatikei River at Dude Ranch', 'Whakatikei River at Dude Ranch', '2688', None)
+    name ('e555a3ffd24e1df42017caec', 'Waipoua River at Mikimiki Bridge', 'Waipoua River at Mikimiki Bridge', '2634', None)
+    name ('e95576d5f14e4b0448974671', 'Waimanu Stream u/s of Chrystalls Bend', 'Waimanu Stream u/s of Chrystalls Bend', '3303', None)
+    name ('ed7c7f821302efc4ed4d26b4', 'Wainuiomata River at Manuka Track', 'Wainuiomata River at Manuka Track', '2589', None)
+    name ('ee0964459dfc3293d566d6fa', 'Pahaoa River at Hinakura', 'Pahaoa River at Hinakura', '1074', None)
+    name ('f01a53dbca9ef0fb6553fb0c', 'Mangatarere River at Gorge', 'Mangatarere River at Gorge', '758', None)
+    name ('f1d0252d8ecc7227ab640090', 'Mangatarere River at State Highway 2', 'Mangatarere River at State Highway 2', '759', None)
+    name ('f2b260ac89fc9e00e071fa1f', 'Otakura Stream at Weir', 'Otakura Stream at Weir', '1045', None)
+    name ('f3dea6dc788e3415810664c7', 'Pinehaven Stream at Sunbrae', 'Pinehaven Stream at Sunbrae', '14319', None)
+    name ('f5cac8eb26e501f9aed3faf5', 'Otaki River at Pukehinau', 'Otaki River at Pukehinau', '1012', None)
+    name ('fad11e854bc0f8fbe5cbee76', 'Burlings Stream at Western Lake Road', 'Burlings Stream at Western Lake Road', '3401', None)
+    name ('ff17569c2c05bea2d8d1f97a', 'Waiwhetu Stream at Whites Line East', 'Waiwhetu Stream at Whites Line East', '2675', None)
+    forecast input 51fe7620f57b093ed8299c00 (Hutt River at Taita Gorge, tethys to 2026-12-09T05:00:00): fed
+--- gwrc precipitation 1H: envlib 3bd2c79199f2ee0adeecfb6c 77 stations, tethys 7320bc2a0ce4b9fc06e15ee6 95; both 77, tethys-only 18, envlib-only 0, name differs 77
+    tethys-only 07a152154b8bb658f9fec117 ref='NRFA at Holdsworth' name='NRFA at Holdsworth' to=2026-12-09T05:00:00
+    tethys-only 0871849d5eb7ce14ee30ce9e ref='NRFA at Tinui' name='NRFA at Tinui' to=2026-12-09T05:00:00
+    tethys-only 15563f0a15318fa5bc31d3fc ref='NRFA at Remutaka Forest Park' name='NRFA at Remutaka Forest Park' to=2026-12-09T05:00:00
+    tethys-only 2078c6b2f614cd7c1599dd4c ref='Pahaoa at Ngaumu' name='Pahaoa at Ngaumu' to=2026-12-09T05:00:00
+    tethys-only 35db56438a3672afb4da87b8 ref='Waingawa River at Kaituna' name='Waingawa River at Kaituna' to=2026-07-08T01:00:00
+    tethys-only 3930d5b8d90b601518efe154 ref='Met Station at Trentham Racecourse - Niwa' name='Met Station at Trentham Racecourse - Niwa' to=2026-12-09T04:00:00
+    tethys-only 4a0d4d3b202eccf60c9bf791 ref='NRFA at Featherston' name='NRFA at Featherston' to=2026-12-09T05:00:00
+    tethys-only 52b4199788a4e0e408311e39 ref='NRFA at Te Horo' name='NRFA at Te Horo' to=2026-12-09T05:00:00
+    tethys-only 5e7ee40cddc41f3abab3837a ref='NRFA at Belmont' name='NRFA at Belmont' to=2026-12-09T05:00:00
+    tethys-only 76c4c2507e64b9b2ce5ac12f ref='NRFA at Te Muna' name='NRFA at Te Muna' to=2026-12-09T05:00:00
+    tethys-only 966e11dc7d1ee242b12ce8f4 ref='NRFA at Homebush' name='NRFA at Homebush' to=2026-12-09T05:00:00
+    tethys-only adecf861aadcea6bae3254b6 ref='Met Station at Baring Head Light - Niwa' name='Met Station at Baring Head Light - Niwa' to=2026-12-09T05:00:00
+    tethys-only b58baec9c951484db02a3777 ref='NRFA at Crofoot' name='NRFA at Crofoot' to=2026-12-09T05:00:00
+    tethys-only b78a0d6e88b59bebdc624d0b ref='NRFA at Alfredton South' name='NRFA at Alfredton South' to=2026-12-09T04:00:00
+    tethys-only c01b36c4d03e6fb4ef2ec4f5 ref='Matariki Terraces at Homewood' name='Matariki Terraces at Homewood' to=2026-12-09T04:00:00
+    tethys-only e2678477830ccd53ffee561e ref='NRFA at Haurangi' name='NRFA at Haurangi' to=2026-12-09T05:00:00
+    tethys-only e5e4c896e1730e8e4f2f2aab ref='NRFA at Palliser' name='NRFA at Palliser' to=2026-12-09T05:00:00
+    tethys-only f406c5bb6a6e04c12e24ed15 ref='Awhea at Stoney Creek' name='Awhea at Stoney Creek' to=2026-12-09T05:00:00
+    name ('01ec2551e3b1d7d5cfdb4920', 'Taupo Stream at Whenua Tapu', 'Taupo Stream at Whenua Tapu', '2378', None)
+    name ('02083dc5c9a5f4cba196330f', 'Hutt River at Shandon Golf Club', 'Hutt River at Shandon Golf Club', '485', None)
+    name ('0612d2e6561a386779c4089a', 'Waiwhetu Stream at Seaview WWTP', 'Waiwhetu Stream at Seaview WWTP', '11303', None)
+    name ('0f0a9686df26332038c05933', 'Hutt River at Mabey Road Depot', 'Hutt River at Mabey Road Depot', '461', None)
+    name ('1542446e6ac7e8bcc6592602', 'Tauherenikau at Bull Mound', 'Tauherenikau at Bull Mound', '2365', None)
+    name ('184857068f1ebbfd90c8d37a', 'Pakuratahi River at Centre Ridge', 'Pakuratahi River at Centre Ridge', '1078', None)
+    name ('1ffe94267850e2a84eea8f09', 'Wellington at Te Papa', 'Wellington at Te Papa', '4759', None)
+    name ('20fb89c05e279fafb0012ac7', 'Ruamahanga River at Mt Bruce', 'Ruamahanga River at Mt Bruce', '1506', None)
+    name ('2395bc410657ad8bbcee3a39', 'Horokiri Stream at Battle Hill', 'Horokiri Stream at Battle Hill', '3391', None)
+    name ('29fb71c67832d3d41c8ad2db', 'Ruakokopatuna at Iraia', 'Ruakokopatuna at Iraia', '1479', None)
+    name ('35f67e6673089b8b381021d5', 'Otaki River at Depot', 'Otaki River at Depot', '998', None)
+    name ('382d07c418e61d7a7d6b133c', 'Hutt River at Savage Park', 'Hutt River at Savage Park', '3420', None)
+    name ('3e1a7233f22459def38c9d4d', 'Ruamahanga River at Bannister Basin', 'Ruamahanga River at Bannister Basin', '1493', None)
+    name ('41ef1cdc43ddc5a1a8805f3f', 'Hutt River at Te Marua', 'Hutt River at Te Marua', '496', None)
+    name ('44607d0d1f48cd7828863659', 'Oterei at Te Awaiti Station', 'Oterei at Te Awaiti Station', '1046', None)
+    name ('4694108a78b234c9775bc2c7', 'Waingawa River at Kaituna', 'Waingawa River at Kaituna', '2559', None)
+    name ('47a66adb740832bb55fcb071', 'Porirua Stream at Woodridge', 'Porirua Stream at Woodridge', '11156', None)
+    name ('4baebb3285487ba50e165588', 'Korokoro Stream at Belmont Trig', 'Korokoro Stream at Belmont Trig', '11258', None)
+    name ('5613076e04163edbf74ec830', 'Newtown at Carmichael Reservoir', 'Newtown at Carmichael Reservoir', '13816', None)
+    name ('56150749925dc547d66e16f3', 'Hutt River at Birch Lane', 'Hutt River at Birch Lane', '433', None)
+    name ('5ca4292c3faac98562b7b84e', 'East Waitewaewae at Oriwa', 'East Waitewaewae at Oriwa', '256', None)
+    name ('5d8f2fdc2ec6fe88f52b5a54', 'Hataitai at Hataitai Park', 'Hataitai at Hataitai Park', '13831', None)
+    name ('61bd23524d6b96f71c2f942b', 'Porirua Stream at Seton Nossiter Park', 'Porirua Stream at Seton Nossiter Park', '1200', None)
+    name ('625aa23735f3ff3a644d53fb', 'Lake Kohangatera', 'Lake Kohangatera', '2950', None)
+    name ('62a509a475fd40e453f37a73', 'Wainuiomata River at Wainui Reservoir', 'Wainuiomata River at Wainui Reservoir', '2596', None)
+    name ('6453e61b618d3bc7b074f17a', 'Penn Creek at McIntosh', 'Penn Creek at McIntosh', '1160', None)
+    name ('667bdf8830a06aaed7dec371', 'Pinehaven Stream at Pinehaven Reservoir', 'Pinehaven Stream at Pinehaven Reservoir', '3025', None)
+    name ('6a6553cbd986855a18f36cab', 'Waikoukou at Longbush', 'Waikoukou at Longbush', '2819', None)
+    name ('6caaccfa4ca1fd8d922ffb0e', 'Akatarawa River at Warwicks', 'Akatarawa River at Warwicks', '52', None)
+    name ('74ac6f6b6505ba1265595368', 'Whareroa Stream at MacKays Crossing', 'Whareroa Stream at MacKays Crossing', '3498', None)
+    name ('74fcac9b6e9b2741e1ef3f8b', 'Whitireia at RNZ Titahi Bay', 'Whitireia at RNZ Titahi Bay', '11386', None)
+    name ('771315cbf458720b46e85d87', 'Taupo Stream at Plimmerton The Track', 'Taupo Stream at Plimmerton The Track', '13817', None)
+    name ('7bbe9bad7e77832ab591f17b', 'Tauanui at Pirinoa', 'Tauanui at Pirinoa', '11378', None)
+    name ('7d1d487943a06f063f149d17', 'Parkvale Stream at Renalls Weir', 'Parkvale Stream at Renalls Weir', '1136', None)
+    name ('7d9c1da4acfb56990326a223', 'Te Hapua Wetland at Jill and Joys', 'Te Hapua Wetland at Jill and Joys', '3291', None)
+    name ('7e8f00a76d8b62902488c8a0', 'Akatarawa River at Cemetery', 'Akatarawa River at Cemetery', '47', None)
+    name ('7eb126e7a43d406158a4b8bc', 'Taueru River at Te Weraiti', 'Taueru River at Te Weraiti', '2359', None)
+    name ('83ecc679ead2fffeec9851d3', 'Makakahi at Mangaone', 'Makakahi at Mangaone', '2853', None)
+    name ('898c2c55c8f08b4a7b34459b', 'Lake Wairarapa at Eastern Lakeshore', 'Lake Wairarapa at Eastern Lakeshore', '624', None)
+    name ('8d0d8cce31ca658ea948397d', 'Waiohine River at Carkeek', 'Waiohine River at Carkeek', '2607', None)
+    name ('8dad4022a2f5ba118aad577c', 'Waiohine River at Gorge', 'Waiohine River at Gorge', '2609', None)
+    name ('8e416a7fc15ce219a7d50cc9', 'Waiorongomai at Matthews', 'Waiorongomai at Matthews', '3315', None)
+    name ('90f484fcc17675ca560d7e0d', 'Orongorongo River at Orongo Swamp', 'Orongorongo River at Orongo Swamp', '975', None)
+    name ('9c315b4862b137c202f8eef7', 'Whareama River at Tanawa Hut', 'Whareama River at Tanawa Hut', '2715', None)
+    name ('a41a150c5cd9efa9f7c95d9f', 'Te Wharau at CDC Shed', 'Te Wharau at CDC Shed', '11411', None)
+    name ('a7bc740705b2d722727233d8', 'Hutt River at Riverstone Terrace', 'Hutt River at Riverstone Terrace', '11260', None)
+    name ('a9115290f2f3015b7490f91b', 'Berhampore at Nursery', 'Berhampore at Nursery', '101', None)
+    name ('aa58dc24993f1edd397bb38c', 'Kopuaranga at Mauriceville', 'Kopuaranga at Mauriceville', '3016', None)
+    name ('aa973cd5a62197e722e6527c', 'Makara Stream at Quartz Hill Wind Farm', 'Makara Stream at Quartz Hill Wind Farm', '2952', None)
+    name ('ab566586dfcab7ff554a9bcf', 'Mangaone Stream at Ratanui', 'Mangaone Stream at Ratanui', '706', None)
+    name ('b064c671a555f0f2db5e2cbe', 'Waikanae River at Water Treatment Plant', 'Waikanae River at Water Treatment Plant', '2528', None)
+    name ('b0decce312ddf4a3c4bd1d05', 'Taupo Stream at Whenua Tapu (North)', 'Taupo Stream at Whenua Tapu (North)', '14335', None)
+    name ('b3660bef8d21444714a6ccd8', 'Hutt River at Kaitoke Headworks', 'Hutt River at Kaitoke Headworks', '457', None)
+    name ('bc8c0395a0860e9820bb32a7', 'Ruamahanga River at Wairarapa College', 'Ruamahanga River at Wairarapa College', '1519', None)
+    name ('be52ccb76d0244a12a805d5d', 'Hutt River at Regent Street', 'Hutt River at Regent Street', '11285', None)
+    name ('beb50292ef6b4be736191e86', 'Mangatarere at Valley Hill', 'Mangatarere at Valley Hill', '753', None)
+    name ('c25e7553e7d08ce773380c5c', 'Waingawa River at Angle Knob', 'Waingawa River at Angle Knob', '2552', None)
+    name ('c26bfa16a82b1167e9d30ea3', 'Waitatapia Stream at Taungata', 'Waitatapia Stream at Taungata', '2652', None)
+    name ('c64193bc1d0e84814f0def3f', 'Duck Creek at James Cook Reservoir', 'Duck Creek at James Cook Reservoir', '11248', None)
+    name ('c646d66ca9a319950682d599', 'Whangaehu River at Waihi', 'Whangaehu River at Waihi', '2710', None)
+    name ('cfc90e4463e1225b2f397a08', 'Mangaroa River at Tasman Vaccine Limited', 'Mangaroa River at Tasman Vaccine Limited', '740', None)
+    name ('d33ee745d410a09574a89efc', 'Kaiwharawhara Stream at Karori Reservoir', 'Kaiwharawhara Stream at Karori Reservoir', '572', None)
+    name ('d6ed065b72c32994c58edaa4', 'Sth Waiotauru River at Kapakapanui', 'Sth Waiotauru River at Kapakapanui', '2114', None)
+    name ('d73ec9fd4e7ae2961d39d99c', 'Karori Stream at Samuel Marsden School', 'Karori Stream at Samuel Marsden School', '11277', None)
+    name ('d99e3d8a1c4528c5483e63f1', 'Mangaroa River at Maymorn Pump Station', 'Mangaroa River at Maymorn Pump Station', '3424', None)
+    name ('de0a0c590764ba81edc361fe', 'Taueru at Castlehill', 'Taueru at Castlehill', '2350', None)
+    name ('e583b297f0da7b6a892ca382', 'Miramar at Miramar Bowling Club', 'Miramar at Miramar Bowling Club', '11101', None)
+    name ('e5d6a72bdab989cae0dbb037', 'Tauherenikau at Racecourse', 'Tauherenikau at Racecourse', '2955', None)
+    name ('e808438b297e2e3f9052d700', 'Whakatikei River at Blue Gum Spur', 'Whakatikei River at Blue Gum Spur', '2687', None)
+    name ('e82249a826cf3810dc2bb992', 'Waipoua at Westons', 'Waipoua at Westons', '2962', None)
+    name ('ee0964459dfc3293d566d6fa', 'Pahaoa River at Hinakura', 'Pahaoa River at Hinakura', '1074', None)
+    name ('f1cd07908364fc410a1d43ab', 'Kaiwharawhara Stream at Ngaio Reservoir', 'Kaiwharawhara Stream at Ngaio Reservoir', '11316', None)
+    name ('f1d0252d8ecc7227ab640090', 'Mangatarere River at State Highway 2', 'Mangatarere River at State Highway 2', '759', None)
+    name ('f24c5ea78cdc43a4451d3ac5', 'Hutt River at Haywards Hill Reservoir', 'Hutt River at Haywards Hill Reservoir', '11384', None)
+    name ('fa00eb8dabab99210168afdf', 'Met Station at Porirua Elsdon Park AWS', 'Met Station at Porirua Elsdon Park AWS', '11249', None)
+    name ('fb9ce7bf409d29cafe9bebe6', 'Taueru at Rewanui', 'Taueru at Rewanui', '11261', None)
+    name ('fdfc2152e71427372b835d89', 'Porirua Stream at Tawa Junction', 'Porirua Stream at Tawa Junction', '11274', None)
+    forecast input 184857068f1ebbfd90c8d37a (Pakuratahi River at Centre Ridge, tethys to 2026-12-09T04:00:00): fed
+    forecast input 6453e61b618d3bc7b074f17a (Penn Creek at McIntosh, tethys to 2026-12-09T04:00:00): fed
+    forecast input e808438b297e2e3f9052d700 (Whakatikei River at Blue Gum Spur, tethys to 2026-12-09T04:00:00): fed
+    forecast input 7e8f00a76d8b62902488c8a0 (Akatarawa River at Cemetery, tethys to 2026-12-09T05:00:00): fed
+--- gwrc streamflow last_value: envlib 3f5be7005ec734ca6a290560 48 stations, tethys d6ea22cb7b8e77341026d25b 56; both 48, tethys-only 8, envlib-only 0, name differs 48
+    tethys-only 0a8a829440f5539df40a2e56 ref='Hutt River at Birchville' name='Hutt River at Birchville' to=2026-07-15T22:00:00
+    tethys-only 171879e74645ba4d44481447 ref='Tauanui River at Lake Ferry Road' name='Tauanui River at Lake Ferry Road' to=2026-02-16T09:00:00
+    tethys-only 1b2ffd002b1566c400f1de14 ref='Dock Creek at U/S Otakura Junction' name='Dock Creek at U/S Otakura Junction' to=2026-08-24T02:00:00
+    tethys-only 35db56438a3672afb4da87b8 ref='Waingawa River at Kaituna' name='Waingawa River at Kaituna' to=2026-07-08T01:00:00
+    tethys-only 45c12608cd91c93fd577d675 ref='Tauanui River at Gorge' name='Tauanui River at Gorge' to=2026-03-17T01:00:00
+    tethys-only 59d011312460a57f84eed666 ref='Turanganui at Whakatomotomo Road End' name='Turanganui at Whakatomotomo Road End' to=2026-03-18T16:00:00
+    tethys-only b7f77f31ac560e36843c3259 ref='Floodway at Jenkins Dip' name='Floodway at Jenkins Dip' to=2026-10-19T00:00:00
+    tethys-only d609e26af8c11944b64d1018 ref='Whakatikei River at Dude Ranch' name='Whakatikei River at Dude Ranch' to=2026-10-12T14:00:00
+    name ('05801d1216b69518cd723b80', 'Papawai Stream at U/S Oxi Pond Confl', 'Papawai Stream at U/S Oxi Pond Confl', '1096', None)
+    name ('18197ea72d8ee728921145d7', 'Pakuratahi River at Truss Bridge', 'Pakuratahi River at Truss Bridge', '1084', None)
+    name ('20fb89c05e279fafb0012ac7', 'Ruamahanga River at Mt Bruce', 'Ruamahanga River at Mt Bruce', '1506', None)
+    name ('217d20876c879ed81e4584de', 'Ruamahanga River at Gladstone Bridge', 'Ruamahanga River at Gladstone Bridge', '1500', None)
+    name ('26661a72e8f0b0fd5df7b000', 'Orongorongo River at Truss Bridge', 'Orongorongo River at Truss Bridge', '978', None)
+    name ('2deeae405216dcb61b421c8f', 'Parkvale Tributary at Lowes Reserve', 'Parkvale Tributary at Lowes Reserve', '1140', None)
+    name ('3fb1cb33830043ff8980a7a8', 'Hutt River at Birchville', 'Hutt River at Birchville', '434', None)
+    name ('43f6346edb03e92f23d741ec', 'Waipoua River at Colombo Rd Bridge', 'Waipoua River at Colombo Rd Bridge', '2630', None)
+    name ('4694108a78b234c9775bc2c7', 'Waingawa River at Kaituna', 'Waingawa River at Kaituna', '2559', None)
+    name ('4eb815a641d79a4ab8de6f7d', 'Waitohu Stream at Water Supply Intake', 'Waitohu Stream at Water Supply Intake', '2666', None)
+    name ('4eeb395e0fe6beb35bc2670c', 'Ruamahanga River at Wardells', 'Ruamahanga River at Wardells', '1521', None)
+    name ('51fe7620f57b093ed8299c00', 'Hutt River at Taita Gorge', 'Hutt River at Taita Gorge', '491', None)
+    name ('5aca29f2f5321f358aa28ec5', 'Floodway at Oporua', 'Floodway at Oporua', '298', None)
+    name ('65ae5a58ba45ae20cf4b6d0f', 'Mangaroa River at Te Marua', 'Mangaroa River at Te Marua', '741', None)
+    name ('68418c5e53c2d45dcf91cfd8', 'Booths Creek at Andersons Line', 'Booths Creek at Andersons Line', '117', None)
+    name ('7d1d487943a06f063f149d17', 'Parkvale Stream at Renalls Weir', 'Parkvale Stream at Renalls Weir', '1136', None)
+    name ('7e8f00a76d8b62902488c8a0', 'Akatarawa River at Cemetery', 'Akatarawa River at Cemetery', '47', None)
+    name ('7eb126e7a43d406158a4b8bc', 'Taueru River at Te Weraiti', 'Taueru River at Te Weraiti', '2359', None)
+    name ('82d4674cab4dbdffd4686134', 'Ashbys Stream at Ashbys Road Culvert', 'Ashbys Stream at Ashbys Road Culvert', '2900', None)
+    name ('86ad2a5ed69285bbfc73ebe0', 'Hutt River at Kaitoke Weir', 'Hutt River at Kaitoke Weir', '458', None)
+    name ('87355dd1c6b074e93f775669', 'Wainui Stream at QE Park Campground', 'Wainui Stream at QE Park Campground', '14007', None)
+    name ('8a96b5fd3450fef1df02fc95', 'Kopuaranga River at Stuarts', 'Kopuaranga River at Stuarts', '601', None)
+    name ('8dad4022a2f5ba118aad577c', 'Waiohine River at Gorge', 'Waiohine River at Gorge', '2609', None)
+    name ('99c2aa1cce580601476dc6a6', 'Ruamahanga River at Waihenga Bridge', 'Ruamahanga River at Waihenga Bridge', '1518', None)
+    name ('9b387630fe77a6d2bd3cb5ae', 'Huangarua at Hautotara', 'Huangarua at Hautotara', '403', None)
+    name ('9ffa471dc505959db927bdef', 'Taueru River at Te Whiti Rd Bridge', 'Taueru River at Te Whiti Rd Bridge', '2360', None)
+    name ('a715148b5c96027cbf74196c', 'Wharemauku Stream at Coastlands', 'Wharemauku Stream at Coastlands', '2717', None)
+    name ('ab566586dfcab7ff554a9bcf', 'Mangaone Stream at Ratanui', 'Mangaone Stream at Ratanui', '706', None)
+    name ('abc7eb4bcf9f891c21f4ba7f', 'Floodway at Jenkins Dip', 'Floodway at Jenkins Dip', '295', None)
+    name ('b04dca655e135fc9fcbab67e', 'Horokiri Stream at Snodgrass', 'Horokiri Stream at Snodgrass', '394', None)
+    name ('b064c671a555f0f2db5e2cbe', 'Waikanae River at Water Treatment Plant', 'Waikanae River at Water Treatment Plant', '2528', None)
+    name ('b756f1d3c7e2126f46fb1de7', 'Kopuaranga at Palmers Bridge', 'Kopuaranga at Palmers Bridge', '597', None)
+    name ('bd195f9147a0f7ff08ffb734', 'Porirua Stream at Town Centre', 'Porirua Stream at Town Centre', '1203', None)
+    name ('c16e39887045699b484902fc', 'Turanganui River at Te Rata Rd Bridge', 'Turanganui River at Te Rata Rd Bridge', '11262', None)
+    name ('cb2ee09cab630b8436551f3a', 'Hutt River at Kaitoke', 'Hutt River at Kaitoke', '454', None)
+    name ('ce2c4de8c789be0af28cd7b2', 'Pauatahanui Stream at Gorge', 'Pauatahanui Stream at Gorge', '1149', None)
+    name ('d147c22534f6829b65bf43c3', 'Tauherenikau at Gorge', 'Tauherenikau at Gorge', '2368', None)
+    name ('d3994c9e3c77cdc9231d4fee', 'Wainuiomata River at Leonard Wood Park', 'Wainuiomata River at Leonard Wood Park', '2588', None)
+    name ('e555a3ffd24e1df42017caec', 'Waipoua River at Mikimiki Bridge', 'Waipoua River at Mikimiki Bridge', '2634', None)
+    name ('e95576d5f14e4b0448974671', 'Waimanu Stream u/s of Chrystalls Bend', 'Waimanu Stream u/s of Chrystalls Bend', '3303', None)
+    name ('ed7c7f821302efc4ed4d26b4', 'Wainuiomata River at Manuka Track', 'Wainuiomata River at Manuka Track', '2589', None)
+    name ('ee0964459dfc3293d566d6fa', 'Pahaoa River at Hinakura', 'Pahaoa River at Hinakura', '1074', None)
+    name ('f01a53dbca9ef0fb6553fb0c', 'Mangatarere River at Gorge', 'Mangatarere River at Gorge', '758', None)
+    name ('f1d0252d8ecc7227ab640090', 'Mangatarere River at State Highway 2', 'Mangatarere River at State Highway 2', '759', None)
+    name ('f2b260ac89fc9e00e071fa1f', 'Otakura Stream at Weir', 'Otakura Stream at Weir', '1045', None)
+    name ('f5cac8eb26e501f9aed3faf5', 'Otaki River at Pukehinau', 'Otaki River at Pukehinau', '1012', None)
+    name ('fad11e854bc0f8fbe5cbee76', 'Burlings Stream at Western Lake Road', 'Burlings Stream at Western Lake Road', '3401', None)
+    name ('ff17569c2c05bea2d8d1f97a', 'Waiwhetu Stream at Whites Line East', 'Waiwhetu Stream at Whites Line East', '2675', None)
+===== mdc: 5 envlib datasets
+  2ca637f1a279c0a7734897ca streamflow 10min time_end 2026-12-09T05:20:00Z modified_at 2026-12-09T05:44:00Z
+  522aa2f3cc2ecdf9e2f049ef precipitation 1h time_end 2026-12-09T04:00:00Z modified_at 2026-12-09T05:43:42Z
+  7eb000bd238ee2aae42f82d1 streamflow 1h time_end 2026-12-09T04:00:00Z modified_at 2026-12-09T05:41:29Z
+  cafb34255176d41a803b07e1 gage_height 10min time_end 2026-12-09T05:20:00Z modified_at 2026-12-09T05:44:19Z
+  d1c1ee876e163b2762046cc8 gage_height 1h time_end 2026-12-09T04:00:00Z modified_at 2026-12-09T05:42:39Z
+--- mdc streamflow 1H: envlib 7eb000bd238ee2aae42f82d1 25 stations, tethys c77ffc2da729b54c1b7bdea5 30; both 25, tethys-only 5, envlib-only 0, name differs 25
+    tethys-only 01ba987f242944e4066ae1f2 ref='Awatere River at River Mouth' name='Awatere River at River Mouth' to=2026-06-21T20:00:00
+    tethys-only 448cbc487574901984bea949 ref='Wairau River at Dip Flat' name='Wairau River at Dip Flat' to=2026-12-09T04:00:00
+    tethys-only 511014ff9bab52d91fe33996 ref='Clarence River at Jollies' name='Clarence River at Jollies' to=2026-12-09T05:00:00
+    tethys-only 8483e2e30dcd936f816f5212 ref='Pelorus River at Bryants' name='Pelorus River at Bryants' to=2026-12-09T04:00:00
+    tethys-only 9f9da20cf13cac90cae7f9ac ref='Acheron River at Clarence' name='Acheron River at Clarence' to=2026-12-09T05:00:00
+    name ('054df69623f1d760ffed6d15', 'Goulter River at Horseshoe Bend', 'Goulter River at Horseshoe Bend', '5965', None)
+    name ('0bdf99671ede6bb530ad3a18', 'Wairau River at Barnetts Bank', 'Wairau River at Barnetts Bank', '275', None)
+    name ('0c7e81e1b98dfe43146b0a89', 'Waihopai River at Olive Grove', 'Waihopai River at Olive Grove', '2257', None)
+    name ('1a63db544280f04a75d85bae', 'Gibsons Creek at Wairau River Intake', 'Gibsons Creek at Wairau River Intake', '342', None)
+    name ('21f607c4a9b97017b17d7581', 'Wairau River at Tuamarina', 'Wairau River at Tuamarina', '2258', None)
+    name ('320d4429314143cc3dc0fd33', 'Flaxbourne River at Corrie Downs', 'Flaxbourne River at Corrie Downs', '296', None)
+    name ('38eb7ddcaa410bf0c5d03784', 'Spring Creek at Motor Camp', 'Spring Creek at Motor Camp', '149', None)
+    name ('398ab857a701391fd91eb64f', 'Taylor River at Borough Weir', 'Taylor River at Borough Weir', '17', None)
+    name ('3ec655565fd1a1ecfe2b68f9', 'Tuamarina River at Para Road', 'Tuamarina River at Para Road', '298', None)
+    name ('4631f04ebdd8a694d63d3c5a', 'Are Are Creek at Kaituna Tuamarina Track', 'Are Are Creek at Kaituna Tuamarina Track', '304', None)
+    name ('47c7eb04836da3570359c742', 'Kaituna River at Higgins Bridge', 'Kaituna River at Higgins Bridge', '330', None)
+    name ('4b857a8524304b298e71d7e5', 'Branch River at Bull Flat', 'Branch River at Bull Flat', '5921', None)
+    name ('4fc6fcc08dcd1272b3d4ebc1', 'Gibsons Creek at Control Gate', 'Gibsons Creek at Control Gate', '155', None)
+    name ('5a6c2224c766d7c4eaae6e79', 'Ohinemahuta River at Domain', 'Ohinemahuta River at Domain', '6749', None)
+    name ('66ad26f7515ce594eb161ffa', 'Rai River at Rai Falls', 'Rai River at Rai Falls', '2475', None)
+    name ('6cde1eac2060b4676bafef3a', 'Opawa River at Blicks Lane', 'Opawa River at Blicks Lane', '312', None)
+    name ('7b312c3c6c9ab36ae676ef80', 'Mill Creek at Ormonds', 'Mill Creek at Ormonds', '352', None)
+    name ('94cfeb489f2f0bca0da9fffd', 'Doctors Creek at Battys Road', 'Doctors Creek at Battys Road', '9', None)
+    name ('9bef442a46fe20c7c2d6c189', 'Omaka River at Gorge', 'Omaka River at Gorge', '127', None)
+    name ('aa580af5ba8606803bf2a1fd', 'Awatere River at River Mouth', 'Awatere River at River Mouth', '6178', None)
+    name ('b96934af12dc79fcedd8e689', 'Taylor River at Dam', 'Taylor River at Dam', '20', None)
+    name ('c7e8d49a3dfdf61e3cb583aa', 'Wakamarina River at SH6', 'Wakamarina River at SH6', '6182', None)
+    name ('d09a8169dcbd8d0e5b71bf04', 'Awatere River at Awapiri', 'Awatere River at Awapiri', '38', None)
+    name ('d79e616de9714008a30f5833', 'Taylor River at Hutcheson Street', 'Taylor River at Hutcheson Street', '2301', None)
+    name ('dd18eb9d2fc2c11c056ea996', 'Murphys Creek at Nelson Street', 'Murphys Creek at Nelson Street', '2334', None)
+    forecast input 0bdf99671ede6bb530ad3a18 (Wairau River at Barnetts Bank, tethys to 2026-12-09T05:00:00): fed
+--- mdc gage_height 1H: envlib d1c1ee876e163b2762046cc8 32 stations, tethys a92de36a1f8d5ab38ae33db2 47; both 32, tethys-only 15, envlib-only 0, name differs 32
+    tethys-only 01ba987f242944e4066ae1f2 ref='Awatere River at River Mouth' name='Awatere River at River Mouth' to=2026-06-21T20:00:00
+    tethys-only 08d3d7823729ea723a068831 ref='Hill Stream at Hills Road Bridge' name='Hill Stream at Hills Road Bridge' to=2025-12-09T00:00:00
+    tethys-only 2f48fbc1031f9cbf10849be3 ref='Flat Creek u/s Hebberds Road Ford' name='Flat Creek u/s Hebberds Road Ford' to=2025-12-09T00:00:00
+    tethys-only 448cbc487574901984bea949 ref='Wairau River at Dip Flat' name='Wairau River at Dip Flat' to=2026-12-09T04:00:00
+    tethys-only 511014ff9bab52d91fe33996 ref='Clarence River at Jollies' name='Clarence River at Jollies' to=2026-12-09T05:00:00
+    tethys-only 75cfd7ea55fc624298e95c30 ref='Unnamed Pelorus Trib at Jones Bridge' name='Unnamed Pelorus Trib at Jones Bridge' to=2025-12-08T23:00:00
+    tethys-only 784093315669574258d29851 ref='Ronga Headwaters at Treeline' name='Ronga Headwaters at Treeline' to=2025-12-09T23:00:00
+    tethys-only 8483e2e30dcd936f816f5212 ref='Pelorus River at Bryants' name='Pelorus River at Bryants' to=2026-12-09T05:00:00
+    tethys-only 9ba4924da9b09067bf627620 ref='Bulford Stream at Woodland' name='Bulford Stream at Woodland' to=2025-12-09T23:00:00
+    tethys-only 9f9da20cf13cac90cae7f9ac ref='Acheron River at Clarence' name='Acheron River at Clarence' to=2026-12-09T05:00:00
+    tethys-only b2af612ab27f2f3826fcdd08 ref='Alfred Stream at Farm Bridge' name='Alfred Stream at Farm Bridge' to=2025-12-09T00:00:00
+    tethys-only b982892e4a196db62fd1085f ref='Tunakino River at Top Bridge' name='Tunakino River at Top Bridge' to=2026-03-15T23:00:00
+    tethys-only bca2e775b2384fdb3bae9ad0 ref='Rimu Gully Stream at Farm Bridge' name='Rimu Gully Stream at Farm Bridge' to=2025-12-09T00:00:00
+    tethys-only de37192e69f6f37c443176b4 ref='Ruapake Stream at State Highway Six' name='Ruapake Stream at State Highway Six' to=2025-12-09T11:00:00
+    tethys-only ecb0fb60006298e7dbadceb7 ref='Unnamed Kaituna Tributary at Bobs Bridge' name='Unnamed Kaituna Tributary at Bobs Bridge' to=2025-12-09T00:00:00
+    name ('054df69623f1d760ffed6d15', 'Goulter River at Horseshoe Bend', 'Goulter River at Horseshoe Bend', '5965', None)
+    name ('0bdf99671ede6bb530ad3a18', 'Wairau River at Barnetts Bank', 'Wairau River at Barnetts Bank', '275', None)
+    name ('0c7e81e1b98dfe43146b0a89', 'Waihopai River at Olive Grove', 'Waihopai River at Olive Grove', '2257', None)
+    name ('1a63db544280f04a75d85bae', 'Gibsons Creek at Wairau River Intake', 'Gibsons Creek at Wairau River Intake', '342', None)
+    name ('21f607c4a9b97017b17d7581', 'Wairau River at Tuamarina', 'Wairau River at Tuamarina', '2258', None)
+    name ('22944ec7d36c3dbe4e422fae', 'Tuamarina River at Boat Point', 'Tuamarina River at Boat Point', '2256', None)
+    name ('2d225e0b1f120598f20c386f', 'Grovetown Lagoon at Drain Y', 'Grovetown Lagoon at Drain Y', '273', None)
+    name ('30eb52459a469e97001f3345', 'Opawa River at Sandhills', 'Opawa River at Sandhills', '5929', None)
+    name ('320d4429314143cc3dc0fd33', 'Flaxbourne River at Corrie Downs', 'Flaxbourne River at Corrie Downs', '296', None)
+    name ('38eb7ddcaa410bf0c5d03784', 'Spring Creek at Motor Camp', 'Spring Creek at Motor Camp', '149', None)
+    name ('398ab857a701391fd91eb64f', 'Taylor River at Borough Weir', 'Taylor River at Borough Weir', '17', None)
+    name ('3ec655565fd1a1ecfe2b68f9', 'Tuamarina River at Para Road', 'Tuamarina River at Para Road', '298', None)
+    name ('4631f04ebdd8a694d63d3c5a', 'Are Are Creek at Kaituna Tuamarina Track', 'Are Are Creek at Kaituna Tuamarina Track', '304', None)
+    name ('47c7eb04836da3570359c742', 'Kaituna River at Higgins Bridge', 'Kaituna River at Higgins Bridge', '330', None)
+    name ('4b857a8524304b298e71d7e5', 'Branch River at Bull Flat', 'Branch River at Bull Flat', '5921', None)
+    name ('4f263b9fcc667dc11f019419', 'Wairau River at Dicks Road', 'Wairau River at Dicks Road', '35', None)
+    name ('4fc6fcc08dcd1272b3d4ebc1', 'Gibsons Creek at Control Gate', 'Gibsons Creek at Control Gate', '155', None)
+    name ('55eae50b8408ac95f970ae3d', 'Sandhills Outlet Dr at Sandhills', 'Sandhills Outlet Dr at Sandhills', '5928', None)
+    name ('5a6c2224c766d7c4eaae6e79', 'Ohinemahuta River at Domain', 'Ohinemahuta River at Domain', '6749', None)
+    name ('66ad26f7515ce594eb161ffa', 'Rai River at Rai Falls', 'Rai River at Rai Falls', '2475', None)
+    name ('6cde1eac2060b4676bafef3a', 'Opawa River at Blicks Lane', 'Opawa River at Blicks Lane', '312', None)
+    name ('7b312c3c6c9ab36ae676ef80', 'Mill Creek at Ormonds', 'Mill Creek at Ormonds', '352', None)
+    name ('94cfeb489f2f0bca0da9fffd', 'Doctors Creek at Battys Road', 'Doctors Creek at Battys Road', '9', None)
+    name ('99a83533bac625c72a38794c', 'Wairau River at Bar Wharf', 'Wairau River at Bar Wharf', '37', None)
+    name ('9bef442a46fe20c7c2d6c189', 'Omaka River at Gorge', 'Omaka River at Gorge', '127', None)
+    name ('aa580af5ba8606803bf2a1fd', 'Awatere River at River Mouth', 'Awatere River at River Mouth', '6178', None)
+    name ('b96934af12dc79fcedd8e689', 'Taylor River at Dam', 'Taylor River at Dam', '20', None)
+    name ('c7e8d49a3dfdf61e3cb583aa', 'Wakamarina River at SH6', 'Wakamarina River at SH6', '6182', None)
+    name ('d09a8169dcbd8d0e5b71bf04', 'Awatere River at Awapiri', 'Awatere River at Awapiri', '38', None)
+    name ('d79e616de9714008a30f5833', 'Taylor River at Hutcheson Street', 'Taylor River at Hutcheson Street', '2301', None)
+    name ('dd18eb9d2fc2c11c056ea996', 'Murphys Creek at Nelson Street', 'Murphys Creek at Nelson Street', '2334', None)
+    name ('f25d6aa7847340c65faec739', 'Wairau Diversion at Pukaka', 'Wairau Diversion at Pukaka', '145', None)
+    forecast input 0bdf99671ede6bb530ad3a18 (Wairau River at Barnetts Bank, tethys to 2026-12-09T05:00:00): fed
+--- mdc precipitation 1H: envlib 522aa2f3cc2ecdf9e2f049ef 26 stations, tethys 3d2b6e62081632920679dbaf 50; both 26, tethys-only 24, envlib-only 0, name differs 26
+    tethys-only 026441ecf493d909c0df0c85 ref='Onamalutu at Hilltop Road NRFA' name='Onamalutu at Hilltop Road NRFA' to=2026-12-09T05:00:00
+    tethys-only 1f23ae56db71657495dd169d ref='Pudding Hill NRFA' name='Pudding Hill NRFA' to=2026-12-09T04:00:00
+    tethys-only 2016a051450a41056898ec50 ref='Ngaruru NRFA' name='Ngaruru NRFA' to=2026-12-09T05:00:00
+    tethys-only 2d8ca57c4ffbb469fe163629 ref='Malings' name='Malings' to=2026-12-09T03:00:00
+    tethys-only 320d4429314143cc3dc0fd33 ref='Flaxbourne River at Corrie Downs' name='Flaxbourne River at Corrie Downs' to=2025-11-13T00:00:00
+    tethys-only 3ebe0f66ade81ac7a5aa287f ref='HY Lee at Trig F' name='HY Lee at Trig F' to=2026-12-09T04:00:00
+    tethys-only 3f99b761805089ddf6d00c32 ref='Glenveigh NRFA' name='Glenveigh NRFA' to=2026-12-09T05:00:00
+    tethys-only 42feef97c52d8588a547552a ref='HY Roding at Caretakers' name='HY Roding at Caretakers' to=2026-12-09T04:00:00
+    tethys-only 44b3aa9261b5a2ea5f0d1b77 ref='Kenepuru Head NRFA' name='Kenepuru Head NRFA' to=2026-12-09T05:00:00
+    tethys-only 44f7526bc59e95bfa05fd181 ref='Upper Clarence NRFA' name='Upper Clarence NRFA' to=2026-12-09T05:00:00
+    tethys-only 618f2921b7b4eabafa11f43e ref='HY Maitai at Forks' name='HY Maitai at Forks' to=2026-12-04T12:00:00
+    tethys-only 62cc03b7239924b76fe24f86 ref='Glengyle Rain' name='Glengyle Rain' to=2026-12-07T23:00:00
+    tethys-only 64c3495308a216c09fc04ef1 ref='Mid Awatere Valley NRFA' name='Mid Awatere Valley NRFA' to=2026-12-09T05:00:00
+    tethys-only 76bedd2a1b3a2bc1a1c01092 ref='Molesworth NRFA' name='Molesworth NRFA' to=2026-12-09T05:00:00
+    tethys-only 9dc57cd6248583c6be5524c4 ref='Lansdowne NRFA' name='Lansdowne NRFA' to=2026-12-09T05:00:00
+    tethys-only aa70aac542547ffbbf9f94d6 ref='Koromiko NRFA' name='Koromiko NRFA' to=2026-12-09T05:00:00
+    tethys-only b7c7c37a7fa470080e596f40 ref='Rai Valley NRFA' name='Rai Valley NRFA' to=2026-12-09T05:00:00
+    tethys-only c45ca01faff4335fa9cfe65b ref='Tor Darroch NRFA' name='Tor Darroch NRFA' to=2026-12-09T05:00:00
+    tethys-only c4d9e5ca53dea1d600ded2f2 ref='Wither Hills NRFA' name='Wither Hills NRFA' to=2026-12-09T05:00:00
+    tethys-only c6e03f2095e99795f300482e ref='St Arnaud NRFA' name='St Arnaud NRFA' to=2026-12-09T05:00:00
+    tethys-only d0f92aaf841ad0fda589a644 ref='Lake Elterwater Climate' name='Lake Elterwater Climate' to=2026-12-09T03:00:00
+    tethys-only d2fe3fcadae8cab9efaa0dfb ref='Blenheim Research EWS' name='Blenheim Research EWS' to=2026-12-08T18:00:00
+    tethys-only ebc3de19fc12a596b82d2144 ref='Awatere Glenbrae NRFA' name='Awatere Glenbrae NRFA' to=2026-12-09T05:00:00
+    tethys-only f9906f3eb0129c6fb58f5594 ref='Ward NRFA' name='Ward NRFA' to=2026-12-09T05:00:00
+    name ('01c17960687a274479981ecc', 'Branch at Branch Recorder', 'Branch at Branch Recorder', '22', None)
+    name ('03ce54f1ce63916e84f98e5c', 'Wakamarina at Twin Falls', 'Wakamarina at Twin Falls', '232', None)
+    name ('143346a3b8a05e1d5b86d29d', 'Branch at Mt Morris', 'Branch at Mt Morris', '12829', None)
+    name ('14d9b0739ff399e4dcb20471', 'Wye at Charlies Rest', 'Wye at Charlies Rest', '25', None)
+    name ('26998fb8ad56dcd212cc989c', 'Taylor at Tinpot', 'Taylor at Tinpot', '28', None)
+    name ('28faf5153c857159e38019e8', 'Taylor at Taylor Pass Landfill', 'Taylor at Taylor Pass Landfill', '5935', None)
+    name ('2d116651ed6ee4a9ecf2bc8b', 'Te Rapa', 'Te Rapa', '2723', None)
+    name ('3a9d5076a1e90fb6698b30d0', 'Picton Climate at Waitohi Domain', 'Picton Climate at Waitohi Domain', '12740', None)
+    name ('447771d32c9b67a9d8e3cecf', 'Waikawa at Boons Valley', 'Waikawa at Boons Valley', '131', None)
+    name ('460a919d20ed70aa45cb76b5', 'Taylor at Beneagle Station', 'Taylor at Beneagle Station', '9164', None)
+    name ('61db272570e166386a821407', 'Top Valley at Staircase Ridge', 'Top Valley at Staircase Ridge', '24', None)
+    name ('663c2cdf839fab5adaaec3f8', 'Blenheim at MDC Office', 'Blenheim at MDC Office', '29', None)
+    name ('80f3bc935f66804d06c5ccd4', 'Waihopai at Spray Confluence', 'Waihopai at Spray Confluence', '14', None)
+    name ('8509445d4f5dae137d10ff4a', 'Rarangi at Driving Range', 'Rarangi at Driving Range', '5977', None)
+    name ('90348354ab79d71e5a59583a', 'Pelorus at 1446', 'Pelorus at 1446', '12830', None)
+    name ('ce9734721e5870da87a3071a', 'Omaka at Ramshead Saddle', 'Omaka at Ramshead Saddle', '31', None)
+    name ('d09a8169dcbd8d0e5b71bf04', 'Awatere at Awapiri', 'Awatere at Awapiri', '2304', None)
+    name ('d2893b10e84aed82cbd73467', 'Onamalutu at Bartletts Creek Saddle', 'Onamalutu at Bartletts Creek Saddle', '2756', None)
+    name ('d71c95770078653935fffc35', 'Kaituna Rainfall at Higgins Bridge', 'Kaituna Rainfall at Higgins Bridge', '2356', None)
+    name ('dfde1426414410a4f61f0c80', 'Rai at Rai Falls', 'Rai at Rai Falls', '18', None)
+    name ('eeba4e210267f8fd4001e217', 'Flaxbourne at Corrie Downs', 'Flaxbourne at Corrie Downs', '2306', None)
+    name ('f4e8cdeaeeafa1b1d7143362', 'Waikakaho', 'Waikakaho', '6198', None)
+    name ('f768669a82c6cabe74f56f20', 'Wairau Valley at Southwold', 'Wairau Valley at Southwold', '235', None)
+    name ('f85953ec04024b6fd59832e5', 'Waihopai at Craiglochart', 'Waihopai at Craiglochart', '2308', None)
+    name ('fc42c86fff7ba9a81a30408c', 'Tunakino', 'Tunakino', '26', None)
+    name ('fc9c919f42900247eb9a57a2', 'Red Hills', 'Red Hills', '2341', None)
+    forecast input 61db272570e166386a821407 (Top Valley at Staircase Ridge, tethys to 2026-12-09T04:00:00): fed
+    forecast input 01c17960687a274479981ecc (Branch at Branch Recorder, tethys to 2026-12-09T04:00:00): fed
+    forecast input 42f0b4218bf7fe077361ca19 (None, tethys to None): NOT IN ENVLIB
+--- mdc streamflow last_value: envlib 2ca637f1a279c0a7734897ca 25 stations, tethys fa9d1b5601797f042f19e8c6 30; both 25, tethys-only 5, envlib-only 0, name differs 25
+    tethys-only 01ba987f242944e4066ae1f2 ref='Awatere River at River Mouth' name='Awatere River at River Mouth' to=2026-06-21T20:00:00
+    tethys-only 448cbc487574901984bea949 ref='Wairau River at Dip Flat' name='Wairau River at Dip Flat' to=2026-12-09T05:00:00
+    tethys-only 511014ff9bab52d91fe33996 ref='Clarence River at Jollies' name='Clarence River at Jollies' to=2026-12-09T05:00:00
+    tethys-only 8483e2e30dcd936f816f5212 ref='Pelorus River at Bryants' name='Pelorus River at Bryants' to=2026-12-09T05:00:00
+    tethys-only 9f9da20cf13cac90cae7f9ac ref='Acheron River at Clarence' name='Acheron River at Clarence' to=2026-12-09T05:00:00
+    name ('054df69623f1d760ffed6d15', 'Goulter River at Horseshoe Bend', 'Goulter River at Horseshoe Bend', '5965', None)
+    name ('0bdf99671ede6bb530ad3a18', 'Wairau River at Barnetts Bank', 'Wairau River at Barnetts Bank', '275', None)
+    name ('0c7e81e1b98dfe43146b0a89', 'Waihopai River at Olive Grove', 'Waihopai River at Olive Grove', '2257', None)
+    name ('1a63db544280f04a75d85bae', 'Gibsons Creek at Wairau River Intake', 'Gibsons Creek at Wairau River Intake', '342', None)
+    name ('21f607c4a9b97017b17d7581', 'Wairau River at Tuamarina', 'Wairau River at Tuamarina', '2258', None)
+    name ('320d4429314143cc3dc0fd33', 'Flaxbourne River at Corrie Downs', 'Flaxbourne River at Corrie Downs', '296', None)
+    name ('38eb7ddcaa410bf0c5d03784', 'Spring Creek at Motor Camp', 'Spring Creek at Motor Camp', '149', None)
+    name ('398ab857a701391fd91eb64f', 'Taylor River at Borough Weir', 'Taylor River at Borough Weir', '17', None)
+    name ('3ec655565fd1a1ecfe2b68f9', 'Tuamarina River at Para Road', 'Tuamarina River at Para Road', '298', None)
+    name ('4631f04ebdd8a694d63d3c5a', 'Are Are Creek at Kaituna Tuamarina Track', 'Are Are Creek at Kaituna Tuamarina Track', '304', None)
+    name ('47c7eb04836da3570359c742', 'Kaituna River at Higgins Bridge', 'Kaituna River at Higgins Bridge', '330', None)
+    name ('4b857a8524304b298e71d7e5', 'Branch River at Bull Flat', 'Branch River at Bull Flat', '5921', None)
+    name ('4fc6fcc08dcd1272b3d4ebc1', 'Gibsons Creek at Control Gate', 'Gibsons Creek at Control Gate', '155', None)
+    name ('5a6c2224c766d7c4eaae6e79', 'Ohinemahuta River at Domain', 'Ohinemahuta River at Domain', '6749', None)
+    name ('66ad26f7515ce594eb161ffa', 'Rai River at Rai Falls', 'Rai River at Rai Falls', '2475', None)
+    name ('6cde1eac2060b4676bafef3a', 'Opawa River at Blicks Lane', 'Opawa River at Blicks Lane', '312', None)
+    name ('7b312c3c6c9ab36ae676ef80', 'Mill Creek at Ormonds', 'Mill Creek at Ormonds', '352', None)
+    name ('94cfeb489f2f0bca0da9fffd', 'Doctors Creek at Battys Road', 'Doctors Creek at Battys Road', '9', None)
+    name ('9bef442a46fe20c7c2d6c189', 'Omaka River at Gorge', 'Omaka River at Gorge', '127', None)
+    name ('aa580af5ba8606803bf2a1fd', 'Awatere River at River Mouth', 'Awatere River at River Mouth', '6178', None)
+    name ('b96934af12dc79fcedd8e689', 'Taylor River at Dam', 'Taylor River at Dam', '20', None)
+    name ('c7e8d49a3dfdf61e3cb583aa', 'Wakamarina River at SH6', 'Wakamarina River at SH6', '6182', None)
+    name ('d09a8169dcbd8d0e5b71bf04', 'Awatere River at Awapiri', 'Awatere River at Awapiri', '38', None)
+    name ('d79e616de9714008a30f5833', 'Taylor River at Hutcheson Street', 'Taylor River at Hutcheson Street', '2301', None)
+    name ('dd18eb9d2fc2c11c056ea996', 'Murphys Creek at Nelson Street', 'Murphys Creek at Nelson Street', '2334', None)

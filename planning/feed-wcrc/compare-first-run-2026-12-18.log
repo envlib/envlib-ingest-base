@@ -1,0 +1,33 @@
+# 01:00:24 UTC, first try:
+== compare
+Object could not be downloaded.
+Traceback (most recent call last):
+  File "/home/mike/git/tethys-repos/tethys-extraction-envlib/checks/compare.py", line 370, in <module>
+    main()
+  File "/home/mike/git/tethys-repos/tethys-extraction-envlib/checks/compare.py", line 350, in main
+    state = load(row, cfg, args.api)
+  File "/home/mike/git/tethys-repos/tethys-extraction-envlib/checks/compare.py", line 104, in load
+    stns, tdf = tethys_values(t, ds)
+  File "/home/mike/git/tethys-repos/tethys-extraction-envlib/checks/compare.py", line 58, in tethys_values
+    res = t.get_results(ds, station_ids=[s['station_id'] for s in stns], squeeze_dims=True)
+  File "/home/mike/git/tethys-repos/tethys-extraction-envlib/.venv/lib/python3.10/site-packages/tethysts/main.py", line 526, in get_results
+    chunks1 = [r.result() for r in runs[0]]
+  File "/home/mike/git/tethys-repos/tethys-extraction-envlib/.venv/lib/python3.10/site-packages/tethysts/main.py", line 526, in <listcomp>
+    chunks1 = [r.result() for r in runs[0]]
+  File "/home/mike/.local/share/uv/python/cpython-3.10.18-linux-x86_64-gnu/lib/python3.10/concurrent/futures/_base.py", line 451, in result
+    return self.__get_result()
+  File "/home/mike/.local/share/uv/python/cpython-3.10.18-linux-x86_64-gnu/lib/python3.10/concurrent/futures/_base.py", line 403, in __get_result
+    raise self._exception
+  File "/home/mike/.local/share/uv/python/cpython-3.10.18-linux-x86_64-gnu/lib/python3.10/concurrent/futures/thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/home/mike/git/tethys-repos/tethys-extraction-envlib/.venv/lib/python3.10/site-packages/tethysts/utils.py", line 682, in download_results
+    data = load_dataset(data_obj, from_date=from_date, to_date=to_date)
+  File "/home/mike/git/tethys-repos/tethys-extraction-envlib/.venv/lib/python3.10/site-packages/tethysts/utils.py", line 625, in load_dataset
+    raise TypeError('Not the right data type.')
+TypeError: Not the right data type.
+
+# 01:01:55 UTC, retry (a retry at 01:01:09 gave the same counts and PASS; not saved):
+  f3d4b21596f0fd1fdb23ca7a (streamflow): stations 18, envlib values 2916, missing 0, differ 0, newest 2026-12-17 23:00:00
+  9eceee2378cf3f08de24e98c (streamflow): stations 18, envlib values 2929, missing 0, differ 0, newest 2026-12-18 00:00:00
+  7f68e540eff6cfc80f5dc7e5 (precipitation): stations 35, envlib values 5223, missing 0, differ 0, newest 2026-12-17 23:00:00
+PASS

@@ -1,0 +1,16 @@
+===== es / es-hilltop
+  71ad1a8ee595626258f099ab Environment Southland        precipitation  raw_data     1H    cumulative   versions=['2022-04-01T00:00:00'] to=2026-12-14T23:00:00 enc={'scale_factor': 0.1, 'dtype': 'int16', '_FillValue': -99}
+  e4cedb13550ddd792a0611eb Environment Southland        precipitation  raw_data     24H   cumulative   versions=['2022-04-01T00:00:00'] to=2026-12-14T12:00:00 enc={'scale_factor': 0.1, 'dtype': 'int16', '_FillValue': -99}
+  211ec3c1723914b0966979d0 Environment Southland        streamflow     last_value   None  instantaneous versions=['2022-04-01T00:00:00'] to=2026-12-14T23:00:00 enc={'scale_factor': 0.0001, 'dtype': 'int32', '_FillValue': -9999}
+  78d51c38a1460e0973b2db83 Environment Southland        streamflow     raw_data     1H    mean         versions=['2022-04-01T00:00:00'] to=2026-12-14T23:00:00 enc={'scale_factor': 0.0001, 'dtype': 'int32', '_FillValue': -9999}
+  338ddc470ddf0456aba45521 Environment Southland        streamflow     raw_data     24H   mean         versions=['2022-04-01T00:00:00'] to=2026-12-14T12:00:00 enc={'scale_factor': 0.0001, 'dtype': 'int32', '_FillValue': -9999}
+  envlib: 5 datasets
+    1720341fef2e1f7f7d91238b streamflow 10min time_end 2026-12-14T23:10:00Z
+    4a5b5fc898f6a6eb23617c31 gage_height 1h time_end 2026-12-14T22:00:00Z
+    812e53ae1167292055dbc287 streamflow 1h time_end 2026-12-14T22:00:00Z
+    9e41f7d32815d936ff18a925 precipitation 1h time_end 2026-12-14T22:00:00Z
+    d67857be854cbcfe6facd69d gage_height 10min time_end 2026-12-14T23:10:00Z
+  -- precipitation raw_data ('precipitation', '1h'): envlib 9e41f7d32815d936ff18a925 41, tethys 71ad1a8ee595626258f099ab 43 @ 2022-04-01T00:00:00; both 41, tethys-only 2 (2 active), envlib-only 0, name differs 0
+     stops: 1edf933dd26955f2a8d8cc94 ref='Wallacetown at Price Road' 'Wallacetown at Price Road'
+     stops: 9b76192403f1d46136a028c3 ref='Waipounamu at Waipounamu Road' 'Waipounamu at Waipounamu Road'
+  -- streamflow raw_data ('streamflow', '1h'): envlib 812e53ae1167292055dbc287 48, tethys 78d51c38a1460e0973b2db83 48 @ 2022-04-01T00:00:00; both 48, tethys-only 0 (0 active), envlib-only 0, name differs 0

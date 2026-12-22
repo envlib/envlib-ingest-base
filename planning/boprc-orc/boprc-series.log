@@ -1,0 +1,176 @@
+== boprc: 175 active offerings of ['Discharge.Primary', 'Discharge.Primary_TideRemoved', 'Discharge.Operational', 'Discharge.HourMean', 'Stage.Primary', 'Stage.NZVD2016', 'Stage.Operational', 'Stage.Moturiki', 'Stage.Secondary', 'Stage.Operational_Moturiki', 'Precip Total.Primary', 'Precip Total.HourTotal'], 2026-11-20T20:44:56Z to 2026-12-20T20:44:56Z
+  Discharge.HourMean@BR518499: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 1, 4.1 s
+  Discharge.HourMean@CO884445: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.5 s
+  Discharge.HourMean@CP353091: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.4 s
+  Discharge.HourMean@DO690531: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.2 s
+  Discharge.HourMean@EK378429: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.2 s
+  Discharge.HourMean@FK014535: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.5 s
+  Discharge.HourMean@FO153520: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.2 s
+  Discharge.HourMean@LM970794: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.3 s
+  Discharge.HourMean@MK307635: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.1 s
+  Discharge.HourMean@NJ774061: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.4 s
+  Discharge.Operational@JL350292: n 8636, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.5 s
+  Discharge.Primary@BR518499: n 8622, median 5.0 min, 2 gaps > 3 medians (longest 33.5 min), zeros 0.0, non-numeric 1, 4.5 s
+  Discharge.Primary@CO884445: n 8632, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.6 s
+  Discharge.Primary@CP353091: n 8639, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.7 s
+  Discharge.Primary@CP466747: n 8637, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.6 s
+  Discharge.Primary@DK982984: n 8638, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.9 s
+  Discharge.Primary@DO690531: n 8638, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 5.0 s
+  Discharge.Primary@EK378429: n 8638, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.6 s
+  Discharge.Primary@EK630244: n 8632, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.4 s
+  Discharge.Primary@FC231176: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.8 s
+  Discharge.Primary@FK014535: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.7 s
+  Discharge.Primary@FL334833: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 5.0 s
+  Discharge.Primary@FN834668: n 8632, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.9 s
+  Discharge.Primary@FO153520: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.5 s
+  Discharge.Primary@HN389361: n 5092, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.4 s
+  Discharge.Primary@IG692446: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.7 s
+  Discharge.Primary@IL891937: n 8638, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.6 s
+  Discharge.Primary@JJ552757: n 8586, median 5.0 min, 2 gaps > 3 medians (longest 135.0 min), zeros 0.0, non-numeric 2, 4.9 s
+  Discharge.Primary@LK432512: n 8638, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 5.0 s
+  Discharge.Primary@LM970794: n 8638, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.5 s
+  Discharge.Primary@MI036134: n 8638, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.6 s
+  Discharge.Primary@MK307635: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.4 s
+  Discharge.Primary@NJ774061: n 8638, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.7 s
+  Discharge.Primary@OK300616: n 8638, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.5 s
+  Discharge.Primary_TideRemoved@FO620177: n 978, median 5.0 min, 148 gaps > 3 medians (longest 725.0 min), zeros 0.0, non-numeric 266, 4.1 s
+  Precip Total.HourTotal@BR518499: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.939, non-numeric 0, 4.0 s
+  Precip Total.HourTotal@CO383822: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.932, non-numeric 0, 4.1 s
+  Precip Total.HourTotal@CO672223: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.932, non-numeric 0, 4.2 s
+  Precip Total.HourTotal@CP684851: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.961, non-numeric 0, 4.3 s
+  Precip Total.HourTotal@DK713532: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.922, non-numeric 0, 4.2 s
+  Precip Total.HourTotal@DL230552: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.912, non-numeric 0, 4.4 s
+  Precip Total.HourTotal@DN718581: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.928, non-numeric 0, 4.1 s
+  Precip Total.HourTotal@DO690531: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.956, non-numeric 0, 4.2 s
+  Precip Total.HourTotal@EK577135: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.942, non-numeric 0, 4.1 s
+  Precip Total.HourTotal@EL051775: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.946, non-numeric 0, 4.2 s
+  Precip Total.HourTotal@FI601557: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.957, non-numeric 0, 4.3 s
+  Precip Total.HourTotal@FL289316: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.956, non-numeric 0, 4.3 s
+  Precip Total.HourTotal@FN049141: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.946, non-numeric 0, 4.5 s
+  Precip Total.HourTotal@FO490726: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.965, non-numeric 0, 4.4 s
+  Precip Total.HourTotal@FO620177: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.967, non-numeric 0, 4.3 s
+  Precip Total.HourTotal@GC284749: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.899, non-numeric 0, 5.1 s
+  Precip Total.HourTotal@GF858495: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.946, non-numeric 0, 4.6 s
+  Precip Total.HourTotal@GI868153: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.94, non-numeric 0, 4.6 s
+  Precip Total.HourTotal@GM691816: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.963, non-numeric 0, 4.5 s
+  Precip Total.HourTotal@HL149408: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.942, non-numeric 0, 4.4 s
+  Precip Total.HourTotal@IF912193: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.933, non-numeric 0, 4.7 s
+  Precip Total.HourTotal@IK449802: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.951, non-numeric 0, 4.2 s
+  Precip Total.HourTotal@IL686317: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.951, non-numeric 0, 4.3 s
+  Precip Total.HourTotal@IM836884: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.947, non-numeric 0, 4.2 s
+  Precip Total.HourTotal@JH105608: n 719, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.95, non-numeric 0, 4.2 s
+  Precip Total.HourTotal@JI704553: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.942, non-numeric 0, 4.2 s
+  Precip Total.HourTotal@JL350292: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.954, non-numeric 0, 4.2 s
+  Precip Total.HourTotal@JL671469: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.96, non-numeric 0, 4.2 s
+  Precip Total.HourTotal@JM102399: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.956, non-numeric 0, 4.3 s
+  Precip Total.HourTotal@JM323922: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.965, non-numeric 0, 4.1 s
+  Precip Total.HourTotal@KM165415: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.96, non-numeric 0, 4.1 s
+  Precip Total.HourTotal@KM437788: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.965, non-numeric 0, 4.2 s
+  Precip Total.HourTotal@LE430263: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.892, non-numeric 0, 4.1 s
+  Precip Total.HourTotal@LH051656: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.938, non-numeric 0, 4.0 s
+  Precip Total.HourTotal@LK284736: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.963, non-numeric 0, 4.2 s
+  Precip Total.HourTotal@LL919933: n 719, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.96, non-numeric 0, 4.1 s
+  Precip Total.HourTotal@MI036134: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.921, non-numeric 0, 4.2 s
+  Precip Total.HourTotal@MK453465: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.958, non-numeric 0, 4.2 s
+  Precip Total.HourTotal@ML293777: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.969, non-numeric 0, 4.3 s
+  Precip Total.HourTotal@NH647905: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.928, non-numeric 0, 4.2 s
+  Precip Total.HourTotal@NI853034: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.91, non-numeric 0, 4.0 s
+  Precip Total.HourTotal@NJ774061: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.928, non-numeric 0, 4.1 s
+  Precip Total.HourTotal@NK608503: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.947, non-numeric 0, 4.0 s
+  Precip Total.HourTotal@NL602537: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.964, non-numeric 0, 4.1 s
+  Precip Total.HourTotal@OJ254656: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.907, non-numeric 0, 4.1 s
+  Precip Total.HourTotal@OK300616: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.947, non-numeric 0, 4.1 s
+  Precip Total.HourTotal@OK781113: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.911, non-numeric 0, 4.1 s
+  Precip Total.HourTotal@PI390617: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.94, non-numeric 0, 4.0 s
+  Precip Total.HourTotal@PJ626436: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.904, non-numeric 0, 4.1 s
+  Precip Total.HourTotal@PJ627032: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.887, non-numeric 0, 4.0 s
+  Precip Total.HourTotal@SN376520: n 720, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.867, non-numeric 0, 4.0 s
+  Precip Total.Primary@BR518499: n 3449, median 10.0 min, 76 gaps > 3 medians (longest 795.0 min), zeros 0.956, non-numeric 0, 4.1 s
+  Precip Total.Primary@CO383822: n 1076, median 60.0 min, 1 gaps > 3 medians (longest 1080.0 min), zeros 0.799, non-numeric 0, 4.2 s
+  Precip Total.Primary@CO672223: n 3382, median 10.0 min, 3 gaps > 3 medians (longest 7919.0 min), zeros 0.94, non-numeric 0, 4.0 s
+  Precip Total.Primary@CP684851: n 3796, median 10.0 min, 13 gaps > 3 medians (longest 870.0 min), zeros 0.968, non-numeric 0, 4.6 s
+  Precip Total.Primary@DK713532: n 1056, median 60.0 min, 1 gaps > 3 medians (longest 1080.0 min), zeros 0.823, non-numeric 0, 4.1 s
+  Precip Total.Primary@DL230552: n 2937, median 15.0 min, 2 gaps > 3 medians (longest 1035.0 min), zeros 0.925, non-numeric 0, 4.3 s
+  Precip Total.Primary@DN718581: n 1038, median 60.0 min, 1 gaps > 3 medians (longest 1080.0 min), zeros 0.828, non-numeric 0, 4.3 s
+  Precip Total.Primary@DO690531: n 3835, median 10.0 min, 12 gaps > 3 medians (longest 1050.0 min), zeros 0.957, non-numeric 0, 4.2 s
+  Precip Total.Primary@EK577135: n 941, median 60.0 min, 1 gaps > 3 medians (longest 1080.0 min), zeros 0.867, non-numeric 0, 4.3 s
+  Precip Total.Primary@EL051775: n 3866, median 10.0 min, 9 gaps > 3 medians (longest 1030.0 min), zeros 0.963, non-numeric 0, 4.2 s
+  Precip Total.Primary@FI601557: n 2795, median 15.0 min, 2 gaps > 3 medians (longest 1035.0 min), zeros 0.963, non-numeric 0, 4.2 s
+  Precip Total.Primary@FL289316: n 3824, median 10.0 min, 5 gaps > 3 medians (longest 1030.0 min), zeros 0.968, non-numeric 0, 4.2 s
+  Precip Total.Primary@FO490726: n 2914, median 15.0 min, 1 gaps > 3 medians (longest 1035.0 min), zeros 0.958, non-numeric 0, 4.3 s
+  Precip Total.Primary@FO620177: n 1676, median 30.0 min, 1 gaps > 3 medians (longest 180.0 min), zeros 0.915, non-numeric 0, 4.1 s
+  Precip Total.Primary@GC284749: n 1748, median 30.0 min, 0 gaps > 3 medians (longest None min), zeros 0.904, non-numeric 0, 4.3 s
+  Precip Total.Primary@GF858495: n 1555, median 30.0 min, 13 gaps > 3 medians (longest 360.0 min), zeros 0.918, non-numeric 0, 4.1 s
+  Precip Total.Primary@GI868153: n 1868, median 15.0 min, 30 gaps > 3 medians (longest 6495.0 min), zeros 0.943, non-numeric 0, 4.3 s
+  Precip Total.Primary@GM691816: n 1721, median 30.0 min, 0 gaps > 3 medians (longest None min), zeros 0.898, non-numeric 0, 4.2 s
+  Precip Total.Primary@HL149408: n 3866, median 10.0 min, 15 gaps > 3 medians (longest 1040.0 min), zeros 0.956, non-numeric 0, 4.3 s
+  Precip Total.Primary@IF912193: n 987, median 60.0 min, 1 gaps > 3 medians (longest 1080.0 min), zeros 0.841, non-numeric 0, 4.3 s
+  Precip Total.Primary@IK449802: n 936, median 60.0 min, 1 gaps > 3 medians (longest 900.0 min), zeros 0.855, non-numeric 0, 4.1 s
+  Precip Total.Primary@IL686317: n 2804, median 15.0 min, 1 gaps > 3 medians (longest 1320.0 min), zeros 0.951, non-numeric 0, 4.2 s
+  Precip Total.Primary@IM836884: n 1071, median 60.0 min, 1 gaps > 3 medians (longest 840.0 min), zeros 0.797, non-numeric 0, 4.0 s
+  Precip Total.Primary@JH105608: n 1891, median 10.0 min, 221 gaps > 3 medians (longest 1040.0 min), zeros 0.952, non-numeric 0, 4.0 s
+  Precip Total.Primary@JI704553: n 984, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.863, non-numeric 0, 4.3 s
+  Precip Total.Primary@JL350292: n 3916, median 10.0 min, 6 gaps > 3 medians (longest 850.0 min), zeros 0.96, non-numeric 0, 4.2 s
+  Precip Total.Primary@JL671469: n 2107, median 20.0 min, 11 gaps > 3 medians (longest 820.0 min), zeros 0.937, non-numeric 0, 4.2 s
+  Precip Total.Primary@JM102399: n 1718, median 30.0 min, 0 gaps > 3 medians (longest None min), zeros 0.909, non-numeric 0, 4.0 s
+  Precip Total.Primary@JM323922: n 3692, median 10.0 min, 9 gaps > 3 medians (longest 1040.0 min), zeros 0.97, non-numeric 0, 4.2 s
+  Precip Total.Primary@KM165415: n 3886, median 10.0 min, 8 gaps > 3 medians (longest 990.0 min), zeros 0.975, non-numeric 0, 4.1 s
+  Precip Total.Primary@KM437788: n 3786, median 10.0 min, 11 gaps > 3 medians (longest 1040.0 min), zeros 0.974, non-numeric 0, 4.2 s
+  Precip Total.Primary@LE430263: n 1991, median 30.0 min, 0 gaps > 3 medians (longest None min), zeros 0.86, non-numeric 0, 4.1 s
+  Precip Total.Primary@LH051656: n 953, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.867, non-numeric 0, 4.3 s
+  Precip Total.Primary@LK284736: n 930, median 60.0 min, 1 gaps > 3 medians (longest 1080.0 min), zeros 0.855, non-numeric 0, 4.2 s
+  Precip Total.Primary@LL919933: n 1578, median 30.0 min, 2 gaps > 3 medians (longest 1050.0 min), zeros 0.92, non-numeric 0, 4.3 s
+  Precip Total.Primary@MI036134: n 1837, median 30.0 min, 0 gaps > 3 medians (longest None min), zeros 0.875, non-numeric 0, 4.3 s
+  Precip Total.Primary@MK453465: n 858, median 60.0 min, 6 gaps > 3 medians (longest 1080.0 min), zeros 0.869, non-numeric 0, 4.2 s
+  Precip Total.Primary@ML293777: n 3821, median 10.0 min, 9 gaps > 3 medians (longest 1040.0 min), zeros 0.982, non-numeric 0, 4.2 s
+  Precip Total.Primary@NH647905: n 955, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.861, non-numeric 0, 4.1 s
+  Precip Total.Primary@NI853034: n 1829, median 30.0 min, 0 gaps > 3 medians (longest None min), zeros 0.875, non-numeric 0, 4.3 s
+  Precip Total.Primary@NJ774061: n 1849, median 30.0 min, 0 gaps > 3 medians (longest None min), zeros 0.872, non-numeric 0, 4.2 s
+  Precip Total.Primary@NK608503: n 1413, median 30.0 min, 31 gaps > 3 medians (longest 1005.0 min), zeros 0.893, non-numeric 0, 4.3 s
+  Precip Total.Primary@NL602537: n 4002, median 10.0 min, 3 gaps > 3 medians (longest 1040.0 min), zeros 0.977, non-numeric 0, 4.3 s
+  Precip Total.Primary@OJ254656: n 1188, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.792, non-numeric 0, 4.2 s
+  Precip Total.Primary@OK300616: n 3797, median 10.0 min, 12 gaps > 3 medians (longest 642.0 min), zeros 0.967, non-numeric 0, 4.4 s
+  Precip Total.Primary@OK781113: n 1897, median 30.0 min, 0 gaps > 3 medians (longest None min), zeros 0.861, non-numeric 0, 4.4 s
+  Precip Total.Primary@PI390617: n 841, median 60.0 min, 4 gaps > 3 medians (longest 1080.0 min), zeros 0.901, non-numeric 0, 11.8 s
+  Precip Total.Primary@PJ626436: n 1924, median 30.0 min, 0 gaps > 3 medians (longest None min), zeros 0.849, non-numeric 0, 4.1 s
+  Precip Total.Primary@PJ627032: n 1141, median 60.0 min, 0 gaps > 3 medians (longest None min), zeros 0.801, non-numeric 0, 4.2 s
+  Precip Total.Primary@RO275144: n 1507, median 30.0 min, 1 gaps > 3 medians (longest 1050.0 min), zeros 0.962, non-numeric 0, 4.1 s
+  Precip Total.Primary@SN376520: n 2259, median 30.0 min, 0 gaps > 3 medians (longest None min), zeros 0.792, non-numeric 0, 4.3 s
+  Stage.Moturiki@JJ552757: n 8588, median 5.0 min, 2 gaps > 3 medians (longest 135.0 min), zeros 0.0, non-numeric 1, 4.5 s
+  Stage.Moturiki@JL701927: n 8587, median 5.0 min, 6 gaps > 3 medians (longest 62.5 min), zeros 0.0, non-numeric 4, 4.7 s
+  Stage.NZVD2016@CO884445: n 8632, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.7 s
+  Stage.NZVD2016@DO690531: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.4 s
+  Stage.NZVD2016@FL334833: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.5 s
+  Stage.NZVD2016@FO153520: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.6 s
+  Stage.NZVD2016@IG692446: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.5 s
+  Stage.NZVD2016@JJ552757: n 8588, median 5.0 min, 2 gaps > 3 medians (longest 135.0 min), zeros 0.0, non-numeric 1, 4.4 s
+  Stage.NZVD2016@JL701927: n 8587, median 5.0 min, 6 gaps > 3 medians (longest 62.5 min), zeros 0.0, non-numeric 4, 4.5 s
+  Stage.NZVD2016@NJ774061: n 8638, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.5 s
+  Stage.Operational@JL350292: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.5 s
+  Stage.Operational@LL080607: n 8639, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.8 s
+  Stage.Operational_Moturiki@LL080607: n 8639, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.5 s
+  Stage.Primary@CO884445: n 8632, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 5.4 s
+  Stage.Primary@CP353091: n 8639, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 5.8 s
+  Stage.Primary@CP466747: n 8637, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.8 s
+  Stage.Primary@DO406909: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 5.4 s
+  Stage.Primary@DO690531: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 5.8 s
+  Stage.Primary@EK378429: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 5.1 s
+  Stage.Primary@FL334833: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.9 s
+  Stage.Primary@FO153520: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 5.9 s
+  Stage.Primary@FO562709: n 8575, median 5.0 min, 10 gaps > 3 medians (longest 32.5 min), zeros 0.0, non-numeric 5, 4.9 s
+  Stage.Primary@FO620177: n 8562, median 5.0 min, 2 gaps > 3 medians (longest 195.0 min), zeros 0.0, non-numeric 1, 6.4 s
+  Stage.Primary@IG692446: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.8 s
+  Stage.Primary@JH003920: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.9 s
+  Stage.Primary@JJ552757: n 8588, median 5.0 min, 2 gaps > 3 medians (longest 135.0 min), zeros 0.0, non-numeric 1, 4.4 s
+  Stage.Primary@JM323922: n 43200, median 1.0 min, 0 gaps > 3 medians (longest None min), zeros 0.003, non-numeric 0, 9.5 s
+  Stage.Primary@KM308256: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.001, non-numeric 0, 4.9 s
+  Stage.Primary@KM437788: n 43200, median 1.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 8.1 s
+  Stage.Primary@LH030652: n 8639, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 5.7 s
+  Stage.Primary@LK082095: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 4.5 s
+  Stage.Primary@LK432512: n 8638, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 5.1 s
+  Stage.Primary@LM970794: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 5.5 s
+  Stage.Primary@MI036134: n 8638, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 5.5 s
+  Stage.Primary@MK307635: n 8640, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 5.7 s
+  Stage.Primary@ML060262: n 8632, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 5.5 s
+  Stage.Primary@NJ774061: n 8638, median 5.0 min, 0 gaps > 3 medians (longest None min), zeros 0.0, non-numeric 0, 5.1 s
+  Stage.Secondary@JJ552757: n 8618, median 5.0 min, 2 gaps > 3 medians (longest 45.0 min), zeros 0.001, non-numeric 3, 4.7 s

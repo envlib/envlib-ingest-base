@@ -1,0 +1,6 @@
+streamflow 1h: live 2026-10-23T00 .. 2026-12-21T19, 35 stations; local 35; stations only live [], only local []
+   1251 steps from 2026-10-23T00 to before 2026-12-14T03:00: {'both': 43781, 'differ': 0, 'only live': 0, 'only local': 0}; stations with any difference (id, differ, presence): []
+precipitation 1h: live 2026-10-23T00 .. 2026-12-21T19, 38 stations; local 38; stations only live [], only local []
+   1251 steps from 2026-10-23T00 to before 2026-12-14T03:00: {'both': 47529, 'differ': 0, 'only live': 0, 'only local': 0}; stations with any difference (id, differ, presence): []
+streamflow 10min: live 2026-10-23T00:00 .. 2026-12-21T20:10, 35 stations; local 35; stations only live [], only local []
+   7506 steps from 2026-10-23T00:00 to before 2026-12-14T03:00: {'both': 262687, 'differ': 0, 'only live': 0, 'only local': 0}; stations with any difference (id, differ, presence): []
