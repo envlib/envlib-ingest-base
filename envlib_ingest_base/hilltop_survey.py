@@ -8,17 +8,19 @@ Requests: one SiteList for every site, one MeasurementList per site (each lists 
 measurements, with ``From``/``To``), then, for each continuous measurement, a short raw sample at up to
 ``sample_sites`` of its active sites, for the logging interval. Read-only and sequential. The
 MeasurementLists are saved as they arrive, so an interrupted survey resumes where it stopped; a stored list
-is reused by every later run, so delete the store (``measurement-lists.json``) for a fresh survey.
+is reused by every later run, so delete the store (``measurement-lists.json``) for a fresh survey. A store from
+before 0.17.0 lacks every series whose type hilltop-py did not know. hilltop-py logs a warning for a series it cannot
+read; the report does not repeat it, so read the run's log.
 
 **Named measurements.** With ``measurements``, the sites are those the server lists for any of the named
 measurements (one SiteList each), and only they get a MeasurementList. For a server whose site list is mostly
 sites of no interest (MDC lists 4,491 sites, most of them water meters). Every measurement those sites carry
 is still reported, but one not named is counted only at the sites of the named ones.
 
-A measurement counts as **continuous** when its datasource is a ``SimpleTimeSeries`` (not a check series)
-with ``Instant`` or ``Incremental`` interpolation; everything else (laboratory results, gaugings, check
-readings) is summarised only by count. A site is **active** when the measurement's ``To`` lies within
-``active_days`` of ``as_of``.
+A measurement counts as **continuous** when its datasource is a standard series with ``Instant`` or
+``Incremental`` interpolation, of any type but the laboratory, gauging and meter ones (``NOT_CONTINUOUS``);
+everything else (laboratory results, gaugings, check readings, histograms) is summarised only by count. A site is
+**active** when the measurement's ``To`` lies within ``active_days`` of ``as_of``.
 
 **Stop rule** (0.12.0): a server error (an ``<Error>`` reply, read through ``hilltoppy.web_service``) or a failed
 request counts; ``STOP_AFTER_FAILURES`` in a row stop the survey. An empty MeasurementList is an answer, listed as
@@ -53,12 +55,15 @@ from envlib_ingest_base.intervals import EVENT_SHARE_FLAG, event_share
 logger = logging.getLogger(__name__)
 
 CONTINUOUS_INTERPOLATION = ('Instant', 'Incremental')
+# The types known not to be continuous series. Any other type counts, a type never seen before included: a survey that
+# listed the types it accepts would hide the ones nobody thought of (0.17.0)
+NOT_CONTINUOUS = ('WQData', 'WQSample', 'GaugingResults', 'MeterReading')
 SITE_FIELDS = ('SiteID', 'DataLicense', 'RecordingAuthority1')
 STOP_AFTER_FAILURES = 5  # consecutive failed sites; a dead server costs hilltop-py over a minute each
 
 
 def _is_continuous(row) -> bool:
-    return (row.get('DataType') == 'SimpleTimeSeries' and row.get('TSType') != 'CheckSeries'
+    return (row.get('TSType') in hilltop.STANDARD_TSTYPES and row.get('DataType') not in NOT_CONTINUOUS
             and row.get('Interpolation') in CONTINUOUS_INTERPOLATION)  # fmt: skip
 
 
@@ -340,7 +345,7 @@ def to_markdown(sv: dict) -> str:
     cont = sorted((m for m, e in ms.items() if e['continuous']), key=lambda m: (-ms[m]['active'], -ms[m]['sites'], m))
     lines = [f'# Hilltop survey: {sv["server"]}', '',
              f'As of {sv["as_of"][:19]}. {sv["n_sites"]} sites, {len(ms)} measurement names, {len(cont)} of them '
-             f'continuous (a `SimpleTimeSeries` with `Instant` or `Incremental` interpolation). A site is active '
+             f'continuous (a standard series with `Instant` or `Incremental` interpolation). A site is active '
              f'when its last reading is within {sv["active_days"]} days. Intervals are the modal spacing over a short '
              f'sample at the most recently reporting sites.'
              + (f' Only the sites serving {", ".join(sv["site_measurements"])} were surveyed, so any other '
@@ -368,7 +373,8 @@ def to_markdown(sv: dict) -> str:
     lines += _clock_markdown(sv.get('clock'))
     other = len(ms) - len(cont)
     lines += ['', '## Other measurements', '', f'{other} names that are not continuous series (laboratory results, '
-              'gaugings, check readings and similar) are listed in the JSON with their site counts.']  # fmt: skip
+              'gaugings, check readings, histograms and similar) are listed in the JSON with their site '
+              'counts.']  # fmt: skip
     return '\n'.join(lines) + '\n'
 
 

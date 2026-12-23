@@ -48,10 +48,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# The Hilltop source adapter (envlib_ingest_base.hilltop, .hilltop_assess). >=2.4.1 is a HARD floor:
-# the adapter reads SiteList values raw (convert=False) and needs get_data(raise_errors=True), and
-# 2.4.0 deletes non-ASCII text (macrons) from every value. hilltop-py brings pandas.
-hilltop = ["hilltop-py>=2.4.1"]
+# The Hilltop source adapter (envlib_ingest_base.hilltop, .hilltop_assess). >=2.5.0 is a HARD floor:
+# 2.4.1 drops every series of a type it does not list (HRC's Rain6 rain) without a message, and 2.4.0 has
+# neither convert=False nor get_data(raise_errors=True). hilltop-py brings pandas.
+hilltop = ["hilltop-py>=2.5.0"]
 # The FENZ fire-weather adapter (envlib_ingest_base.fenz): HTTP for the API and tethys's bucket, and tethys's
 # zstd-compressed netCDF3 chunks. All three already arrive through cfdb/ebooklet; declared so the adapter does
 # not depend on that.
@@ -59,7 +59,7 @@ fenz = ["urllib3>=2", "zstandard", "scipy"]
 # SOS sources (envlib_ingest_base.sos, 0.15.0): ThinSOS reads the server. >=0.2.0 is a HARD floor: its `time` column
 # (0.1.2 gave a one-reading answer the server's answer time), strict dates and stamps, typed errors, timeout and
 # retries, and dedupe=False. The adapter subclasses HilltopAdapter, so hilltop-py comes too.
-sos = ["thinsos>=0.2.0", "hilltop-py>=2.4.1"]
+sos = ["thinsos>=0.2.0", "hilltop-py>=2.5.0"]
 
 [dependency-groups]
 dev = [
@@ -67,7 +67,7 @@ dev = [
   "ruff",
   "black",
   "pandas",  # dev-only: fixtures pin the pandas-input duck-typing promise
-  "hilltop-py>=2.4.1",  # the hilltop module's tests
+  "hilltop-py>=2.5.0",  # the hilltop module's tests
   "thinsos>=0.2.0",  # the sos module's tests
   "tomli; python_version < '3.11'",
 ]

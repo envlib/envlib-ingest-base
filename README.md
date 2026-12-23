@@ -672,7 +672,7 @@ Most New Zealand councils serve their telemetry from Hilltop. The adapter reads 
 server; the council's config, deployment and PROVENANCE live in the ingest repo that uses it.
 
 ```bash
-pip install "envlib-ingest-base[hilltop]"   # brings hilltop-py >= 2.4.1 (and pandas)
+pip install "envlib-ingest-base[hilltop]"   # brings hilltop-py >= 2.5.0 (and pandas)
 ```
 
 ```python
@@ -693,11 +693,12 @@ t, v, q, n_conflicts = src.fetch(rows['423']['SiteName'], row, start, end)   # U
   LawaSiteID and Comment fill `station_name`, `station_altitude`, `station_alt_name`,
   `station_lawa_id` and `station_comment`. DataLicense and RecordingAuthority1 stay in the rows
   for the assessment and the config.
-- **Measurement checks.** A measurement is read only from a `SimpleTimeSeries` datasource (not a
-  check series) whose Interpolation fits the statistic (`Incremental` for a sum, `Instant` for a
-  mean or a point) and whose Units are in `hilltop.UNITS`; otherwise the site is refused
+- **Measurement checks.** A measurement is read only from a standard series (`StdSeries`, never a check or
+  quality series) of type `SimpleTimeSeries`, whose Interpolation fits the statistic (`Incremental` for a
+  sum, `Instant` for a mean or a point) and whose Units are in `hilltop.UNITS`; otherwise the site is refused
   (`SiteRefused`). At GDC, `Flow` is the rated flow (`cumecs`), distinct from
   `Flow [Gauging Results]`. GWRC labels its flow `m³/sec`, and the table holds that label from 0.12.1.
+  Rain may also be of type `Rain6` (0.17.0; `hilltop.DATA_TYPES`): HRC serves its own gauges that way.
 - **Time.** The server's fixed local offset (NZST at the councils checked) converts both ways.
 - **Errors.** Only GDC's exact wording `No data from <date time> to <date time>` (or an empty
   `<Hilltop>` reply) means "no data in this window"; every other server error, a nested `<Error>`,
@@ -792,6 +793,11 @@ reported, counted only there:
 python -m envlib_ingest_base.hilltop_survey --base-url http://hydro.marlborough.govt.nz/ --hts data.hts \
   --out survey/ --measurement Flow --measurement Stage --measurement Rainfall
 ```
+
+From 0.17.0 (hilltop-py 2.5.0) the survey lists every type of series a server names, wind direction and `Rain6`
+included. Earlier surveys left out each type hilltop-py did not know. Their stored `measurement-lists.json` repeats
+that gap, so delete it before surveying again. hilltop-py logs a warning for a series it cannot read. The report does
+not repeat the warning, so read the survey's terminal output.
 
 From 0.12.0 the survey also reports:
 

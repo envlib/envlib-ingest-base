@@ -191,6 +191,37 @@ def test_measurement_refusals(src, name, variable, statistic, match):
         src.measurement(KAN, name, variable=variable, statistic=statistic)
 
 
+def _one_series(name, units, interpolation, tstype='StdSeries', datatype='SimpleTimeSeries'):
+    return (
+        f'<HilltopServer><DataSource Name="ds" Site="x"><NumItems>1</NumItems><TSType>{tstype}</TSType>'
+        f'<DataType>{datatype}</DataType><Interpolation>{interpolation}</Interpolation><From>2020-01-01T00:00:00</From>'
+        f'<To>2026-12-23T00:00:00</To><Measurement Name="{name}"><Item>1</Item><RequestAs>{name}</RequestAs>'
+        f'<Units>{units}</Units></Measurement></DataSource></HilltopServer>'
+    )
+
+
+def test_rain6_is_rain_and_nothing_else(src, fake):
+    # HRC serves its own rain as Rain6 (planning/hrc/README.md); no other variable may come from it
+    fake.measurement_list = _one_series('Rainfall', 'mm', 'Incremental', datatype='Rain6')
+    row = src.measurement(KAN, 'Rainfall', variable='precipitation', statistic='sum')
+    assert (row['DataType'], row['factor']) == ('Rain6', 1.0)
+    for name, units, variable in (('Flow', 'cumecs', 'streamflow'), ('Stage', 'mm', 'gage_height')):
+        fake.measurement_list = _one_series(name, units, 'Instant', datatype='Rain6')
+        with pytest.raises(SiteRefused, match='Rain6/StdSeries, not a standard time series'):
+            src.measurement(KAN, name, variable=variable, statistic='point')
+    fake.measurement_list = _one_series('Rainfall', 'mm', 'Incremental', datatype='WindDirection')
+    with pytest.raises(SiteRefused, match='WindDirection/StdSeries, not a standard time series'):
+        src.measurement(KAN, 'Rainfall', variable='precipitation', statistic='sum')
+
+
+@pytest.mark.parametrize('tstype', ['CheckSeries', 'CheckQualSeries', 'StdQualSeries', 'Not Seen Yet'])
+def test_only_a_standard_series_is_data(src, fake, tstype):
+    # the only Flow of its site, so nothing but the series type can refuse it
+    fake.measurement_list = _one_series('Flow', 'cumecs', 'Instant', tstype=tstype)
+    with pytest.raises(SiteRefused, match=f'SimpleTimeSeries/{tstype}, not a standard time series'):
+        src.measurement(KAN, 'Flow', variable='streamflow', statistic='point')
+
+
 # --- fetch ------------------------------------------------------------------------------------------
 
 

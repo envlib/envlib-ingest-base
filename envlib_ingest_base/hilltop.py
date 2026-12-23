@@ -13,11 +13,11 @@ What the adapter decides, and why:
 - **Raw text.** SiteList values are read with ``convert=False`` (hilltop-py >= 2.4.1), so
   identifiers keep their exact form and an Altitude such as ``7m`` is parsed here, not turned
   into a time of day.
-- **Measurement checks.** A measurement is used only from a ``SimpleTimeSeries`` datasource whose
-  ``Interpolation`` matches the statistic (``Incremental`` for a sum, ``Instant`` for a mean or a
-  point) and whose ``Units`` are in the unit table. Anything else refuses the site rather than
-  storing values of the wrong kind or scale. At GDC, ``Flow`` resolves to the rated flow
-  (``cumecs``), not ``Flow [Gauging Results]``.
+- **Measurement checks.** A measurement is used only from a standard series (``StdSeries``) of type
+  ``SimpleTimeSeries``, or ``Rain6`` for rain (``DATA_TYPES``, 0.17.0), whose ``Interpolation``
+  matches the statistic (``Incremental`` for a sum, ``Instant`` for a mean or a point) and whose
+  ``Units`` are in the unit table. Anything else refuses the site rather than storing values
+  of the wrong kind or scale. At GDC, ``Flow`` resolves to the rated flow (``cumecs``), not ``Flow [Gauging Results]``.
 - **Time.** Hilltop serves its loggers' stamps; the server's offset (NZST, ``+12:00``, at the
   councils so far) converts request windows to local time and the stamps back to UTC.
   ``TimeInterval`` includes both ends. A logger on another clock (WCRC: NZ local time) is named in
@@ -71,6 +71,13 @@ UNITS = {
 }
 
 INTERPOLATION = {'sum': 'Incremental', 'mean': 'Instant', 'point': 'Instant'}
+
+# The series a dataset may be built from (0.17.0; review hilltop-types-plan-1). hilltop-py >= 2.5.0 returns every type
+# a server names, so both checks list what is allowed, not what is refused. Rain6 is how HRC serves its own rain: tips
+# in mm (planning/hrc/README.md). Quality and check series are not data.
+STANDARD_TSTYPES = ('StdSeries',)
+DATA_TYPES = {'precipitation': ('SimpleTimeSeries', 'Rain6')}  # by envlib variable
+DEFAULT_DATA_TYPES = ('SimpleTimeSeries',)
 
 # the only server text that means 'no data in this window' (GDC: 'No data from  1-Jan-2030 00:00:00 to  2-Jan-2030
 # 00:00:00'); matched whole, so 'No data from the database: ...' and every other text raise
@@ -450,7 +457,8 @@ class HilltopSource:
             msg = f'{site_name!r}: measurement {name!r} is ambiguous ({len(sel)} rows); name it by its RequestAs'
             raise SiteRefused(msg)
         row = {k: v for k, v in sel.iloc[0].to_dict().items() if not (isinstance(v, float) and np.isnan(v))}
-        if row.get('DataType') != 'SimpleTimeSeries' or row.get('TSType') == 'CheckSeries':
+        types = DATA_TYPES.get(variable, DEFAULT_DATA_TYPES)
+        if row.get('DataType') not in types or row.get('TSType') not in STANDARD_TSTYPES:
             msg = f'{site_name!r}: {name!r} is {row.get("DataType")}/{row.get("TSType")}, not a standard time series'
             raise SiteRefused(msg)
         want = INTERPOLATION[statistic]

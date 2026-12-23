@@ -978,7 +978,22 @@ ORC through an SOS adapter". Its record is `planning/boprc-orc/README.md`: the p
 (both released 2026-12-21; the SOS source behind this migration's council machinery), the plan and code reviews
 (`sos-adapter-plan-1`, `sos-adapter-code-1`), and ORC's repo and gate (`envlib-ingest-orc`, gate PASS 2026-12-21). The
 code review's fix to the cache's fetch times (`hilltop_council.cache_pull`) also reaches the Hilltop councils at their
-next image rebuild.
+next image rebuild. ORC has been live and feeding tethys since 2026-12-22.
+
+## TDC through the New Zealand exit (2026-12-22)
+
+TDC's server stopped answering the swarm about 2026-12-20 21:30 UTC, while still answering New Zealand addresses (as
+HRC's has since about 2026-12-10, and HBRC's always). From 2026-12-22 TDC's requests go through the swarm's New Zealand
+exit: toolkit 0.16.0 (`ENVLIB_HILLTOP_VIA`), the repo `envlib-nz-exit`, and TDC's image 0.2. Its gap healed on the
+first run, and feed row `tdc`'s compare passes. The OPEN_WORK item is "HBRC: send its Hilltop requests through a New
+Zealand exit"; the record is `planning/nz-exit/README.md`.
+
+## HRC assessed (2026-12-23)
+
+HRC is not config-only. Its own rain gauges are served as Hilltop's `Rain6` data type, which hilltop-py 2.4.1 drops
+without a message, and so do other types it does not list. The hilltop-py fix comes first, then HRC. The assessment is
+`planning/hrc/README.md`; the OPEN_WORK items are "hilltop-py drops every series whose type it does not list" and "HRC
+into envlib, with its `Rain6` rain".
 
 ## The tracker item's detail (moved from OPEN_WORK 2026-12-03, verbatim)
 

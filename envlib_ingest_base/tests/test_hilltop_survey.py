@@ -126,6 +126,30 @@ def test_survey_counts_sites_activity_licences_and_intervals(server, tmp_path): 
     assert '| Rainfall | 2 | 2 |' in md and 'E.Coli' not in md.split('## Other')[0]
 
 
+def test_survey_lists_every_type_a_server_names(server, tmp_path):
+    # until 0.17.0 (hilltop-py 2.4.1) a type nobody had listed was missing from the survey, not even counted
+    recent, start = '2026-11-30T23:00:00', '2010-01-01T00:00:00'
+    server.ml['Alpha'] += [
+        _ds('Alpha', name, datatype, interp, start, recent, [(name, 'x')], tstype=tstype)
+        for name, datatype, interp, tstype in [
+            ('Tips', 'Rain6', 'Incremental', 'StdSeries'), ('Wind Direction', 'WindDirection', 'Instant', 'StdSeries'),
+            ('New', 'Not Seen Yet', 'Instant', 'StdSeries'), ('Hourly Wind', 'WindDirection', 'Histogram', 'StdSeries'),
+            ('Lab', 'WQData', 'Instant', 'StdSeries'), ('Sample', 'WQSample', 'Instant', 'StdSeries'),
+            ('Gauging', 'GaugingResults', 'Instant', 'StdSeries'),
+            ('Meter', 'MeterReading', 'Incremental', 'StdSeries'),
+            ('Check', 'SimpleTimeSeries', 'Instant', 'CheckSeries'),
+            ('Quality', 'SimpleTimeSeries', 'Instant', 'StdQualSeries'),
+            ('Check Quality', 'SimpleTimeSeries', 'Instant', 'CheckQualSeries')]
+    ]  # fmt: skip
+    server.step |= {('Alpha', m): 300 for m in ('Tips', 'Wind Direction', 'New')}
+    src = hilltop.HilltopSource('http://hilltop.example/', 'data.hts')
+    ms = hilltop_survey.survey(src, tmp_path, as_of=AS_OF, sample_hours=2)['measurements']
+    assert [m for m in ('Tips', 'Wind Direction', 'New') if ms[m]['continuous'] and ms[m]['sampled_intervals_s']] == [
+        'Tips', 'Wind Direction', 'New']
+    others = ('Hourly Wind', 'Lab', 'Sample', 'Gauging', 'Meter', 'Check', 'Quality', 'Check Quality')
+    assert [(m, ms[m]['sites'], ms[m]['continuous']) for m in others] == [(m, 1, False) for m in others]
+
+
 def test_survey_resumes_without_refetching_stored_measurement_lists(server, tmp_path):
     src = hilltop.HilltopSource('http://hilltop.example/', 'data.hts')
     server.fail_ml = {'Bravo', 'Charlie'}

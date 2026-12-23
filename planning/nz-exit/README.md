@@ -71,6 +71,18 @@ The plan (draft 3, after review `nz-exit-plan-1`, Fable and Sonnet; findings, ve
    code review, the script writes only the five fields gluetun reads, never prints a line of the file, reads names
    case-insensitively, merges repeated `Address` lines, checks the keys, and writes through a new 0600 file renamed into
    place. Its tests (`tests/test_prepare_wg_conf.py`, 18, synthetic keys) and `wg_conf_mutants.py`: 11 of 11 killed.
+   **Deployed and staged (2026-12-23, 19:44 UTC 12-22):** Mike released 0.16.0 and its base image, labelled uswest12,
+   created `nz_exit_wg_v1`, and deployed `nz-exit`. gluetun ran as a plain swarm service with kernel WireGuard ("Using
+   available kernelspace implementation"; no `/dev/net/tun` needed), healthy, its exit in Auckland. A short-lived
+   service on `envlib_nz_exit` (curl, pinned to uswest12, removed afterwards): through `nz-exit_gluetun:8888` the exit
+   address was 157.20.64.26 (the exit's own log said .24, so the provider varies it within its range), TDC's SiteList
+   200 in 0.6 s, HRC 200 in 0.8 s, HBRC 200 in 0.6 s; directly, B2 200 in 0.2 s and TDC a timeout. uswest12 then
+   gained `/etc/modules-load.d/wireguard.conf` (Mike; the manager has one too, and there it only loads an unused module).
+   **TDC's image staged (2026-12-22 19:55 to 19:59 UTC):** `envlib-ingest-tdc:0.2` as a short-lived service on
+   `envlib_nz_exit` with the variable set, `create --local` then `update --local` (nothing published; log in
+   `~/data/tdc-exit-2026-12-22/logs/swarm-stage.log`): the log names the route; create 38, 48, 53, 38, and 42 stations
+   and update 38, 47, 52, 38, and 42, as from New Zealand directly; no `clock:` or name alarm, no `ViaUnreachable`, exit
+   0. Through the exit create took about 2 min and update about 1¾ min (from New Zealand directly, 40 s and 30 s).
 3. **TDC:** image 0.2 on base 0.16.0, `ingest.py` on `hilltop_council.make_adapter`, the variable and the network in
    its stack file. The local gate, from New Zealand with toolkit 0.16.0 and the variable unset (2026-12-22 22:03 to
    22:05 NZDT, logs in `~/data/tdc-exit-2026-12-22/logs/`): `create --local` built 38, 48, 53, 38, and 42 stations
@@ -78,6 +90,17 @@ The plan (draft 3, after review `nz-exit-plan-1`, Fable and Sonnet; findings, ve
    42, one stage and one rain station having nothing in the 6-hour window; no `clock:` or name alarm. Flow's min/max QC
    set 205 values outside [0, 20000] m³/s to missing in the 7 days, as TDC's config did before.
 4. **After TDC's first runs:** the gap heals by itself if the first working run comes by 2026-12-27 21:30 UTC.
+   **TDC live through the exit (2026-12-22):** Mike's non-local `check` and deploy (image 0.2). The first run (20:30 to
+   20:35:44 UTC, uswest12) named the route, found a 41 h hole behind its window in every dataset, and refetched 7 days
+   to heal it. The 21:30 run (uswest9, 4 min 18 s; the staged update took about 1¾ min on uswest12, and 30 s direct
+   from New Zealand) merged every dataset with no gap. Every hour from 12-19 to 12-22 20:00 then held a near-full set of
+   stations in the hourly datasets (flow 36-37, stage 44-47, rain 52-53; none below 80 % of the usual count). Feed row
+   `tdc` wrote at 21:40 with no stale alarm, and `checks/compare.py --transfer tdc` at 22:00 UTC: PASS (no envlib value
+   in the window missing or different).
+   **Through the exit, a 105 kB 7-day GetData** (three each, 2026-12-22 about 20:40 UTC, from uswest12): TDC 1.23 s
+   cold then 0.19 s; GDC 1.28 s then 0.34 s, against 0.85 s each direct from the swarm; TDC direct from New Zealand
+   0.10 s. The tunnel and gluetun's open upstream connection make later requests faster than a direct request
+   across the Pacific.
 
 | file | what it is |
 |---|---|

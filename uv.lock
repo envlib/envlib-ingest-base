@@ -406,8 +406,8 @@ requires-dist = [
     { name = "cfdb", specifier = ">=0.11.0" },
     { name = "ebooklet", specifier = ">=0.12.0" },
     { name = "envlib", specifier = ">=0.2.0" },
-    { name = "hilltop-py", marker = "extra == 'hilltop'", specifier = ">=2.4.1" },
-    { name = "hilltop-py", marker = "extra == 'sos'", specifier = ">=2.4.1" },
+    { name = "hilltop-py", marker = "extra == 'hilltop'", specifier = ">=2.5.0" },
+    { name = "hilltop-py", marker = "extra == 'sos'", specifier = ">=2.5.0" },
     { name = "numpy" },
     { name = "rechunkit", specifier = ">=0.6.0" },
     { name = "scipy", marker = "extra == 'fenz'" },
@@ -423,7 +423,7 @@ provides-extras = ["fenz", "hilltop", "sos"]
 [package.metadata.requires-dev]
 dev = [
     { name = "black" },
-    { name = "hilltop-py", specifier = ">=2.4.1" },
+    { name = "hilltop-py", specifier = ">=2.5.0" },
     { name = "pandas" },
     { name = "pytest" },
     { name = "ruff" },
@@ -464,7 +464,7 @@ wheels = [
 
 [[package]]
 name = "hilltop-py"
-version = "2.4.1"
+version = "2.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pandas", version = "2.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
@@ -472,9 +472,9 @@ dependencies = [
     { name = "pydantic" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/71/79/9178e678b8707cfe17929eeb56352c5a3d78d2cc7133d056d9bf8c8ffbe9/hilltop_py-2.4.1.tar.gz", hash = "sha256:02e35efce954f5b02399da9733ee88d129c93409c4787658ffaec04ff3769e5a", size = 25226, upload-time = "2026-11-29T08:23:00.562Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/76/2f/2e93cf3ee1a8b5f8f7e9f9abccf7cfcb12c53806fdd4434ae7ecf2602d79/hilltop_py-2.5.0.tar.gz", hash = "sha256:c703351b157891dfb19410fa8f78a8c6a2d3a45c013cb9f9b452f6d0a4693328", size = 29127, upload-time = "2026-12-23T07:27:41.851Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fd/10/17f9f752f93dd0974ab8902a1777733846561556823cfad55806d4c92baa/hilltop_py-2.4.1-py3-none-any.whl", hash = "sha256:3635470cf07aa18a4b0fb8c0da39de30126487f51ea60e5009aa73bdc4a4c0fc", size = 31664, upload-time = "2026-11-29T08:22:59.296Z" },
+    { url = "https://files.pythonhosted.org/packages/66/fc/03dda93553fb732971c04550ef3a5d74d0472854a26da621eadee5cbdef5/hilltop_py-2.5.0-py3-none-any.whl", hash = "sha256:d24ca0291cc601a7b92d05de4e6cf421c02f806047e19f980f5e38b1928d7e75", size = 35736, upload-time = "2026-12-23T07:27:40.703Z" },
 ]
 
 [[package]]
