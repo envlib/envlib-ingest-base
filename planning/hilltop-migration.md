@@ -990,10 +990,10 @@ Zealand exit"; the record is `planning/nz-exit/README.md`.
 
 ## HRC assessed (2026-12-23)
 
-HRC is not config-only. Its own rain gauges are served as Hilltop's `Rain6` data type, which hilltop-py 2.4.1 drops
-without a message, and so do other types it does not list. The hilltop-py fix comes first, then HRC. The assessment is
-`planning/hrc/README.md`; the OPEN_WORK items are "hilltop-py drops every series whose type it does not list" and "HRC
-into envlib, with its `Rain6` rain".
+HRC's own rain gauges are served as Hilltop's `Rain6` data type, which hilltop-py 2.4.1 dropped without a message, along
+with other types it did not list. hilltop-py 2.5.0 and toolkit 0.17.0 fixed that the same day
+(`planning/hilltop-types/README.md`), so HRC now needs only configuration. The assessment is `planning/hrc/README.md`; the
+OPEN_WORK item is "HRC into envlib, with its `Rain6` rain".
 
 ## The tracker item's detail (moved from OPEN_WORK 2026-12-03, verbatim)
 

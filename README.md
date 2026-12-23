@@ -854,10 +854,12 @@ rule. `hilltop.server_key(base_url, hts)` is the cache key.
   the sites: the server is then failing, and the runner skips the check for that run. The `cache` command logs
   a failed site, skips it, names it again at the end, and goes on; it raises after a run of failures.
 - **An empty MeasurementList** (0.12.2). GWRC's server answered whole bursts of MeasurementList requests with an
-  empty list (2026-12-09). A site the SiteList lists under a measurement never has an empty list, so the toolkit
-  counts it as a failed request (`FetchError`), not as a site without the measurement. The rule above then
-  applies: one is that site's refusal for the run, and a run of them stops the check. A list that holds other
-  measurements but not this one is still a refusal.
+  empty list (2026-12-09). hilltop-py's `Hilltop` class also returns an empty list when the server answers the request
+  with an error, and logs a warning from 2.5.0. So the toolkit counts an empty list as a failed request (`FetchError`),
+  not as a site without the measurement. The rule above then applies: the site stays in the run unchecked, and a run
+  of them stops the check. A few sites always answer this way, because the server lists them under a measurement but
+  marks its data source `<NoData/>`: MDC's Doctors Creek at Corletts (129) goes unchecked every day. A list that holds
+  other measurements but not this one is still a refusal.
 - **The cache estimate** (0.12.2) samples only the series that reach into its window. A series that ended before
   the window is listed at 0 days and not requested; GWRC's dead series answer such samples with errors. A failed
   sample is logged and its series skipped, and `max_consecutive_failures` in a row raise.

@@ -1,7 +1,7 @@
 # What hilltop-py dropped, and the fix (2026-12-23)
 
 hilltop-py 2.4.1 left out some of what the councils' servers send, without a message. hilltop-py 2.5.0 and toolkit 0.17.0
-fix it. OPEN_WORK item: "hilltop-py drops every series whose type it does not list". Review round:
+fix it. Closed OPEN_WORK item: "hilltop-py drops every series whose type it does not list". Review round:
 `hilltop-types-plan-1` (Fable 5.2 and Sonnet 5.6), then `hilltop-types-code-1` (Fable 5.2); reports in the review
 harness's `results/`.
 
@@ -56,11 +56,25 @@ Three causes, all hidden by one `except Exception: pass`:
 - **Real replies** (`sample_new_kinds.py`): 24 samples of the newly visible kinds, read before the fix was written, on a
   prototype. The only errors were the servers' own.
 
+- **The close-check, on the PyPI releases** (2026-12-23): a new HRC survey lists its `Rain6` rain and its wind direction, and
+  `check --local` gives the same result on 0.16.0 and 0.17.0 at all seven councils (`check-0.1*.txt` beside the saved XML).
+  MDC's site 129 (Doctors Creek at Corletts) goes unchecked on both: MDC lists it for `Flow` but marks it `<NoData/>`, and
+  the toolkit's message calls that "a failed request".
+
 **Facts about the servers**
 - MDC and HRC ignore the `Measurement` key of a MeasurementList request and send the whole list. GDC, GWRC,
   TDC, TRC, ES and WCRC sent lists of the full length too, at the five pairs printed for each.
 - All 3,162 configured series are the only column of their datasource (`probe_items.py`).
-- Quality series list no measurements of their own.
+- Quality series list no measurements of their own. Neither do `HydSection` and `HydFacecard` (913 datasources).
+- **The type names are probably Hilltop's own**, not the councils' inventions: the same unlisted values appear with the same
+  spelling on several servers (`HydGauging` on six of the seven, `WindDirection` on five, `NameValuePairs` on four). No Hilltop
+  document that lists them was found. What the councils do choose is measurement names and units.
+- **What each closed list cost** (674 measurements): `Interpolation` alone 455, all `Histogram`; `DataType` 219; `TSType` 0.
+- **Gaugings read two ways** (`gaugings_two_ways.py`, 2026-12-24; 46 measurements at eight sites of GWRC, TDC, GDC and ES).
+  The class (Hilltop's `Native` format) gives the raw items exactly but drops every negative value. The plain request keeps
+  them, and rounds many raw items at GWRC, TDC and ES (a gauged flow of 2.971 comes back as 3.0). Most of the negatives
+  are markers for a missing item (`-1`, `-1000`, `-2147000000`), and some are real. OPEN_WORK: "`Hilltop.get_data` drops
+  the real negative values of gaugings".
 
 ## Known limits
 
@@ -74,5 +88,5 @@ Three causes, all hidden by one `except Exception: pass`:
 - If only some of a site's dates have a UTC offset, pandas 3 cannot hold them in one column: the `Hilltop` class returns an
   empty list with a warning, and `web_service.measurement_list` raises. No server sends an offset.
 
-`sample_new_kinds.py` and the two probes are kept as they ran, in a scratch folder with the parsed lists beside them. They
-contact the councils' servers.
+`sample_new_kinds.py`, `filtered_lists.py`, `gaugings_two_ways.py` and the two probes are kept as they ran, in a scratch folder
+with the parsed lists beside them. They contact the councils' servers.

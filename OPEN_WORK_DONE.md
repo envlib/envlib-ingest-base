@@ -4,6 +4,15 @@ Completed items from `OPEN_WORK.md` (the datasets/ingestion track), moved here o
 
 ## Done (newest first)
 
+- [x] **[hilltop-py + toolkit] hilltop-py drops every series whose type it does not list** — **CLOSED 2026-12-23: the
+  close-check passed** on hilltop-py 2.5.0 and toolkit 0.17.0, installed from PyPI (base image 0.17.0 pushed the same day).
+  A new survey of HRC lists `Rainfall` as continuous (`Rain6`, 87 sites) and wind direction (21 sites); it names 525
+  measurements where the old one named 415. `check --local` gives the same stations, refusals and alarms as 0.16.0 at all
+  seven live Hilltop councils. No live council needed a redeploy. (added 2026-12-23). The type lists were the smaller cause:
+  units `m2` and `m3` and fractional divisors lost three times as many measurements, all behind one silent `except`. No live
+  dataset lost a series. What was found, how it was checked, and the known limits: `planning/hilltop-types/README.md`.
+  Reviews `hilltop-types-plan-1` and `hilltop-types-code-1`. A follow-up is its own item: "`Hilltop.get_data` drops the real
+  negative values of gaugings".
 - [x] **[toolkit] Per-site measurement names** — **CLOSED 2026-12-16: released in toolkit 0.13.0 (2026-12-15).** A
   series names its measurements in order of preference, `site_measurements` pins exceptions, and `hilltop_council
   stations` records each site's choice in `stations.py` (`MEASUREMENTS`); runs follow the record and alarm on a change

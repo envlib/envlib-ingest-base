@@ -9,20 +9,11 @@ not yet proven; remove once the close-check passes) + **backlog**; completed ite
 
 ## Status (2026-12-23)
 
-**Next, in this order (Mike, 2026-12-23):** first "hilltop-py drops every series whose type it does not list" (hilltop-py
-released, the toolkit not yet; under Verification debts), then "HRC into envlib, with its `Rain6` rain" (Backlog).
+**Next (Mike, 2026-12-23):** "HRC into envlib, with its `Rain6` rain" (Backlog), which starts with Mike's rulings. The fix
+it waited for is released (toolkit 0.17.0 on hilltop-py 2.5.0).
 
 ## Verification debts
 
-- [ ] **[hilltop-py + toolkit] hilltop-py drops every series whose type it does not list** (added 2026-12-23; first in
-  the queue, Mike). hilltop-py 2.5.0 is on PyPI (2026-12-23; the wheel matches its source, `9b6cf2d`). Toolkit 0.17.0 is
-  built on it and tested, not released. The type lists were the smaller cause: units `m2` and `m3` and
-  fractional divisors lost three times as many measurements, all behind one silent `except`. No live dataset lost a series.
-  What was found, how it was checked, and the known limits: `planning/hilltop-types/README.md`. Reviews
-  `hilltop-types-plan-1` and `hilltop-types-code-1`, both applied. **To do (Mike):** release toolkit 0.17.0, then the base
-  image 0.17.0. No live council needs a redeploy. **Close-check:** a survey of HRC on the released versions, in a new folder, lists its
-  `Rain6` rain as continuous, and its wind direction; and `check --local` for the seven live Hilltop councils gives the same
-  stations as before.
 - [ ] **[ingest/graphql] The node-cap and quota error shapes are UNMEASURED by decision** (no deliberate over-cap or burst requests — Mike, 2026-09-14: keep endpoint testing minimal). `source.classify` treats a size-limit-worded `errors[]` as the cap and bisects; a 403/429 with quota wording stops cleanly (the quota is real: 976.56 MB wire per period, so a run that ignores the ledger WILL hit it). Close-check: the first time either occurs in a real run, confirm the branch taken from the manifest/run record and pin the exact message in `source.py`.
 - [ ] **[ingest/trc] TRC's server clock across a daylight-saving change** (added 2026-12-14). `envlib-ingest-trc/config.py` reads TRC's stamps as fixed NZST. The survey could not test a change (no finely logging active site had readings at both 2026 changes); the evidence is that in daylight time the newest stamps sat 6-8 min behind NZST, where a server on daylight time would read an hour ahead (`envlib-ingest-trc/assessment/README.md`, "Clock"). TRC's tethys extraction, removed 2026-12-14, read it the same way. **Close-check:** after daylight time ends (2027-04-04), a 5-min TRC stage record across 02:00-03:00 NZST that day is continuous, with no repeated hour (`hilltop_survey`'s `clock_check` on the raw readings). **Caution (2026-12-17, WCRC):** that test cannot tell a logger on local time from one on NZST: WCRC's server overwrote the repeated hour (no repeat shows), and an hour's hole on the September night was lost readings at loggers on NZST. Use the snapshot test of each site's newest stamp against real time (`planning/tdc-trc/arrival.py`, `planning/wcrc/clock_check.py`; it sees only leads larger than the telemetry delay), a tide where a site has one (`planning/wcrc/tide_winter_fit.py`), or the council's dashboard (`planning/wcrc-clocks/README.md`).
 - [ ] **[toolkit] Toolkit 0.13.0's per-site names on a live server** (added 2026-12-16). Tested on the suite's fake server
@@ -62,30 +53,42 @@ released, the toolkit not yet; under Verification debts), then "HRC into envlib,
 
 ## Backlog
 
-- [ ] **[hilltop-py] `Hilltop.get_data` drops negative gaugings and misreads derived ones** (added 2026-12-23; review
-  `hilltop-types-plan-1`, finding G). For gaugings the class asks for Hilltop's `Native` format and keeps only values of 0
-  or more (`mountain_top.py`, `if v1 >= 0`). At TDC's HY Anatoki at Happy Sams, "Deviation from rating" gave 12 rows of
-  whole numbers, where the plain request (`web_service.get_data`) gives 30 signed ones. A `-1` also marks a missing item
-  in a gauging, so the filter cannot simply go. hilltop-py 2.5.0 makes TDC's and TRC's gaugings visible, so more callers
-  can reach it. The toolkit refuses gaugings, so no dataset is affected. Fix direction: use the plain request for
-  gaugings, as `web_service.get_data` does, once its rows are shown to match for the ordinary items. **Close-check:** both
-  interfaces give the same rows for a gauged and a derived measurement at two councils.
-- [ ] **[ingest/hrc] HRC into envlib, with its `Rain6` rain** (added 2026-12-23; second in the queue, Mike). Flow, stage
-  and rain need only configuration and the New Zealand exit once "hilltop-py drops every series whose type it does not
-  list" is released. The assessment, its scripts, and the site and licence findings are in `planning/hrc/README.md`.
-  Delete the stored `measurement-lists.json` before the new survey, or it repeats the old lists without `Rain6`.
+- [ ] **[hilltop-py] `Hilltop.get_data` drops the real negative values of gaugings** (added 2026-12-23; review
+  `hilltop-types-plan-1`, finding G; rewritten 2026-12-24 after 46 measurements at eight sites were read both ways,
+  `planning/hilltop-types/gaugings_two_ways.py`). For gaugings the class asks for Hilltop's `Native` format and keeps only
+  values of 0 or more (`mountain_top.py`, `if v1 >= 0`), because Hilltop marks a missing item with a negative number
+  (`-1`; `-1000` and `-2147000000` were seen too). That also drops real negatives: falls in stage during a gauging, and
+  negative deviations from the rating. The toolkit refuses gaugings, so no dataset is affected.
+  - **Do not switch the class to the plain request** (this item's first idea): at GWRC, TDC and ES the plain request rounds
+    many raw items (a gauged flow of 2.971 comes back as 3.0 at GWRC). `Native` is exact for them, and rounds only the
+    derived ones, at GWRC and TDC.
+  - **Fix direction:** keep `Native`, and drop only the markers. A stage change of -1 mm cannot be told from the marker.
+  - The public docs state the limit (`usage.rst`, the note on gauging results) and send readers to `web_service.get_data`
+    for it. That is the last reason to leave the `Hilltop` class, which is how users should work with the package (Mike,
+    2026-12-24), so the note goes when this is fixed. A good candidate for the next hilltop-py release.
+
+  **Close-check:** a stage change of -10 at TDC's HY Anatoki at Happy Sams comes back through the class, and no marker does.
+- [ ] **[toolkit] Two leftovers for the next toolkit release** (added 2026-12-24). `hilltop_survey.nz_dst_changes` uses
+  `Timestamp.dayofweek`, which pandas 3 warns will be removed: use `day_of_week`. And `HilltopAdapter.check`'s docstring says
+  hilltop-py raises on an empty answer, where the `Hilltop` class returns an empty list (with a warning from 2.5.0); the
+  README is already right. **Close-check:** both are in a release.
+- [ ] **[ingest/hrc] HRC into envlib, with its `Rain6` rain** (added 2026-12-23; next, Mike). Flow, stage and rain need
+  only configuration and the New Zealand exit, on toolkit 0.17.0 or later. The assessment, its scripts, and the site and
+  licence findings are in `planning/hrc/README.md`. The survey to use is
+  `~/data/hilltop-surveys/horizons-2026-12-23-hilltop-py-2.5/` (it goes into the council's repo); the older one lacks `Rain6`.
+  **Ruled (Mike, 2026-12-23):** other agencies' seven open sites are left out; they are listed in `planning/hrc/README.md`,
+  "What the server has", for later. Twenty lake, lagoon, dam and pump-station sites are left out of stage, because they do
+  not fit the feature `waterway`; drains and floodways stay; four doubtful sites are settled on the site map (same section).
   **Mike's rulings needed** (the proposal in brackets):
-  - other agencies' sites with open licences, such as Turitea at Ngahere Park and Waitangi at Tangiwai (leave out);
-  - lakes, lagoons and dams in stage (leave out), and Matarawa Diversion at No. 3 Line's 942 m (looks wrong);
-  - five HRC sites marked `CC BY NC 4.0`, Manawatu at Teachers College among them, which the commons refuses: whether to
-    ask HRC if the marking is deliberate;
-  - Aohanga and Owahanga at Owahanga Station, two sites at one location (keep Aohanga, which tethys uses);
-  - gauges that look faulty, such as Mangaone at Milson Line and Mangaetoroa at Scarrows (decide on the site map; use the
-    main `Rainfall` series, not `Rainfall (backup)`);
+  - **now with Mike: the fourteen "to decide" sites on the site map** (`envlib-ingest-hrc/assessment/sites-proposed.geojson`).
+    The questions and proposals are the table in `planning/hrc/README.md`, "What the server has";
+  - whether to ask HRC to correct the licence marking of Manawatu at Teachers College, which Mike rules is an ordinary
+    site (ask, with any of the other four that are; the email is not written);
   - the tethys gap since 2026-12-10, which the feed's 7-day window will not fill (make its first run wider).
 
-  **Then:** the repo `envlib-ingest-hrc` and `~/.envlib/hrc.toml` (Mike), config, survey, site map, 60-day cache, local
-  gate, `create`, backfill, deploy, and the feed row. **Close-check:** HRC live in envlib and feeding tethys, and
+  **Status (2026-12-24):** Mike has created the repo `envlib-ingest-hrc`. It holds a draft `config.py` (the site rules and
+  the three series; no datasets yet), the survey and the site map, all uncommitted.
+  **Then:** apply the decisions to `config.py`, `~/.envlib/hrc.toml` (Mike), the datasets, 60-day cache, local gate, `create`, backfill, deploy, and the feed row. **Close-check:** HRC live in envlib and feeding tethys, and
   `hrc-env-raw` removed.
 - [ ] **[toolkit] Alarm when a dataset merges far fewer stations than usual** (added 2026-12-22, review
   `nz-exit-plan-1` finding B, Mike's ruling). The runner skips a site that fails after hilltop-py's retries with a log
@@ -255,7 +258,7 @@ released, the toolkit not yet; under Verification debts), then "HRC into envlib,
   filter includes both ends, and the 60-day cache; the pre-tip-zero count, the licence, the repo, the gate, `create`
   and the backfill on a processor node, the deploy, and the feed row. **Close-check:** BOPRC live in envlib and
   feeding tethys, and `boprc-env-raw` removed (ORC's half is done).
-- [ ] **[ingest/hilltop] Survey each remaining Hilltop council before its plan** (added 2026-12-01, Mike: do it for every council). `python -m envlib_ingest_base.hilltop_survey` lists every measurement with its sites, licences, activity, units and sampled logging intervals (one SiteList, one MeasurementList per site, short samples). Surveyed: GDC (2026-11-30), MDC (2026-12-07, in `envlib-ingest-mdc/assessment/`), GWRC (2026-12-09, in `envlib-ingest-gwrc/assessment/`; committed after its plan was written, a slip its README records), and TDC and TRC (2026-12-11, in `envlib-ingest-tdc/assessment/` and `envlib-ingest-trc/assessment/`; config-only, so no plan: `planning/hilltop-migration.md`, "TDC and TRC"), and ES and WCRC (2026-12-14, in `envlib-ingest-es/assessment/` and `envlib-ingest-wcrc/assessment/`; ES config-only, WCRC needs a plan: `planning/es-wcrc/README.md`). HRC was assessed 2026-12-23 (`planning/hrc/README.md`), but its survey must run again after the item "hilltop-py drops every series whose type it does not list". Every survey so far has that limit: it shows no wind direction, for one. **Every council, after its site table (Mike, 2026-12-11):** compare its active rain gauges with envlib's FENZ, ESNZ and MetService stations (`planning/tdc-trc/rain_overlap.py`), so no station is published twice. Council servers carry FENZ's fire-weather gauges, often without an authority (on 2026-12-11: 7 at TDC, 4 of them without one and one tagged NIWA; 8 at TRC, none with one; all already in envlib), and a FENZ station can sit up to 20 km from the council's copy, so the names are read too. At its second use (ES's and WCRC's, 2026-12-15) the script moved into the toolkit: from 0.13.0 the comparison is `python -m envlib_ingest_base.hilltop_council overlap --config config.py --restricted-toml ~/.envlib/restricted-api.toml`, against every other owner's sensor-recorded hourly rain in envlib (WCRC's ran 2026-12-15); the planning copies stay as records. MDC's server lists 4,491 sites, most of them water meters, so its survey named its measurements (`--measurement`, released in 0.12.0) and covered 832 sites; a council with a similar site list can do the same, as GWRC's did. **HBRC (Mike, 2026-12-07):** its Hilltop server accepts only New Zealand IP addresses, so its tethys extraction runs on a machine at UC, not the swarm; its survey and its envlib ingest must also run from New Zealand: the item "HBRC: send its Hilltop requests through a New Zealand exit". **Close-check:** a survey is committed in each council's repo before its plan is written.
+- [ ] **[ingest/hilltop] Survey each remaining Hilltop council before its plan** (added 2026-12-01, Mike: do it for every council). `python -m envlib_ingest_base.hilltop_survey` lists every measurement with its sites, licences, activity, units and sampled logging intervals (one SiteList, one MeasurementList per site, short samples). Surveyed: GDC (2026-11-30), MDC (2026-12-07, in `envlib-ingest-mdc/assessment/`), GWRC (2026-12-09, in `envlib-ingest-gwrc/assessment/`; committed after its plan was written, a slip its README records), and TDC and TRC (2026-12-11, in `envlib-ingest-tdc/assessment/` and `envlib-ingest-trc/assessment/`; config-only, so no plan: `planning/hilltop-migration.md`, "TDC and TRC"), and ES and WCRC (2026-12-14, in `envlib-ingest-es/assessment/` and `envlib-ingest-wcrc/assessment/`; ES config-only, WCRC needs a plan: `planning/es-wcrc/README.md`). HRC was assessed and surveyed 2026-12-23 (`planning/hrc/README.md`; the survey on toolkit 0.17.0). The surveys before it lack every type hilltop-py 2.4.1 did not know, wind direction for one (the closed item "hilltop-py drops every series whose type it does not list"). **Every council, after its site table (Mike, 2026-12-11):** compare its active rain gauges with envlib's FENZ, ESNZ and MetService stations (`planning/tdc-trc/rain_overlap.py`), so no station is published twice. Council servers carry FENZ's fire-weather gauges, often without an authority (on 2026-12-11: 7 at TDC, 4 of them without one and one tagged NIWA; 8 at TRC, none with one; all already in envlib), and a FENZ station can sit up to 20 km from the council's copy, so the names are read too. At its second use (ES's and WCRC's, 2026-12-15) the script moved into the toolkit: from 0.13.0 the comparison is `python -m envlib_ingest_base.hilltop_council overlap --config config.py --restricted-toml ~/.envlib/restricted-api.toml`, against every other owner's sensor-recorded hourly rain in envlib (WCRC's ran 2026-12-15); the planning copies stay as records. MDC's server lists 4,491 sites, most of them water meters, so its survey named its measurements (`--measurement`, released in 0.12.0) and covered 832 sites; a council with a similar site list can do the same, as GWRC's did. **HBRC (Mike, 2026-12-07):** its Hilltop server accepts only New Zealand IP addresses, so its tethys extraction runs on a machine at UC, not the swarm; its survey and its envlib ingest must also run from New Zealand: the item "HBRC: send its Hilltop requests through a New Zealand exit". **Close-check:** a survey is committed in each council's repo before its plan is written.
 - [ ] **[ingest/gwrc + tdc + trc] GWRC's, TDC's and TRC's bracketed-name sites join their datasets** (added 2026-12-16,
   the open half of the closed item "Per-site measurement names"; the sites may join tethys through the feed, Mike,
   2026-12-15). GWRC: 6 active small sites serve flow only as `Flow [Flow]`, and 2 serve flow and stage only as
