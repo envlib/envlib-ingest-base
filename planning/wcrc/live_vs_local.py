@@ -22,7 +22,7 @@ tmp = tempfile.mkdtemp(prefix='live_vs_local-')
 bad = 0
 for name, cfg in config.DATASETS.items():
     meta = cfg['metadata']
-    entry = next(e for e in cat.query(owner='wcrc', variable=meta['variable'])
+    entry = next(e for e in cat.query(owner=meta['owner'], variable=meta['variable'])
                  if e.metadata.get('frequency_interval') == meta['frequency_interval'])
     var = meta['variable']
     # a fresh read cache each run: envlib's default caches by dataset id, and a dataset retracted and recreated under

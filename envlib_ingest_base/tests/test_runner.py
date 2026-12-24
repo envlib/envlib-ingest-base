@@ -279,7 +279,7 @@ def test_a_hole_behind_the_window_is_healed_and_a_deep_one_raises(tmp_path):
     with pytest.raises(RuntimeError, match='supervised backfill'):
         runner._update_dataset(config, 'flow-1h', config.DATASETS['flow-1h'], adapter.stations('flow'),
                                runner.Fetcher(adapter), pub, far, 6, far - np.timedelta64(8, 'h'),
-                               far - np.timedelta64(6, 'h'))  # fmt: skip
+                               far - np.timedelta64(6, 'h'), deep=False)  # fmt: skip
 
 
 # --- the alarm, the measurement check and quality codes --------------------------------------------------------
@@ -298,7 +298,10 @@ def test_the_alarm_fires_when_a_station_logs_coarser_than_its_slot(tmp_path, mon
     adapter.data[('flow', 'A')] = (t[::3], v[::3], q[::3])  # now every 15 min, slot 5 min
     t, v, q = adapter.data[('rain', 'R')]
     adapter.data[('rain', 'R')] = (t[::15], v[::15] * 15, q[::15])  # 15-min totals, slot 1 min
-    runner.update(config, adapter, pub, now=T_END)
+    runner.update(config, adapter, pub, now=T_END)  # the daily run (12 UTC)
+    assert sorted(alarms) == [('flow-10min', 'A'), ('rain-10min', 'R')]
+    alarms.clear()
+    runner.update(config, adapter, pub, now=T_END - np.timedelta64(1, 'h'))  # and an hourly one: neither logs events
     assert sorted(alarms) == [('flow-10min', 'A'), ('rain-10min', 'R')]
 
 

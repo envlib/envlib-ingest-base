@@ -1139,6 +1139,11 @@ sys.exit(runner.main(config, make_adapter))   # python ingest.py [update|create|
 - **The alarm.** Every station of a subhourly dataset is checked on every update: for a sum or a point,
   `intervals.fit_report` (a straddled interval, or a stored share below 0.9); for a mean, logging coarser than
   the dataset's interval. It is a log line and one Sentry warning per station, fingerprinted so repeats group.
+  **An event series is checked on the daily run only** (0.18.0). Its heartbeats can arrive hours late, and a 6-hour
+  window cannot tell that from a coarser heartbeat: nine of ES's gauges were reported by most hourly runs while their
+  stored data came right. A 5-min heartbeat that becomes hourly is then reported 18 to 41 hours later. The other alarms
+  stay hourly because a mean is judged by its most common logging interval: over seven days a change would take 5 to
+  7.5 days to show, against 7 to 9 hours (`planning/es-wcrc/alarm_delay.py`).
 - **The daily measurement check** refuses a site whose measurement row no longer matches config, for that run
   only, and reports it as a Sentry warning; the next run fetches it again. A check that fails (a timeout)
   is skipped, never the run. A station-table ref missing from the site list is logged as a warning.

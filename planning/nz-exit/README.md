@@ -101,6 +101,9 @@ The plan (draft 3, after review `nz-exit-plan-1`, Fable and Sonnet; findings, ve
    cold then 0.19 s; GDC 1.28 s then 0.34 s, against 0.85 s each direct from the swarm; TDC direct from New Zealand
    0.10 s. The tunnel and gluetun's open upstream connection make later requests faster than a direct request
    across the Pacific.
+5. **HRC live through the exit (2026-12-23 22:33 UTC):** built for it from the start, on base image 0.17.0. Its hourly run takes
+   about 9.5 min for 276 series, where TDC's takes 4 to 5 min for about half as many. The two (:33 and :30) overlap by a
+   minute or two, which the first pair of runs did without a failed request (`planning/hrc/README.md`, "Live").
 
 | file | what it is |
 |---|---|

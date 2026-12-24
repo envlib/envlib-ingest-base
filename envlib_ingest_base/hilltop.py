@@ -1068,11 +1068,12 @@ class HilltopAdapter:
         """The daily measurement check: ``{ref: reason}`` for each site whose MeasurementList no longer matches config
         (a refusal: the runner alarms and leaves the site out of this run).
 
-        A site whose MeasurementList request fails (hilltop-py raises on an empty answer; an empty list is a
-        `FetchError`) is NOT refused: a failed request says nothing about the site, so it stays in the run, unchecked,
-        and is named in ``self.unchecked[key]`` and one warning (0.12.2; reviews gwrc-plan-1 finding 5 and
-        gwrc-gate-code-1 finding 9). ``source.max_consecutive_failures`` failures in a row, or failures at more than
-        half the sites, raise: the server is failing, and the runner skips the check for this run.
+        A site whose MeasurementList request fails (an empty list counts as one, a `FetchError`: hilltop-py's `Hilltop`
+        class returns it when the server answers with an error) is NOT refused: a failed request says nothing about the
+        site, so it stays in the run, unchecked, and is named in ``self.unchecked[key]`` and one warning (0.12.2;
+        reviews gwrc-plan-1 finding 5 and gwrc-gate-code-1 finding 9). ``source.max_consecutive_failures`` failures in
+        a row, or failures at more than half the sites, raise: the server is failing, and the runner skips the check for
+        this run.
 
         With several names (0.13.0), a site whose recorded name is missing from its MeasurementList, or has no reading
         for ``STALE_CHOICE_DAYS`` while another of the series' names it serves has, is also reported in

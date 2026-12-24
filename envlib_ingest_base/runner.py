@@ -3,7 +3,7 @@
 A council's repo supplies only a config module and an adapter (``hilltop.HilltopAdapter`` for Hilltop
 servers; any object with the four ``Adapter`` methods works). The runner owns the loop, the windows, the
 guards and the publishing, so a fix lands once for every council. It is ECan's ``raw/ingest.py`` engine,
-generalised (ECan itself still runs its own copy).
+generalised (ECan itself runs on it since 2026-12-24).
 
 **One fetch per series per run.** Every series a run needs is fetched once, and its raw readings feed every
 dataset built from that series (an hourly mean and a subhourly mean of the same flow, say). Every value is
@@ -570,7 +570,7 @@ def update(config, adapter, publisher, *, now=None) -> list:
         fetcher.begin_dataset()
         try:
             _update_dataset(config, name, config.DATASETS[name], stations[config.DATASETS[name]['series']], fetcher,
-                            publisher, now, window_h, raw_start, pub_start)  # fmt: skip
+                            publisher, now, window_h, raw_start, pub_start, deep)  # fmt: skip
         except Exception:  # one alert per failed dataset; the others still run
             logger.exception('%s: FAILED', name)
             sentry_sdk.capture_exception()
@@ -583,12 +583,16 @@ def update(config, adapter, publisher, *, now=None) -> list:
     return failed
 
 
-def _update_dataset(config, name, cfg, stations, fetcher, publisher, now, window_h, raw_start, pub_start):
+def _update_dataset(config, name, cfg, stations, fetcher, publisher, now, window_h, raw_start, pub_start, deep):
     if not publisher.exists(cfg):
         msg = f'{name}: the remote does not exist; run `create --dataset {name}` (the cron never creates)'
         raise RuntimeError(msg)
     refs = _refs(cfg, stations)
-    series = _series_for(config, name, cfg, refs, fetcher, raw_start, now, pub_start)
+    # an event gauge's heartbeats can arrive hours late, which an hourly window cannot tell from a coarser heartbeat, so
+    # its fit is judged on the daily run only (0.18.0). A mean's stays hourly: over DEEP_DAYS its modal logging interval
+    # would take most of a week to change
+    alarms = deep or _event_gap(config, cfg['series']) is None
+    series = _series_for(config, name, cfg, refs, fetcher, raw_start, now, pub_start, alarms=alarms)
     if not series:
         msg = f'{name}: 0 of {len(refs)} stations returned data this run'
         raise RuntimeError(msg)

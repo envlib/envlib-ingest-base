@@ -258,8 +258,8 @@ def nz_dst_changes(as_of_local, n=2) -> list:
     out = []
     for y in range(as_of_local.year, as_of_local.year - 3, -1):
         sep30, apr1 = pd.Timestamp(y, 9, 30), pd.Timestamp(y, 4, 1)
-        out.append(('start', sep30 - pd.Timedelta(days=(sep30.dayofweek - 6) % 7) + pd.Timedelta(hours=2)))
-        out.append(('end', apr1 + pd.Timedelta(days=(6 - apr1.dayofweek) % 7) + pd.Timedelta(hours=2)))
+        out.append(('start', sep30 - pd.Timedelta(days=(sep30.day_of_week - 6) % 7) + pd.Timedelta(hours=2)))
+        out.append(('end', apr1 + pd.Timedelta(days=(6 - apr1.day_of_week) % 7) + pd.Timedelta(hours=2)))
     return sorted((c for c in out if c[1] < as_of_local), key=lambda c: c[1], reverse=True)[:n]
 
 

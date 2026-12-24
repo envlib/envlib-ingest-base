@@ -177,6 +177,59 @@ def test_the_10_min_alarm_fires_when_the_heartbeat_no_longer_fits():
     assert runner.fit_alarm(config, config.DATASETS['rain-1h'], 'R', t[hourly], v[hourly], t[0]) is None
 
 
+class _Gauges:
+    """Two dry event gauges serving their heartbeats, ``self.t[ref]``."""
+
+    def __init__(self, **t):
+        self.t = t
+
+    def stations(self, _key):
+        return {'R': {'lon': 168.3, 'lat': -45.9, 'name': 'R'}, 'S': {'lon': 168.4, 'lat': -45.8, 'name': 'S'}}
+
+    def fetch(self, _key, ref, start, end):
+        t = self.t[ref][(self.t[ref] >= start) & (self.t[ref] <= end)]
+        return t, np.zeros(t.size), np.full(t.size, 600.0)
+
+    def check(self, _key, _refs):
+        return {}
+
+
+def test_an_event_gauges_fit_is_alarmed_on_the_daily_run_only(tmp_path, monkeypatch):
+    # nine ES gauges deliver part of their 5-min heartbeats hours late, and most hourly runs raised them (0.18.0)
+    config = make_config()
+    del config.DATASETS['rain-1h']
+    cfg = config.DATASETS['rain-10min']
+    cfg['stations'] = {'R': {}, 'S': {}}
+    hourly_run, daily_run = _at('11:34:00'), _at('12:34:00')
+    beats = np.arange(daily_run - np.timedelta64(9, 'D'), daily_run, np.timedelta64(5, 'm')).astype('datetime64[us]')
+    gauges, pub = _Gauges(R=beats, S=beats), runner.LocalPublisher(tmp_path)
+    runner.create(config, gauges, pub, 'rain-10min', now=hourly_run - np.timedelta64(1, 'D'))
+    alarms = []
+    monkeypatch.setattr(runner, '_alarm', lambda name, ref, msg: alarms.append((name, ref, msg)))
+
+    def alarmed(now):
+        alarms.clear()
+        assert runner.update(config, gauges, pub, now=now) == []
+        return [(name, ref) for name, ref, msg in alarms if 'heartbeat' in msg]
+
+    def hourly_window_misfits():
+        start = _at('02:00:00')  # 11:00, less UPDATE_HOURS and LEAD_HOURS
+        t, v, _q = gauges.fetch('rain', 'R', start, hourly_run)
+        return runner.fit_alarm(config, cfg, 'R', t, v, start) is not None
+
+    # late: since 05:00, two heartbeats of every half hour have not arrived yet
+    gauges.t['R'] = beats[(beats < _at('05:00:00')) | (np.arange(beats.size) % 6 < 4)]
+    assert hourly_window_misfits()  # the hourly window alone does look like a heartbeat that no longer fits
+    assert alarmed(hourly_run) == []
+    assert alarmed(daily_run) == []
+    # changed: an hourly heartbeat for two days
+    changed = _at('12:00:00') - np.timedelta64(2, 'D')
+    gauges.t['R'] = beats[(beats < changed) | (np.arange(beats.size) % 12 == 0)]
+    assert hourly_window_misfits()
+    assert alarmed(hourly_run) == []
+    assert alarmed(daily_run) == [('rain-10min', 'R')]
+
+
 def test_a_tip_exactly_max_gap_after_the_last_reading_is_kept():
     # a silence of exactly max_gap is a live logger (coverage counts it alive), so the tip that ends it stays (review
     # wcrc-names-code-1, finding 5: '>=' here would drop 158 tips, 82.5 mm, at one ES gauge at 10 min)
