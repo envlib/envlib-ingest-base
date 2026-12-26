@@ -99,7 +99,8 @@ def test_assessment_answers_which_sites_each_interval_leaves_out(cache, tmp_path
     md = paths['md'].read_text(encoding='utf-8')
     assert '| 5min | 1 | 2 | - |' in md
     assert '| 1min | 0 | 3 | 423 |' in md
-    assert 'The data belongs to Hawkes Bay Regional Council' in md  # an unlicensed site's comment is shown
+    assert '- 999 HBRC Test Stream\n' in md  # an unlicensed site is listed, without the council's notes on it (0.19.0)
+    assert 'The data belongs to' not in md + paths['json'].read_text(encoding='utf-8')
     gj = json.loads(paths['geojson'].read_text(encoding='utf-8'))
     props = {f['properties']['site_id']: f['properties'] for f in gj['features']}
     assert props['423']['flow_stage_fits_5min'] is True

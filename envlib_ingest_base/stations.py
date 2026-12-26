@@ -50,16 +50,14 @@ STATION_ALTITUDE_VAR = 'station_altitude'
 # Optional station text fields: a source's stations dict carries them under these keys, and each is
 # written as a (point,) str variable. Like altitude, a variable exists only when a source supplies a
 # value at build; a merge writes new stations' values, and warns when the dataset lacks the variable.
+# A source's free-text notes are never one of them (0.19.0): councils write people's contact details in theirs.
 STATION_ALT_NAME_VAR = 'station_alt_name'
 
 STATION_LAWA_ID_VAR = 'station_lawa_id'
 
-STATION_COMMENT_VAR = 'station_comment'
-
 STATION_TEXT_FIELDS = {
     'alt_name': STATION_ALT_NAME_VAR,
     'lawa_id': STATION_LAWA_ID_VAR,
-    'comment': STATION_COMMENT_VAR,
 }
 
 # station_altitude plausibility band (metres): a UNIVERSAL physical range for a station's
@@ -109,10 +107,6 @@ _STATION_VAR_ATTRS = {
             "The station's identifier at Land, Air, Water Aotearoa (LAWA), as the source reports it. "
             'Not unique: one LAWA site can cover more than one source station.'
         ),
-    },
-    STATION_COMMENT_VAR: {
-        'long_name': 'station comment',
-        'comment': 'Free-text notes the source keeps about the station (for example gauge-datum notes), as reported.',
     },
     STATION_ALTITUDE_VAR: {
         'long_name': 'station altitude',

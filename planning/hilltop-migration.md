@@ -897,7 +897,7 @@ on `claude-api`), the rulings and every check are in `planning/wcrc-toolkit/READ
 mm; `~/data/es-10min-gate-2026-12-15/`). Since about 05:00 UTC on 2026-12-15, 9 of the 41 gauges deliver part of their
 heartbeats hours late; the station fit alarm fires at them every run, and 10-min intervals fill when the readings
 arrive (within the 6-h window by the hourly runs, else by the deep sweep). Tracked as "Sentry noise from late-delivered
-heartbeats in a 10-min event rain dataset".
+heartbeats in a 10-min event rain dataset" (closed 2026-12-26: from toolkit 0.18.0 that alarm is raised on the daily run only).
 
 **ES joins the feed (2026-12-17).** No plan: the feed needed no code change, as for TDC and TRC. The evidence, the
 rehearsal, the recheck before the cutover and the logs are in `planning/feed-es/README.md`.
@@ -973,12 +973,13 @@ handling. The evidence, the rehearsal and the logs are in `planning/feed-wcrc/RE
 
 ## BOPRC and ORC: not Hilltop (2026-12-21)
 
-BOPRC and ORC publish Aquarius through 52North SOS servers, so they move through their own OPEN_WORK item, "BOPRC and
+BOPRC and ORC publish Aquarius through 52North SOS servers, so they moved through their own OPEN_WORK item (Done), "BOPRC and
 ORC through an SOS adapter". Its record is `planning/boprc-orc/README.md`: the probe, ThinSOS 0.2.0 and toolkit 0.15.0
 (both released 2026-12-21; the SOS source behind this migration's council machinery), the plan and code reviews
 (`sos-adapter-plan-1`, `sos-adapter-code-1`), and ORC's repo and gate (`envlib-ingest-orc`, gate PASS 2026-12-21). The
 code review's fix to the cache's fetch times (`hilltop_council.cache_pull`) also reaches the Hilltop councils at their
-next image rebuild. ORC has been live and feeding tethys since 2026-12-22.
+next image rebuild. ORC has been live and feeding tethys since 2026-12-22. BOPRC has been live since 2026-12-25 and feeding
+tethys since 2026-12-26 (`envlib-ingest-boprc/assessment/README.md`, `planning/feed-boprc/README.md`).
 
 ## TDC through the New Zealand exit (2026-12-22)
 

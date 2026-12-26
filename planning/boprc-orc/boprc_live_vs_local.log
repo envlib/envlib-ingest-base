@@ -1,0 +1,16 @@
+5 live datasets
+boprc-precipitation 67f64e6ce2f9c5273c53aeb1: live 2026-10-27T00:00 .. 2026-12-25T06:00, 51 stations, local 51; same stations: True
+   history: 1250 steps 2026-10-27T00:00 .. 2026-12-18T01:00: {'both': 61728, 'differ': 0, 'only live': 0, 'only local': 0}; (station, differ, only live, only local): []
+   recent: 167 steps 2026-12-18T02:00 .. 2026-12-25T00:00: {'both': 8392, 'differ': 0, 'only live': 0, 'only local': 0}; (station, differ, only live, only local): []
+boprc-gage-height-10min 0eaf2bca46d63007c92ab1ae: live 2026-10-27T00:00 .. 2026-12-25T07:30, 27 stations, local 27; same stations: True
+   history: 7500 steps 2026-10-27T00:00 .. 2026-12-18T01:50: {'both': 200636, 'differ': 0, 'only live': 0, 'only local': 0}; (station, differ, only live, only local): []
+   recent: 1002 steps 2026-12-18T02:00 .. 2026-12-25T00:50: {'both': 25573, 'differ': 0, 'only live': 0, 'only local': 0}; (station, differ, only live, only local): []
+boprc-gage-height b0c5e6d1cb88f88f5518a885: live 2026-10-27T00:00 .. 2026-12-25T06:00, 27 stations, local 27; same stations: True
+   history: 1250 steps 2026-10-27T00:00 .. 2026-12-18T01:00: {'both': 33440, 'differ': 0, 'only live': 0, 'only local': 0}; (station, differ, only live, only local): []
+   recent: 167 steps 2026-12-18T02:00 .. 2026-12-25T00:00: {'both': 4258, 'differ': 0, 'only live': 0, 'only local': 0}; (station, differ, only live, only local): []
+boprc-streamflow f803a504f7470dd63b7f21fd: live 2026-10-27T00:00 .. 2026-12-25T06:00, 25 stations, local 25; same stations: True
+   history: 1250 steps 2026-10-27T00:00 .. 2026-12-18T01:00: {'both': 30174, 'differ': 0, 'only live': 0, 'only local': 0}; (station, differ, only live, only local): []
+   recent: 167 steps 2026-12-18T02:00 .. 2026-12-25T00:00: {'both': 3765, 'differ': 0, 'only live': 0, 'only local': 0}; (station, differ, only live, only local): []
+boprc-streamflow-10min c1415b58e094ae670254ae5e: live 2026-10-27T00:00 .. 2026-12-25T07:30, 25 stations, local 25; same stations: True
+   history: 7500 steps 2026-10-27T00:00 .. 2026-12-18T01:50: {'both': 181244, 'differ': 0, 'only live': 0, 'only local': 0}; (station, differ, only live, only local): []
+   recent: 1002 steps 2026-12-18T02:00 .. 2026-12-25T00:50: {'both': 22638, 'differ': 0, 'only live': 0, 'only local': 0}; (station, differ, only live, only local): []

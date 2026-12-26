@@ -1,0 +1,4 @@
+  0fafdded6922067c1fac8979 (streamflow): stations 26, envlib values 3746, missing 0, differ 0, newest 2026-12-26 00:00:00
+  319e00e9bc5c09f969da7645 (streamflow): stations 26, envlib values 3774, missing 0, differ 0, newest 2026-12-26 01:00:00
+  af1ba14b7c03b494c50f3ae1 (precipitation): stations 53, envlib values 8552, missing 0, differ 0, newest 2026-12-26 00:00:00
+PASS

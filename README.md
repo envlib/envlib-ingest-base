@@ -336,14 +336,16 @@ station data in envlib ts_ortho datasets:
 - `station_name` — the human-readable name.
 - `station_ref` — the **source's native identifier** (the stations-dict key, e.g. an ECan site
   number): the stable join key back to the provider's own records.
-- `station_alt_name`, `station_lawa_id`, `station_comment` — optional text (0.9.0): another name
-  the source gives the station (a former name or an archive number), its Land, Air, Water Aotearoa
-  site id, and the source's free-text notes (for example gauge-datum notes). Same rule as altitude:
-  a variable is created only when a source supplies a value under the stations-dict key
-  `alt_name`, `lawa_id` or `comment`; missing values (`None`, NaN, blank) are stored as missing;
+- `station_alt_name`, `station_lawa_id` — optional text (0.9.0): another name the source gives the
+  station (a former name or an archive number), and its Land, Air, Water Aotearoa site id. Same rule
+  as altitude: a variable is created only when a source supplies a value under the stations-dict key
+  `alt_name` or `lawa_id`; missing values (`None`, NaN, blank) are stored as missing;
   the text is stored exactly (UTF-8); a non-text value raises. A merge writes new stations' values,
   and warns when the dataset has no variable for a field the stations carry (rebuild to add it).
   A consumer that already passed these keys starts writing them at its next build.
+- **A source's free-text site notes are never stored** (0.19.0). They can hold people's contact
+  details. Versions 0.9.0 to 0.18.0 wrote them as `station_comment`; a `comment` key in the stations
+  dict is now ignored.
 - `station_altitude` — station elevation in metres (CF `standard_name = "altitude"`). **Optional**:
   created only when a source supplies a non-null `'altitude'` value in the stations dict (a source
   with none, e.g. ECan — or one whose altitude column is all-null — gets no such variable); NaN for
@@ -392,7 +394,7 @@ axis widens back to midnight — normal numpy semantics, worth knowing as a read
 Two inputs recur:
 
 - **`stations`** — a dict `{ref: {'lon': float, 'lat': float, 'name': str[, 'altitude': float,
-  'alt_name': str, 'lawa_id': str, 'comment': str]}}`. From a pandas frame indexed by ref with those
+  'alt_name': str, 'lawa_id': str]}}`. From a pandas frame indexed by ref with those
   columns: `df.to_dict('index')`. The optional fields create their station variables
   automatically (above).
 - **`series`** — a dict `{ref -> (times, values)}` of resampled tuples (the output of
@@ -689,9 +691,9 @@ t, v, q, n_conflicts = src.fetch(rows['423']['SiteName'], row, start, end)   # U
 - **Station identity.** `station_ref` is the council's **SiteID** (text). Hilltop fetches by
   SiteName, which councils rename, so each run resolves SiteID → SiteName from one SiteList
   request; a missing or shared SiteID refuses. A site without coordinates is left out before its SiteID is
-  read, so an entry with neither is not a SiteID problem (0.12.1). SiteName, Altitude (`7m` parses), FirstSynonym,
-  LawaSiteID and Comment fill `station_name`, `station_altitude`, `station_alt_name`,
-  `station_lawa_id` and `station_comment`. DataLicense and RecordingAuthority1 stay in the rows
+  read, so an entry with neither is not a SiteID problem (0.12.1). SiteName, Altitude (`7m` parses), FirstSynonym
+  and LawaSiteID fill `station_name`, `station_altitude`, `station_alt_name` and `station_lawa_id`.
+  SiteInfo's Comment is never requested (0.19.0). DataLicense and RecordingAuthority1 stay in the rows
   for the assessment and the config.
 - **Measurement checks.** A measurement is read only from a standard series (`StdSeries`, never a check or
   quality series) of type `SimpleTimeSeries`, whose Interpolation fits the statistic (`Incremental` for a
@@ -1060,8 +1062,8 @@ on every run. The server stamps UTC, so a config's `SITE_CLOCKS` is refused.
   alarm fires for that.
 - Revisions the council makes more than 7 days after a reading are not followed.
 - BOPRC writes a zero one minute before each tip. So the event sum's outage rule never sees a positive reading end a
-  silence, and a catch-up total written after an outage would be summed where its stamp falls. None was seen in 30
-  days. Count large readings near silences in a council's cache before its `max_gap` is chosen.
+  silence, and a catch-up total written after an outage would be summed where its stamp falls. None was seen in 60
+  days at its 51 gauges. Count large readings near silences in a council's cache before its `max_gap` is chosen.
 - `SOSish.get_foi(foi=...)` does not work, and nothing here uses it.
 
 ---

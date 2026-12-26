@@ -1,0 +1,18 @@
+===== boprc / bop-env
+  af1ba14b7c03b494c50f3ae1 Bay of Plenty Regional Council precipitation  raw_data     1H    cumulative   versions=['2022-05-01T00:00:00'] to=2026-12-25T07:00:00 enc={'scale_factor': 0.1, 'dtype': 'int16', '_FillValue': -99}
+  319e00e9bc5c09f969da7645 Bay of Plenty Regional Council streamflow     last_value   None  instantaneous versions=['2022-05-01T00:00:00'] to=2026-12-25T08:00:00 enc={'scale_factor': 0.0001, 'dtype': 'int32', '_FillValue': -9999}
+  0fafdded6922067c1fac8979 Bay of Plenty Regional Council streamflow     raw_data     1H    mean         versions=['2022-05-01T00:00:00'] to=2026-12-25T08:00:00 enc={'scale_factor': 0.0001, 'dtype': 'int32', '_FillValue': -9999}
+  envlib: 5 datasets
+    0eaf2bca46d63007c92ab1ae gage_height 10min time_end 2026-12-25T07:30:00Z
+    67f64e6ce2f9c5273c53aeb1 precipitation 1h time_end 2026-12-25T06:00:00Z
+    b0c5e6d1cb88f88f5518a885 gage_height 1h time_end 2026-12-25T06:00:00Z
+    c1415b58e094ae670254ae5e streamflow 10min time_end 2026-12-25T07:30:00Z
+    f803a504f7470dd63b7f21fd streamflow 1h time_end 2026-12-25T06:00:00Z
+  -- precipitation raw_data ('precipitation', '1h'): envlib 67f64e6ce2f9c5273c53aeb1 51, tethys af1ba14b7c03b494c50f3ae1 52 @ 2022-05-01T00:00:00; both 50, tethys-only 2 (1 active), envlib-only 1, name differs 2
+     stops: d3da7eef46e56a1849f7f5dc ref='FN049141' 'Paraiti at Upper Rangiuru Rd'
+     new to tethys: 987bab671e27a90a1ba3711e 'RO275144' 'Te Kaha at SH35'
+     name: ('a245936696b216c23e71f819', 'Rangitaiki at Kokomoka', 'Rangitaiki at Kokomoka (Bore 1001247)')
+     name: ('abace598f04b4fb4da16b8b4', 'Tauranga at Omahuru', 'Tauranga at Omahuru (Ogilvies)')
+  -- streamflow raw_data ('streamflow', '1h'): envlib f803a504f7470dd63b7f21fd 25, tethys 0fafdded6922067c1fac8979 25 @ 2022-05-01T00:00:00; both 24, tethys-only 1 (0 active), envlib-only 1, name differs 1
+     new to tethys: b3f819dd2f916e030f79a2fe 'JL350292' 'Rangitaiki at Te Teko'
+     name: ('abace598f04b4fb4da16b8b4', 'Tauranga at Omahuru', 'Tauranga at Omahuru (Ogilvies)')

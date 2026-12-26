@@ -58,8 +58,9 @@ logger = logging.getLogger(__name__)
 
 # SiteType since 0.12.0, for site_rule (one request at GDC and at MDC on 2026-12-08 with and without it: every other
 # field unchanged; GDC serves none, and MDC types 32 of its 108 bores, so MDC's rule still finds bores by name)
-SITE_PARAMETERS = ('SiteID', 'FirstSynonym', 'LawaSiteID', 'Altitude', 'Comment', 'DataLicense', 'RecordingAuthority1',
-                   'SiteType')  # fmt: skip
+# SiteInfo's Comment is never asked for (0.19.0): councils keep people's contact details in it, and until then it was
+# published as `station_comment` and saved in the site cache and the assessment.
+SITE_PARAMETERS = ('SiteID', 'FirstSynonym', 'LawaSiteID', 'Altitude', 'DataLicense', 'RecordingAuthority1', 'SiteType')
 
 # Server unit strings -> factor to the envlib unit, per envlib variable. Built from the strings
 # GDC serves (m, cumecs) and those in the tethys Hilltop extractions (l/s, mm). An unknown unit
@@ -585,7 +586,7 @@ def _dedupe(t, v, q):
 def stations(rows: dict) -> dict:
     """The toolkit stations dict from ``HilltopSource.sites`` rows: keyed by SiteID, with
     ``lon``, ``lat``, ``name`` (SiteName), ``altitude`` (metres or None), ``alt_name``
-    (FirstSynonym), ``lawa_id`` (LawaSiteID) and ``comment`` (Comment)."""
+    (FirstSynonym) and ``lawa_id`` (LawaSiteID)."""
     return {
         sid: {
             'lon': r['lon'],
@@ -594,7 +595,6 @@ def stations(rows: dict) -> dict:
             'altitude': parse_altitude(r.get('Altitude')),
             'alt_name': r.get('FirstSynonym'),
             'lawa_id': r.get('LawaSiteID'),
-            'comment': r.get('Comment'),
         }
         for sid, r in rows.items()
     }

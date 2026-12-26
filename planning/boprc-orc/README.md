@@ -208,5 +208,8 @@ and Mike's rulings are in the review folder's `synthesis.md`. The work so far:
 - **ORC's feed row (2026-12-22):** written and rehearsed (PASS); Mike's cutover replaced `orc-env-raw`, and the first
   run's `compare.py --transfer orc` passes (`planning/feed-orc/README.md`). ORC is done: live in envlib and feeding
   tethys.
-- **Next:** BOPRC. At BOPRC's
-  step, one request on uswest12 checks that its time filter includes both ends.
+- **Next:** BOPRC, below.
+
+## BOPRC's assessment (2026-12-25)
+
+It is in the council's repo, `envlib-ingest-boprc/assessment/README.md`: the 60-day pull, the findings, and the rulings it waits for.

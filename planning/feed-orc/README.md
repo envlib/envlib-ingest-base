@@ -40,3 +40,8 @@ uswest9) exited with the guard passing: 35, 35, and 38 stations written (`first-
 diagnostics key removed). `checks/compare.py --transfer orc` on live tethys at 03:08 UTC: PASS. No envlib value in
 the window is missing or different, and no station or row is lost against the baseline
 (`compare-first-run-2026-12-22.log`).
+
+**The refs (found 2026-12-25, repaired 2026-12-26).** This row first ran without `match_ref`, and the feed then writes the station's name as `ref`. ORC's old
+extraction had written the site number (`EM287`), so the cutover replaced it at all 108 entries. The finding above, "every station is shared and has the same
+name on both sides", did not compare `ref`. `repair_refs.py` put the numbers back into the three stations files (Mike, 2026-12-26 01:30 UTC), and the row has
+`match_ref: true` from image 0.9. After the next run all 108 entries and data chunks carry the number (`compare-after-ref-repair-2026-12-26.log`).

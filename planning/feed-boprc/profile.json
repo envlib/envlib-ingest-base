@@ -1,0 +1,126 @@
+{
+ "boprc af1ba14b7c03b494c50f3ae1": {
+  "collection": "67f64e6ce2f9c5273c53aeb1",
+  "tethys": "af1ba14b7c03b494c50f3ae1",
+  "version": "2022-05-01T00:00:00",
+  "both": [
+   "0034104d071f188a5b5d3e20",
+   "2dbe2422d7d614469c47b867",
+   "3c1b4e1174e7e002684cb593",
+   "3d403a586b2c4975f6dcc159",
+   "4a6ad791ff6588e51e76eb57",
+   "4d809efd3382a6fc927eb1d6",
+   "4e03652c56b801ffc830f344",
+   "4e69481137930a355f7ec75f",
+   "4f0e4a7767a0d0f4e537bc83",
+   "54cb4890caf4e1df56271d03",
+   "5518bae8f4af41d61eafa417",
+   "63ffcfe05d52faefe1c2fa32",
+   "6cc1aba2f691739848448587",
+   "6de747561d4bf7bff406fa09",
+   "6efb02d079409a696104b1a0",
+   "706654af098a57cd99d0e4d0",
+   "72486f6b03d4404d4e9f5b14",
+   "73a60414322dc59f2f1f1ba7",
+   "801bdbee05a68dd1179aa45e",
+   "8075fdbd76d3dd636c263a2f",
+   "81238e5240c97bc26dd61029",
+   "872a4fb59c2bfdefd74cc2cb",
+   "87d92f26607740836a4ac5f8",
+   "8ec5807540f1c9e37d01fb0f",
+   "8f80ea630a2033f7163e5bb7",
+   "94d75fef1fffa05d376662f8",
+   "9aea2288920382daf75fd276",
+   "9e90976efc9b89429bfddf90",
+   "a245936696b216c23e71f819",
+   "a4b3b262f17aeb2bd22fdea4",
+   "a8ed7defcaf4f2496f6aa2b8",
+   "ab0b17398a4082e7f43bb6c3",
+   "abace598f04b4fb4da16b8b4",
+   "ad1d5f32322e7d602cfbf6aa",
+   "af3943c55ab0c7f3be35cf19",
+   "b3f819dd2f916e030f79a2fe",
+   "b5e49227397fffc3afb7a12b",
+   "b6d20993e80903309e0c2dfa",
+   "b8d52efcdfcdaa42e9842151",
+   "d0d9f73a44c060df59a8ba7a",
+   "d448a4ea93d60170e5667092",
+   "d9aa312535fde5d10562e56c",
+   "df12101ade7a6f0b63ac96d3",
+   "e0ceccebd5a1d35ba3b2d135",
+   "e4c3f3356a584e02390bce89",
+   "e913ec93c5ada03fc48a14f9",
+   "f342f41ba753fb39f2be8e9b",
+   "f44d54f563bc752c9f7f8ebf",
+   "fee86cbe48e790275738bb10",
+   "ffba5f150eba5d50b2b94f9a"
+  ],
+  "tethys_only": [
+   "b581822b95a8b753f94f297e",
+   "d3da7eef46e56a1849f7f5dc"
+  ],
+  "active_stop": [
+   "d3da7eef46e56a1849f7f5dc"
+  ],
+  "envlib_only": [
+   "987bab671e27a90a1ba3711e"
+  ],
+  "renamed": [
+   [
+    "a245936696b216c23e71f819",
+    "Rangitaiki at Kokomoka",
+    "Rangitaiki at Kokomoka (Bore 1001247)"
+   ],
+   [
+    "abace598f04b4fb4da16b8b4",
+    "Tauranga at Omahuru",
+    "Tauranga at Omahuru (Ogilvies)"
+   ]
+  ]
+ },
+ "boprc 0fafdded6922067c1fac8979": {
+  "collection": "f803a504f7470dd63b7f21fd",
+  "tethys": "0fafdded6922067c1fac8979",
+  "version": "2022-05-01T00:00:00",
+  "both": [
+   "1000ee7f8387e826f9f735c3",
+   "1274cd48dc15d1e55ee3e845",
+   "14eec7bad7f9c53bcc087627",
+   "1f38801d9783f20d0ab49b9e",
+   "2d42cb09b7a667ac1b3222b8",
+   "348cae221af680eaa62ee8ef",
+   "4f0e4a7767a0d0f4e537bc83",
+   "4f9df2136f8bb0fdce9d28e3",
+   "55d7dfc89a30d2a6dc7a2607",
+   "640a7410c9db04c217e128dd",
+   "6c00b2287e3c4ebb0f65235c",
+   "6de747561d4bf7bff406fa09",
+   "761b6a8973c5654284067227",
+   "8075fdbd76d3dd636c263a2f",
+   "94d75fef1fffa05d376662f8",
+   "97ee04bc595d13e7b647d2af",
+   "a336123862662f8d42363972",
+   "aab06c0f1e04854aea90ed28",
+   "abace598f04b4fb4da16b8b4",
+   "b7c0af8dc4cf35ded4e2eb9a",
+   "c8b43657ba30fcc31b55cf45",
+   "ca4134e6b9f46952104ed127",
+   "d27351312c0be1a1a45ca410",
+   "d448a4ea93d60170e5667092"
+  ],
+  "tethys_only": [
+   "801bdbee05a68dd1179aa45e"
+  ],
+  "active_stop": [],
+  "envlib_only": [
+   "b3f819dd2f916e030f79a2fe"
+  ],
+  "renamed": [
+   [
+    "abace598f04b4fb4da16b8b4",
+    "Tauranga at Omahuru",
+    "Tauranga at Omahuru (Ogilvies)"
+   ]
+  ]
+ }
+}

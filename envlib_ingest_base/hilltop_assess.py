@@ -206,7 +206,7 @@ def assess(cache_dir, server, groups=None, *, important=(), candidates=CANDIDATE
                 site = sites.setdefault(sid, {
                     'site_id': sid, 'name': row['SiteName'], 'lat': row['lat'], 'lon': row['lon'],
                     'owner': row.get('RecordingAuthority1'), 'licence': row.get('DataLicense'),
-                    'comment': row.get('Comment'), 'important': sid in important or row['SiteName'] in important,
+                    'important': sid in important or row['SiteName'] in important,
                     'usable': bool(usable(sid, row)) if usable else row.get('DataLicense') in licences,
                     'measurements': {}, 'uncached': {}, 'excluded': {},
                 })  # fmt: skip
@@ -332,7 +332,7 @@ def to_markdown(a: dict) -> str:
     unlicensed = [s for s in a['sites'].values() if not s['usable']]
     if unlicensed:
         lines += ['', f'## Sites not usable ({rule})', '']
-        lines += [f'- {s["site_id"]} {s["name"]}: {s["comment"] or "(no comment)"}' for s in unlicensed]
+        lines += [f'- {s["site_id"]} {s["name"]}' for s in unlicensed]
     return '\n'.join(lines) + '\n'
 
 

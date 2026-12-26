@@ -1,0 +1,13 @@
+('no change', 0, '105 passed, 1 warning in 7.84s')
+killed   field back in the builders 1 1 failed, 10 passed, 1 warning in 0.61s
+killed   Comment requested again 1 1 failed, 1 warning in 0.27s
+killed   comment back in the stations dict 1 1 failed, 2 passed, 1 warning in 0.21s
+killed   comment back in the assessment 1 1 failed, 1 warning in 1.12s
+killed   no overwrite before the delete 1 1 failed, 1 warning in 1.19s
+killed   overwrite not pushed 1 1 failed, 1 warning in 1.27s
+killed   variable not deleted 1 1 failed, 1 warning in 1.49s
+killed   nothing published 1 1 failed, 1 warning in 1.29s
+killed   fingerprint blind to values 1 1 failed, 4 passed, 1 warning in 1.83s
+killed   fingerprint blind to attributes 1 1 failed, 6 passed, 1 warning in 2.04s
+killed   window inverted 1 1 failed, 8 passed, 1 warning in 1.90s
+11 of 11 killed

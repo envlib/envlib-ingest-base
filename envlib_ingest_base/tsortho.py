@@ -723,7 +723,7 @@ def _build_file(
         if bool((~np.isnan(alts)).any()):
             salt = ds.create.data_var.generic(STATION_ALTITUDE_VAR, ('point',), dtype=dtypes.dtype('float32'))
             salt[:] = alts
-        # optional station text fields (alt_name, lawa_id, comment): same rule as altitude
+        # optional station text fields (alt_name, lawa_id): same rule as altitude
         _create_station_texts(ds, _station_texts(stations))  # validated in build_local
 
         _apply_station_attrs(ds)

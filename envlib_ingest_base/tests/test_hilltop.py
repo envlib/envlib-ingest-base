@@ -117,11 +117,16 @@ def test_sites_are_keyed_by_siteid_with_raw_text(src, fake):
     assert kan['FirstSynonym'] == 'Waipaoa River at Kanakanaia Bridge'
     assert kan['LawaSiteID'] == 'GDC-00027'
     assert kan['DataLicense'] == 'CC BY 4.0'
-    assert kan['Comment'].startswith('2021 0.0m on staff gauge')
-    assert rows['128']['Comment'].startswith('18900003')  # numeric-looking text stays text
+    assert isinstance(rows['128']['FirstSynonym'], (str, type(None)))  # text stays text
+    # the council's notes on a site can name people: never asked for, and never kept when the server sends them anyway
+    # (this SiteList does)
+    assert 'Comment' in fake.sitelist
+    assert 'Comment' not in kan
+    assert 'Comment' not in rows['128']
     q = [r for r in fake.requests if r['Request'] == 'SiteList'][-1]
     assert q['Measurement'] == 'Water Level'
     assert 'SiteID' in q['SiteParameters']
+    assert 'Comment' not in q['SiteParameters']
 
 
 def _sitelist(*sites):
@@ -152,8 +157,7 @@ def test_stations_from_rows(src):
     rows['423']['LawaSiteID'] = None
     st = hilltop.stations(rows)
     assert st['423'] == {'lon': pytest.approx(177.8766788), 'lat': pytest.approx(-38.46156491), 'name': KAN,
-                         'altitude': 35.0, 'alt_name': 'Waipaoa River at Kanakanaia Bridge', 'lawa_id': None,
-                         'comment': rows['423']['Comment']}  # fmt: skip
+                         'altitude': 35.0, 'alt_name': 'Waipaoa River at Kanakanaia Bridge', 'lawa_id': None}  # fmt: skip
     assert st['128']['altitude'] == 7.0
 
 

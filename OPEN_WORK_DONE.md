@@ -4,6 +4,80 @@ Completed items from `OPEN_WORK.md` (the datasets/ingestion track), moved here o
 
 ## Done (newest first)
 
+- [x] **[ingest/ecan + forecasts] ECan's 15-min datasets broke two readers of its hourly flow** (found 2026-12-26). The Ashburton forecast
+  (`ecan-flow-forecasts`) and `flow-forecast-app-envlib` chose ECan's flow by owner, variable and feature. Since `streamflow_15min` was created
+  (2026-12-24 19:35 UTC) two datasets match, so every forecast run from 2026-12-25 00:56 UTC failed, and the app kept its last snapshot. The check of the
+  forecasts had been left for the next day. **Fix, uncommitted in both repos:** `frequency_interval: '1h'` in the filter, a test, and a
+  `Dockerfile.lookup-fix` on the running image (forecast 0.6, app 0.8); a dry run of the forecast in its production image completes with it.
+  **Lesson for every council:** before `create` adds a second interval of a variable, search the readers for a lookup without
+  `frequency_interval`. **Close-check:** both images deployed, a scheduled forecast run succeeds, and the app's snapshot is rebuilt.
+  **Status (2026-12-26):** both are deployed. A run Mike started at 01:39 UTC on image 0.6 published 72 steps, and the app on 0.8 is healthy. Left: the
+  scheduled run of 06:56 UTC. The four forecasts of 2026-12-25 are blank in the archive.
+  **Closed 2026-12-26:** the scheduled run of 06:56 UTC on image 0.6 published the 06:00 forecast from ECan's flow to 05:00. The app has logged no failed
+  snapshot since it was redeployed on 0.8.
+- [x] **[toolkit/es] Sentry noise from late-delivered heartbeats in a 10-min event rain dataset** (added 2026-12-16;
+  Mike: deal with it once the other councils are done). Since about 05:00 UTC on 2026-12-15, 9 of ES's 41 10-min rain
+  gauges (10589, 11222, 11388, 1285, 1393, 14399, 8275, 8277, 8406) deliver part of their 5-min heartbeats in late
+  batches: two missed every half hour at first, arriving hours later. Every run raises the station fit alarm
+  (`runner.fit_alarm`, "stored share ... below 0.9 (the heartbeat no longer fits 10min?)") at all 9, one Sentry email
+  each per hour. The data is right: hourly rain is unaffected (checked 2026-12-15 against the raw readings), and a
+  10-min interval left out across a not-yet-delivered gap is filled by an hourly run when the reading arrives within the
+  6-h window, else by the next deep sweep (on 2026-12-15, 13-17 UTC filled by the hourly runs; 05-12 UTC left for the
+  deep sweep of 2026-12-16 17:34 UTC). Options: mute the issues and ask ES why; `UPDATE_HOURS` 12 for ES (late batches
+  heal within hours); a toolkit change so the alarm leaves out the newest hours or reports delivery lag apart from a
+  heartbeat that no longer fits (needs a plan). **Close-check:** a day of ES runs with no fit alarm from late delivery,
+  and the 2026-12-15 05-12 UTC intervals at those gauges filled. **Status (2026-12-17):** the second half is met: all 9
+  gauges hold 6 of 6 intervals in every hour of 2026-12-15 00-17 UTC (`planning/es-wcrc/es_late_fill.py`, read from the
+  live dataset; two of six in 05-12 UTC on 2026-12-16).
+  **Fix (agreed with Mike, 2026-12-25; it replaces the options above):** the station fit alarm of an event series is raised on the daily deep run
+  only. On 2026-12-24 ES's deep run (17:38 UTC, 7 days) raised none at these nine gauges, and the hourly runs around it raised up to 9. **Written
+  2026-12-25 for toolkit 0.18.0** (`runner._update_dataset`; mutants `planning/es-wcrc/alarm_mutants.py`). It is narrower than first agreed: on the
+  daily run alone a mean's alarm would take 5 to 7.5 days to notice coarser logging, against 7 to 9 hours (`planning/es-wcrc/alarm_delay.py`), so
+  every other alarm stays hourly. An event gauge's real change is reported after 18 to 41 hours. The other councils take it at their next bump.
+  **Status (2026-12-25):** 0.18.0 is released, and ES runs on it (image 0.3). Its first run (2026-12-24 23:34 UTC) raised no alarm, where the old
+  rule on the same window still fails all nine gauges (stored share 0.61 to 0.82). **Left:** the first deep run on it (2026-12-25 17:34 UTC)
+  raises none at them, and the day of runs in the close-check.
+  **CLOSED 2026-12-26:** ES has run on 0.18.0 for a day. No alarm is in any run still in the swarm's logs (the first, and 2026-12-25 19:34 to 12-26 01:34 UTC).
+  The daily run of 17:34 UTC had left them, so its window was read again on 2026-12-26: the alarm rule passes all nine gauges over the seven days.
+- [x] **[toolkit + ingest/boprc + orc] BOPRC and ORC through an SOS adapter** (added 2026-12-21, Mike). BOPRC and ORC
+  are not Hilltop councils: their tethys extractions (`boprc-env-raw`, `orc-env-raw`) read Aquarius through 52North
+  SOS 2.0 servers with ThinSOS. The probe of both servers (2026-12-21) and what it settles for the plan are in
+  `planning/boprc-orc/README.md`: raw series only (BOPRC's `HourTotal` reads 0 mm through outages), a label per
+  series, `'EMPTY'` gap markers, UTC stamps, thin station metadata, about 4 s per request. BOPRC's server is
+  whitelisted to the swarm's processor nodes, so its probes run on uswest12; review arms must not contact either
+  server or the swarm (Mike, 2026-12-21). **Status (2026-12-22):** the SOS machinery is released: ThinSOS 0.2.0,
+  toolkit 0.15.0, and base image 0.15.0, after plan and code review (rounds `sos-adapter-plan-1`, `sos-adapter-code-1`;
+  `planning/boprc-orc/README.md`, "The plan and its first steps"). **ORC is done:** live in envlib since 2026-12-21
+  (history from 2026-10-23) and feeding tethys since 2026-12-22, `orc-env-raw` removed (`planning/feed-orc/README.md`).
+  **BOPRC (2026-12-25):** the 60-day cache and the assessment are done (`envlib-ingest-boprc/assessment/README.md`). Mike's
+  rulings are in, the repo is written, and the gate passes (the same README). The cron runs at :35.
+  **BOPRC is live** since 2026-12-25 (`create` 07:46 UTC, history from 2026-10-27; every value equals the gate's build,
+  `planning/boprc-orc/boprc_live_vs_local.log`). Its first scheduled run, 09:35:14 to 09:44:29 UTC, merged 18 flow, 21 stage and 51 rain stations with no
+  gap and no alarm. Eight sites' flow or stage has been stopped at BOPRC's end since 2026-12-23 (its README): once it resumes, check that the hole
+  filled. **Status (2026-12-25 23:41 UTC):** they report again since about 16:00 UTC, but 58 hours (51 at Raparapahoe) are still missing, the daily run of
+  21:35 included, so BOPRC does not serve them yet. The daily run takes them if they come by 2026-12-30 or so; later needs a new pull and a
+  backfill. **Next (Mike):** the feed's cutover, rehearsed PASS
+  (`planning/feed-boprc/README.md`, image 0.9). **Close-check:** BOPRC live in envlib and
+  feeding tethys, and `boprc-env-raw` removed (ORC's half is done).
+  **CLOSED 2026-12-26: the close-check passed.** BOPRC's feed (row `boprc`, image 0.9) replaced `boprc-env-raw`. Its first run (01:48:02 to 01:49:00
+  UTC) wrote 25, 25 and 51 stations, and `compare.py` passes: no envlib value missing or different (`planning/feed-boprc/`). What is left of BOPRC is
+  the open item "BOPRC's first days".
+- [x] **[tethys] Give ORC's stations in tethys their site numbers back** (added 2026-12-25, found while adding BOPRC's feed row; Mike has not ruled). ORC's
+  old extraction wrote the site number as each station's `ref` (`EM287`). The feed writes the station's name there unless a row has `match_ref`, so ORC's
+  cutover (2026-12-22 02:50 UTC) replaced the numbers with names at 35 flow, 35 `last_value` and 38 rain stations. Ids, coordinates, names and values are
+  unaffected, but a reader that finds a station by its number no longer does. The Hilltop councils' refs were names already; ECan and BOPRC have
+  `match_ref`. The guard now refuses such a change on any row (`checks/test_match_ref.py`). **Proposed:** with ORC's feed idle, write the numbers back into
+  the three stations files (envlib's `station_ref` holds them; all 108 checked 2026-12-25; the originals for flow 1H and rain are in
+  `~/data/orc-gate-2026-12-21/tethys/`), then deploy ORC's row with
+  `match_ref: true`. In the other order, `match_ref` leaves every station out, because tethys holds another ref at each. **Close-check:** all 108
+  entries carry their number after an ORC feed run.
+  **CLOSED 2026-12-26:** Mike ran `planning/feed-orc/repair_refs.py --write` at 01:30 UTC and deployed ORC's row with `match_ref: true`. After its run of
+  01:50 UTC all 108 stations entries, and the 108 data chunks, carry the site number, and `compare.py` passes
+  (`planning/feed-orc/compare-after-ref-repair-2026-12-26.log`).
+- [x] **[toolkit] Two leftovers for the next toolkit release** (added 2026-12-24). `hilltop_survey.nz_dst_changes` uses
+  `Timestamp.dayofweek`, which pandas 3 warns will be removed: use `day_of_week`. And `HilltopAdapter.check`'s docstring says
+  hilltop-py raises on an empty answer, where the `Hilltop` class returns an empty list (with a warning from 2.5.0); the
+  README is already right. Both are written for 0.18.0 (2026-12-25). **Close-check:** both are in a release. **Closed 2026-12-25:** both are in 0.18.0.
 - [x] **[ingest/ecan + tethys] Feed tethys's ECan products from envlib** — **CLOSED 2026-12-25 (NZ): the close-check passed.** The feed's first run (2026-12-24 21:46 UTC, 5 min) wrote all five products under tethys's own station ids; `compare.py` finds all 110,295 envlib values in tethys, none missing or different; `seam.py` finds every station at its number and place; `ecan-env-raw` is removed. Follow-up: "ECan's first daily runs after the cutover". (added 2026-12-24, Mike). ECan is live in envlib, but
   tethys's ECan products still come from the old extraction `ecan-env-raw`, so ECan is read twice an hour. They are current. A
   feed row alone cannot replace it (`planning/feed-ecan/README.md`): (1) `last_value`, flow and stage, needs a subhourly
